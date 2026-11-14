@@ -1,0 +1,286 @@
+@* Database e backup: dove vanno, se questo computer è allineato, ripristino. Sullo schema di Gestione Database di LifeCore. *@
+@inject BackupService Backup
+@inject Percorsi Percorsi
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<section class="scheda" id="backup">
+    <h2>Database e backup</h2>
+
+    @if (situazione is null || diagnosi is null)
+    {
+        <p class="tenue">Controllo backup e destinazioni…</p>
+    }
+    else
+    {
+        <div class="stato-backup stato-@situazione.Stato.ToString().ToLower()">
+            <strong>@TitoloStato</strong>
+            <p>@SpiegazioneStato</p>
+            <div class="riga">
+                @switch (situazione.Stato)
+                {
+                    case StatoSincronizzazione.DaRipristinare:
+                    case StatoSincronizzazione.Conflitto:
+                    case StatoSincronizzazione.Sconosciuto when situazione.AltroComputer is not null && situazione.AltroComputer != NomiBackup.Computer:
+                        <button class="pulsante primario" @onclick="() => Ripristina(OrigineBackup.Remoto, situazione.UltimoRemoto!)" disabled="@occupato">
+                            ⬇️ Ripristina il backup di @(situazione.AltroComputer ?? "un altro computer")
+                        </button>
+                        <button class="pulsante" @onclick="TieniQuesto" disabled="@occupato">⬆️ Tengo questo computer: fai un backup</button>
+                        break;
+                    default:
+                        <button class="pulsante" @onclick="FaiBackup" disabled="@occupato">@(occupato ? "Un momento…" : "Fai un backup adesso")</button>
+                        break;
+                }
+            </div>
+        </div>
+
+        @if (messaggio is not null)
+        {
+            <p class="@(messaggio.StartsWith("✓") ? "ok" : "avviso")">@messaggio</p>
+        }
+
+        <h3>Dove copiare i backup</h3>
+        <div class="scelte-ia">
+            @foreach (var (modo, nome, spiegazione) in Modi)
+            {
+                var m = modo;
+                <button class="scelta-ia @(diagnosi.Modo == m ? "attiva" : "")" @onclick="() => CambiaModo(m)" disabled="@occupato">
+                    <strong>@nome</strong>
+                    <small>@spiegazione</small>
+                </button>
+            }
+        </div>
+
+        <p class="destinazione-attuale">
+            @if (diagnosi.Destinazione is { } d && diagnosi.Problema is null)
+            {
+                <span>✅ Ora: <strong>@d.Descrizione</strong> · <code>@d.Indirizzo</code></span>
+            }
+            else
+            {
+                <span>💾 Ora i backup restano solo su questo computer@(diagnosi.Problema is { } p ? $": {p}" : ".")</span>
+            }
+        </p>
+
+        @if (diagnosi.Consigli.Count > 0)
+        {
+            <ul class="consigli-backup">
+                @foreach (var c in diagnosi.Consigli)
+                {
+                    <li>@c</li>
+                }
+            </ul>
+        }
+
+        @if (diagnosi.Modo == "auto" && diagnosi.RemotiRclone.Count > 0 && diagnosi.CartellaGoogleDrive is null)
+        {
+            <label class="riga">Remote di rclone
+                <select value="@RemotoScelto" @onchange="e => CambiaRemoto(e.Value?.ToString())">
+                    @foreach (var r in diagnosi.RemotiRclone)
+                    {
+                        <option value="@r.Nome">@r.Nome: (@r.Tipo)</option>
+                    }
+                </select>
+            </label>
+        }
+
+        @if (diagnosi.Modo != "locale")
+        {
+            <details class="scegli-cartella" open="@(diagnosi.Modo == "cartella" || diagnosi.Destinazione is null)">
+                <summary>Scegli una cartella (disco esterno, iCloud, Dropbox, NAS…)</summary>
+                @if (diagnosi.Suggerite.Count > 0)
+                {
+                    <div class="suggerite">
+                        @foreach (var s in diagnosi.Suggerite)
+                        {
+                            var percorso = s.Percorso;
+                            <button class="pulsante piccolo" @onclick="() => cartella = percorso" title="@percorso">@s.Nome</button>
+                        }
+                    </div>
+                }
+                <div class="riga">
+                    <input class="campo-cartella" @bind="cartella" placeholder="/Volumes/Disco/PonteBackup" />
+                    <button class="pulsante primario" @onclick="UsaCartella" disabled="@(occupato || string.IsNullOrWhiteSpace(cartella))">Usa questa cartella</button>
+                </div>
+                <p class="tenue piccolo">Se non esiste la creo (basta che esista la cartella che la contiene). Da lì in poi uso sempre questa, anche se poi installi Google Drive.</p>
+            </details>
+        }
+
+        <div class="riga">
+            <button class="pulsante fantasma piccolo" @onclick="() => Carica(true)" disabled="@occupato">🔄 Ricontrolla</button>
+            <span class="tenue piccolo">
+                Questo computer: <strong>@diagnosi.Computer</strong> (@diagnosi.Sistema)
+                @if (diagnosi.Rclone is not null)
+                {
+                    <span> · rclone: @(diagnosi.RcloneVersione ?? "trovato")</span>
+                }
+            </span>
+        </div>
+
+        <h3>Backup</h3>
+        <div class="schede-grammatica">
+            <button class="pulsante piccolo @(vista == OrigineBackup.Remoto ? "primario" : "")" @onclick="() => vista = OrigineBackup.Remoto">Fuori dal computer (@remoti.Count)</button>
+            <button class="pulsante piccolo @(vista == OrigineBackup.Locale ? "primario" : "")" @onclick="() => vista = OrigineBackup.Locale">Su questo computer (@locali.Count)</button>
+        </div>
+        var elenco = vista == OrigineBackup.Locale ? locali : remoti;
+        @if (elenco.Count == 0)
+        {
+            <p class="tenue piccolo">@(vista == OrigineBackup.Locale ? "Nessun backup locale." : "Nessun backup fuori dal computer.")</p>
+        }
+        else
+        {
+            <ul class="elenco-carte elenco-backup">
+                @foreach (var f in elenco.Take(15))
+                {
+                    var file = f;
+                    <li>
+                        <div>
+                            <strong>@f.Data.ToString("ddd d MMM yyyy, HH:mm")</strong>
+                            <span class="tenue piccolo">
+                                @(f.Computer is null ? "versione precedente" : f.Computer == NomiBackup.Computer ? "questo computer" : f.Computer)
+                                · @(f.Dimensione / 1024) KB@(f.Nota is null ? "" : $" · {f.Nota.Replace('-', ' ')}")
+                            </span>
+                        </div>
+                        <button class="pulsante piccolo" @onclick="() => Ripristina(vista, file)" disabled="@occupato">Ripristina</button>
+                    </li>
+                }
+            </ul>
+            <p class="tenue piccolo">Tengo gli ultimi @BackupService.ConservaLocali backup su questo computer e gli ultimi @BackupService.ConservaRemoti per computer fuori. Database: <code>@Percorsi.Database</code></p>
+        }
+    }
+</section>
+
+@code {
+    private static readonly (string Modo, string Nome, string Spiegazione)[] Modi =
+    [
+        ("auto", "Automatica", "Google Drive per desktop sul Mac, rclone su Linux"),
+        ("cartella", "Cartella scelta", "Un disco esterno, iCloud, Dropbox, un NAS…"),
+        ("locale", "Solo locale", "Nessuna copia fuori dal computer (sconsigliato)"),
+    ];
+
+    private SituazioneBackup? situazione;
+    private DiagnosiBackup? diagnosi;
+    private List<FileBackup> locali = [], remoti = [];
+    private OrigineBackup vista = OrigineBackup.Remoto;
+    private string? cartella, messaggio;
+    private bool occupato;
+
+    private string? RemotoScelto => (diagnosi?.Destinazione as RcloneDestinazione)?.Indirizzo.Split(':')[0];
+
+    protected override async Task OnInitializedAsync() => await Carica(false);
+
+    private async Task Carica(bool forza)
+    {
+        occupato = true;
+        try
+        {
+            diagnosi = await Backup.DiagnosiAsync();
+            situazione = await Backup.SituazioneAsync(forza);
+            locali = Backup.ElencoLocali();
+            remoti = await Backup.ElencoRemotiAsync();
+            if (remoti.Count == 0) vista = OrigineBackup.Locale;
+            cartella ??= diagnosi.Modo == "cartella" ? diagnosi.Destinazione?.Indirizzo : diagnosi.Suggerite.FirstOrDefault()?.Percorso;
+        }
+        finally
+        {
+            occupato = false;
+        }
+    }
+
+    private string Quando(FileBackup? f) => f is null ? "" : f.Data.ToString("ddd d MMM, HH:mm");
+
+    private string TitoloStato => situazione!.Stato switch
+    {
+        StatoSincronizzazione.Allineato => "✅ Tutto allineato",
+        StatoSincronizzazione.DaSalvare => "⬆️ Ci sono progressi nuovi da salvare",
+        StatoSincronizzazione.DaRipristinare => $"⬇️ Su {situazione.AltroComputer} hai studiato più di recente",
+        StatoSincronizzazione.Conflitto => $"⚠️ Hai studiato sia qui sia su {situazione.AltroComputer}",
+        StatoSincronizzazione.Sconosciuto => "❔ Non so se questo computer è allineato",
+        StatoSincronizzazione.NessunBackup => "Ancora nessun backup fuori dal computer",
+        _ => "💾 Solo backup locali",
+    };
+
+    private string SpiegazioneStato => situazione!.Stato switch
+    {
+        StatoSincronizzazione.Allineato => $"L'ultimo backup ({Quando(situazione.UltimoRemoto)}, {Da(situazione.AltroComputer)}) contiene gli stessi progressi di questo computer.",
+        StatoSincronizzazione.DaSalvare => "Il backup automatico li porta fuori entro un'ora; se stai per passare a un altro computer, fallo adesso.",
+        StatoSincronizzazione.DaRipristinare => $"Il backup di {situazione.AltroComputer} del {Quando(situazione.UltimoRemoto)} è più avanti di questo computer. Ripristinalo prima di studiare, altrimenti i progressi si separano. Il backup automatico è in pausa finché non scegli.",
+        StatoSincronizzazione.Conflitto => $"Dall'ultima sincronizzazione i progressi sono cambiati da entrambe le parti. Scegli quale tenere: ripristinando il backup di {situazione.AltroComputer} i progressi di qui restano in un backup di sicurezza; facendo un backup di qui, sarà l'altro computer a dover ripristinare.",
+        StatoSincronizzazione.Sconosciuto => $"L'ultimo backup ({Quando(situazione.UltimoRemoto)}, {Da(situazione.AltroComputer)}) è diverso da questo computer. Se hai studiato solo qui, fai un backup; se hai studiato su un altro computer, ripristina il suo.",
+        StatoSincronizzazione.NessunBackup => "Faccio il primo appena possibile, oppure premi il pulsante.",
+        _ => situazione.Problema ?? "I backup si fanno comunque ogni giorno su questo computer.",
+    };
+
+    private static string Da(string? computer) =>
+        computer is null ? "versione precedente" : computer == NomiBackup.Computer ? "da questo computer" : $"da {computer}";
+
+    private async Task FaiBackup()
+    {
+        occupato = true;
+        messaggio = null;
+        try
+        {
+            var r = await Backup.EseguiAsync();
+            messaggio = r.Avviso is null
+                ? $"✓ Backup fatto e copiato su {r.Destinazione}."
+                : $"Backup fatto su questo computer, ma: {r.Avviso}";
+        }
+        catch (Exception e)
+        {
+            messaggio = $"Backup non riuscito: {e.Message}";
+        }
+        await Carica(true);
+    }
+
+    private async Task TieniQuesto()
+    {
+        if (!await JS.InvokeAsync<bool>("confirm",
+                $"Tieni i progressi di questo computer? Faccio un backup che diventa il più recente: sull'altro computer ({situazione!.AltroComputer}) dovrai ripristinarlo, e i progressi fatti là dopo l'ultima sincronizzazione andranno persi.")) return;
+        await FaiBackup();
+    }
+
+    private async Task Ripristina(OrigineBackup origine, FileBackup file)
+    {
+        var da = file.Computer is null ? "" : file.Computer == NomiBackup.Computer ? " (questo computer)" : $" di {file.Computer}";
+        if (!await JS.InvokeAsync<bool>("confirm",
+                $"Ripristinare il backup{da} del {file.Data:dd/MM/yyyy HH:mm}? I progressi attuali vengono prima salvati in un backup di sicurezza su questo computer, poi sostituiti.")) return;
+
+        occupato = true;
+        messaggio = null;
+        try
+        {
+            var r = await Backup.RipristinaAsync(origine, file.Nome);
+            messaggio = $"✓ Ripristinato {r.File}. I progressi di prima sono in {r.CopiaDiSicurezza}. Ricarico…";
+            StateHasChanged();
+            await Task.Delay(1500);
+            Nav.NavigateTo(Nav.Uri, forceLoad: true);
+        }
+        catch (Exception e)
+        {
+            messaggio = $"Ripristino non riuscito: {e.Message}";
+            occupato = false;
+        }
+    }
+
+    private async Task CambiaModo(string modo)
+    {
+        await Backup.ImpostaModoAsync(modo, RemotoScelto);
+        messaggio = null;
+        await Carica(true);
+    }
+
+    private async Task CambiaRemoto(string? remoto)
+    {
+        await Backup.ImpostaModoAsync("auto", remoto);
+        await Carica(true);
+    }
+
+    private async Task UsaCartella()
+    {
+        occupato = true;
+        var errore = await Backup.ScegliCartellaAsync(cartella!);
+        messaggio = errore ?? "✓ Da ora i backup vanno in questa cartella.";
+        await Carica(true);
+        if (errore is null && situazione?.Stato is StatoSincronizzazione.NessunBackup) await FaiBackup();
+    }
+}

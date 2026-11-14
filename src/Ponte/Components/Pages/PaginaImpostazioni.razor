@@ -1,7 +1,5 @@
 @page "/impostazioni"
 @inject StudioService Studio
-@inject BackupService Backup
-@inject Percorsi Percorsi
 @inject IJSRuntime JS
 
 <PageTitle>Impostazioni · Ponte</PageTitle>
@@ -95,50 +93,19 @@ else
         </div>
     </section>
 
-    <section class="scheda">
-        <h2>Database e backup</h2>
-        <dl class="dettagli">
-            <dt>Database</dt><dd><code>@Percorsi.Database</code></dd>
-            <dt>Backup locali</dt><dd><code>@Percorsi.CartellaBackup</code> · @locali.Count (tengo gli ultimi @BackupService.ConservaLocali)</dd>
-            <dt>Google Drive</dt>
-            <dd>
-                @if (Percorsi.CartellaCloud is { } cloud)
-                {
-                    <code>@cloud</code> <span>· @remoti.Count (tengo gli ultimi @BackupService.ConservaCloud)</span>
-                }
-                else
-                {
-                    <span class="avviso">Google Drive per desktop non trovato.</span>
-                }
-            </dd>
-            <dt>Ultimo backup</dt><dd>@(locali.FirstOrDefault()?.Data.ToString("dddd d MMMM, HH:mm") ?? "mai")</dd>
-        </dl>
-        <p class="tenue piccolo">Un backup al giorno parte da solo mentre l'app è aperta. Per ripristinarne uno, segui il README.</p>
-        <button class="pulsante" @onclick="FaiBackup" disabled="@backupInCorso">@(backupInCorso ? "Backup in corso…" : "Fai un backup adesso")</button>
-        @if (esito is not null)
-        {
-            <p class="@(esito.StartsWith("✓") ? "ok" : "avviso")">@esito</p>
-        }
-    </section>
+    <GestioneBackup />
 }
 
 @code {
     private Impostazioni? imp;
-    private bool salvato, backupInCorso;
-    private string? esito, voceMancante;
-    private List<FileBackup> locali = [], remoti = [];
+    private bool salvato;
+    private string? voceMancante;
 
     protected override async Task OnInitializedAsync()
     {
         imp = await Studio.ImpostazioniAsync();
-        Aggiorna();
     }
 
-    private void Aggiorna()
-    {
-        locali = Backup.Locali();
-        remoti = Backup.Cloud();
-    }
 
     private async Task Salva()
     {
@@ -155,23 +122,4 @@ else
         await modulo.InvokeVoidAsync("parla", esempio, imp.LinguaAttiva, imp.VelocitaVoce);
     }
 
-    private async Task FaiBackup()
-    {
-        backupInCorso = true;
-        esito = null;
-        try
-        {
-            var r = await Backup.EseguiAsync();
-            esito = r.Avviso is null ? $"✓ Backup fatto e copiato su Google Drive ({Path.GetFileName(r.File)})." : $"Backup locale fatto, ma: {r.Avviso}";
-        }
-        catch (Exception e)
-        {
-            esito = $"Backup non riuscito: {e.Message}";
-        }
-        finally
-        {
-            backupInCorso = false;
-            Aggiorna();
-        }
-    }
 }

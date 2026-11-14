@@ -80,24 +80,40 @@ Le carte create dalla pagina **Carte** stanno solo nel database e arrivano prima
 
 ## Dati e backup
 
+Il sistema è ricalcato sulla Gestione Database di LifeCore.
+
 | Cosa | Dove |
 |---|---|
 | Database | `dati/ponte.db` (escluso da git) |
 | Backup locali | `dati/backup/`, ultimi 14 |
-| Copia su Drive | `Il mio Drive/PonteBackup/`, ultimi 30 (Google Drive per desktop) |
+| Copia fuori dal computer | dipende dalla modalità (sotto), ultimi 30 **per computer** |
+| Ultimo allineamento di questo computer | `dati/sincronizzazione.json` |
 
-Mentre l'app è aperta parte da sola un backup al giorno, e se ne può fare uno a mano da **Impostazioni**. Prima di ogni aggiornamento della struttura del database se ne fa uno in automatico (`…_prima-aggiornamento.db`). Ogni backup è una copia coerente (`VACUUM INTO`) che passa un controllo di integrità prima di prendere il nome definitivo.
+**Dove vanno i backup** (Impostazioni → Database e backup):
 
-I percorsi si cambiano in `src/Ponte/appsettings.json`:
+- **Automatica**, nell'ordine:
+  1. `Ponte:CartellaCloud` in appsettings.json, se c'è;
+  2. Google Drive per desktop (`Il mio Drive/PonteBackup`);
+  3. `~/GoogleDrive/PonteBackup`, se esiste già (cartella sincronizzata da rclone);
+  4. **rclone usato direttamente**: con un remote Google Drive configurato (`rclone config`, tipo `drive`), dopo ogni backup Ponte lancia `rclone copyto` verso `remote:PonteBackup`. Niente timer né cartelle sincronizzate.
+- **Cartella scelta**: qualunque cartella (disco esterno, iCloud Drive, Dropbox, NAS). Ponte propone quelle che trova, controlla di poterci scrivere e da lì in poi usa sempre quella.
+- **Solo locale**: nessuna copia fuori (sconsigliato).
 
-```json
-"Ponte": {
-  "CartellaDati": "/percorso/dati",
-  "CartellaCloud": "/percorso/cartella/sincronizzata"
-}
-```
+Se non trova niente, la pagina spiega cosa installare e configurare per il sistema in uso (Google Drive per desktop sul Mac, `sudo apt install rclone` e `rclone config` su Linux) e propone di scegliere una cartella.
 
-**Ripristino**: chiudi l'app, copia il backup scelto sopra `dati/ponte.db` (tieni da parte quello vecchio), poi riavvia.
+**Ogni backup** è una copia coerente (`VACUUM INTO`) verificata con `PRAGMA integrity_check`, che prende il nome definitivo solo dopo la verifica. Il nome contiene il computer (`ponte_Neo_2026-11-14_101500.db`) e accanto c'è un **manifest** (`.manifest.json`) con computer, sistema e un'impronta dei progressi: righe e firma di ripassi, stati delle carte, giorni, carte tue e sessioni con l'IA. Non contiene dati, solo numeri.
+
+**Più computer** (ad esempio Mac e Linux): confrontando i progressi di questo computer con l'ultimo backup fuori e con l'ultimo allineamento, Ponte sa se:
+- sei **allineato**;
+- hai **progressi da salvare**;
+- su un altro computer hai **studiato dopo** e va ripristinato quel backup;
+- c'è un **conflitto**.
+
+Negli ultimi due casi la home avvisa e il backup automatico si ferma finché non scegli. Un computer appena installato propone da solo di ripristinare l'ultimo backup.
+
+**Backup automatico**: all'avvio e poi ogni ora. Uno al giorno di sicuro, più uno ogni ora se ci sono progressi nuovi, così l'altro computer trova sempre i dati aggiornati. Prima di ogni aggiornamento della struttura del database se ne fa uno di sicurezza in locale.
+
+**Ripristino**: dall'elenco dei backup (locali o fuori dal computer) premi **Ripristina**. Ponte verifica il file, salva lo stato attuale in un backup di sicurezza (`…_prima-del-ripristino.db`), ripristina a caldo, aggiorna lo schema se il backup viene da una versione vecchia e ricarica la pagina.
 
 ## Dal cellulare (facoltativo)
 

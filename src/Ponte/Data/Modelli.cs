@@ -187,4 +187,13 @@ public class Impostazioni
 
     /// <summary>FSRS: probabilità di ricordare a cui fissare i ripassi (0,80-0,97).</summary>
     public double RitenzioneDesiderata { get; set; } = 0.9;
+
+    /// <summary>Dove copiare i backup: "auto" (Google Drive o rclone), "cartella" (CartellaBackupScelta) o "locale".</summary>
+    public string ModoBackup { get; set; } = "auto";
+
+    /// <summary>Cartella scelta per i backup (disco esterno, iCloud, Dropbox…), usata con ModoBackup "cartella".</summary>
+    public string? CartellaBackupScelta { get; set; }
+
+    /// <summary>Remote di rclone da usare; se manca, il primo di tipo Google Drive.</summary>
+    public string? RemotoRclone { get; set; }
 }

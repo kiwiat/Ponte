@@ -1,6 +1,7 @@
 ﻿@page "/"
 @inject StudioService Studio
 @inject EserciziInCorso Esercizi
+@inject BackupService Backup
 
 <PageTitle>Oggi · Ponte</PageTitle>
 
@@ -26,6 +27,15 @@ else
             <span>@(piano.Serie == 1 ? "giorno" : "giorni") di fila</span>
         </div>
     </section>
+
+    @if (backup is { Bloccante: true })
+    {
+        <section class="scheda avviso-home">
+            <h2>@(backup.Stato == StatoSincronizzazione.Conflitto ? $"⚠️ Hai studiato sia qui sia su {backup.AltroComputer}" : $"⬇️ Su {backup.AltroComputer} hai studiato più di recente")</h2>
+            <p class="tenue piccolo">Prima di continuare scegli quali progressi tenere, altrimenti le due versioni si separano. Il backup automatico è in pausa finché non scegli.</p>
+            <a class="pulsante primario" href="impostazioni#backup">Vai ai backup</a>
+        </section>
+    }
 
     @if (sessioneInCorso is not null || shadowingInCorso || conversazioneInCorso || iaInCorso)
     {
@@ -163,6 +173,7 @@ else
     private int daRipassare, attive, grammatica;
     private StatoSessione? sessioneInCorso;
     private bool shadowingInCorso, conversazioneInCorso, iaInCorso;
+    private SituazioneBackup? backup;
     private (string Titolo, string Perche, string Azione, string Link) suggerimento;
 
     protected override async Task OnInitializedAsync() => await Carica();
@@ -180,6 +191,14 @@ else
         shadowingInCorso = tipi.Contains(EserciziInCorso.Shadowing);
         conversazioneInCorso = tipi.Contains(EserciziInCorso.Conversazione);
         iaInCorso = tipi.Contains(EserciziInCorso.SessioneIA);
+        try
+        {
+            backup = await Backup.SituazioneAsync();
+        }
+        catch (Exception)
+        {
+            backup = null; // i backup non devono mai impedire di studiare
+        }
         suggerimento = Suggerisci();
     }
 
@@ -187,6 +206,10 @@ else
     private (string, string, string, string) Suggerisci()
     {
         var p = piano!;
+        if (backup is { Bloccante: true })
+            return ("Prima sistema i backup",
+                $"Su {backup.AltroComputer} ci sono progressi più recenti: ripristinali, così continui da dove eri.",
+                "Vai ai backup", "impostazioni#backup");
         if (sessioneInCorso is not null)
             return ("Prima finisci le carte che hai iniziato",
                 $"Ti mancano {sessioneInCorso.Coda.Count} carte: riprendi esattamente da dove eri.",

@@ -16,6 +16,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContextFactory<PonteDb>(o => o.UseSqlite($"Data Source={percorsi.Database}"));
 builder.Services.AddSingleton<ImportMazzi>();
 builder.Services.AddSingleton<StudioService>();
+builder.Services.AddSingleton<Rclone>();
 builder.Services.AddSingleton<BackupService>();
 builder.Services.AddSingleton<Contenuti>();
 builder.Services.AddSingleton<EserciziInCorso>();
@@ -33,7 +34,7 @@ await using (var db = await app.Services.GetRequiredService<IDbContextFactory<Po
 {
     var esistente = (await db.Database.GetAppliedMigrationsAsync()).Any();
     if (esistente && (await db.Database.GetPendingMigrationsAsync()).Any())
-        await app.Services.GetRequiredService<BackupService>().EseguiAsync("prima-aggiornamento");
+        await app.Services.GetRequiredService<BackupService>().BackupDiSicurezzaAsync("prima-aggiornamento");
     await db.Database.MigrateAsync();
 }
 await app.Services.GetRequiredService<ImportMazzi>().EseguiAsync(percorsi.CartellaMazzi);

@@ -118,6 +118,9 @@ namespace Ponte.Data.Migrazioni
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("CartellaBackupScelta")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("GiorniPerProduzione")
                         .HasColumnType("INTEGER");
 
@@ -131,6 +134,10 @@ namespace Ponte.Data.Migrazioni
                     b.Property<int>("MinutiShadowing")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ModoBackup")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("NuoveAttivePerGiorno")
                         .HasColumnType("INTEGER");
 
@@ -139,6 +146,9 @@ namespace Ponte.Data.Migrazioni
 
                     b.Property<int>("NuovePerGiorno")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("RemotoRclone")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("RiconoscimentoVocale")
                         .HasColumnType("INTEGER");
