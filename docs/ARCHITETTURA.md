@@ -20,7 +20,7 @@ src/Ponte/
 │   ├── StudioService.cs       sessioni, valutazioni, statistiche, carte
 │   ├── Srs.cs                 algoritmi di ripasso: FSRS 4.5 e SM-2
 │   ├── Completamento.cs       frasi bucate, confronto delle risposte, somiglianza
-│   ├── Grammatica.cs          opzioni delle carte a scelta (articoli, generi, verbi)
+│   ├── Grammatica.cs          opzioni delle carte a scelta (articoli, generi, verbi; DE e FR)
 │   ├── ImportMazzi.cs         lettura dei mazzi JSON e aggiornamento delle carte
 │   ├── Contenuti.cs           risorse e dialoghi (JSON letti a ogni richiesta)
 │   ├── EserciziInCorso.cs     esercizi lasciati a metà (si riprendono)
@@ -117,7 +117,7 @@ erDiagram
 
 ## Interfaccia
 
-- **Pagine** in `Components/Pages`, una per attività. Il codice delle pagine resta sottile: la logica sta nei servizi, così si può testare.
+- **Pagine** in `Components/Pages`, una per attività. La grammatica ha una pagina per lingua e sezione (`/grammatica/de`, `/grammatica/fr`, `/verbi/de`, `/verbi/fr`, unite da `SchedeGrammatica`); `/grammatica` e `/verbi` portano alla lingua in focus. La modalità `sessione?modo=grammatica&tema=verbi&lingua=fr` allena una parte precisa. Il codice delle pagine resta sottile: la logica sta nei servizi, così si può testare.
 - **Tastiera**: `ponte.js` intercetta i tasti (non nei campi di testo) e chiama il metodo `[JSInvokable] Tasto` della pagina.
 - **Voce e microfono**: Web Speech API per la sintesi, `MediaRecorder` per la registrazione (resta nel browser), `SpeechRecognition` facoltativo e spento di default (in Chrome l'audio va a Google).
 - **Temi**: due attributi su `<html>`, `data-bs-theme` (chiaro/scuro) e `data-palette`. Uno script in `<head>` li applica prima del rendering. I colori sono variabili CSS (`--primario`, `--scheda`…): `app.css` definisce Classico, `temi.css` le altre palette e l'effetto vetro.

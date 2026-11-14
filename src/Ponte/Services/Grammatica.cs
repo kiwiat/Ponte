@@ -12,6 +12,7 @@ public static class Grammatica
     private static readonly string[] Negativi = ["kein", "keine", "keinen", "keinem", "keiner", "keines"];
     private static readonly string[] Contrazioni = ["am", "im", "ans", "ins", "beim", "vom", "zum", "zur"];
     private static readonly string[] Generi = ["der", "die", "das"];
+    private static readonly string[] GeneriFrancesi = ["le", "la"];
 
     /// <summary>
     /// Le alternative per una carta: quelle scritte nel mazzo (verbi) in ordine alfabetico,
@@ -20,7 +21,9 @@ public static class Grammatica
     public static IReadOnlyList<string> Opzioni(Carta carta, string risposta) =>
         carta.Opzioni is { Length: > 0 } scritte
             ? scritte.Split('|').Distinct().Order(StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), true)).ToList()
-            : Opzioni(carta.Tipo, risposta);
+            : carta is { Tipo: TipoCarta.Genere, Lingua: "fr" }
+                ? Maiuscola(GeneriFrancesi, risposta)
+                : Opzioni(carta.Tipo, risposta);
 
     /// <summary>
     /// Le alternative tra cui scegliere, della stessa famiglia della risposta giusta,
@@ -33,8 +36,11 @@ public static class Grammatica
             : new[] { Determinativi, Indeterminativi, Negativi, Contrazioni }.FirstOrDefault(f => f.Contains(r))
               ?? [r];
 
-        return char.IsUpper(risposta[0])
+        return Maiuscola(famiglia, risposta);
+    }
+
+    private static IReadOnlyList<string> Maiuscola(IReadOnlyList<string> famiglia, string risposta) =>
+        char.IsUpper(risposta[0])
             ? famiglia.Select(o => char.ToUpperInvariant(o[0]) + o[1..]).ToList()
             : famiglia;
-    }
 }

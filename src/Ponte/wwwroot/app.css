@@ -391,3 +391,5 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 .campo-cartella { flex: 1; min-width: 220px; font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
 .elenco-backup li { padding: .45rem 0; }
 .avviso-home { border-color: color-mix(in srgb, var(--avviso) 55%, var(--bordo)); background: color-mix(in srgb, var(--avviso) 10%, var(--scheda)); }
+/* Genere dei nomi francesi: le come der (blu), la come die (rosso). */
+.art-le { color: var(--der); } .art-la { color: var(--die); }

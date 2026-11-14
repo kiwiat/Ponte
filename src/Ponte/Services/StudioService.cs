@@ -135,11 +135,13 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
     }
 
     /// <param name="tipiGrammatica">Nella modalità grammatica, solo questi tipi di carta (es. solo i verbi).</param>
-    public async Task<List<ElementoSessione>> CostruisciSessioneAsync(ModoSessione modo = ModoSessione.Giorno, TipoCarta[]? tipiGrammatica = null)
+    /// <param name="linguaGrammatica">Nella modalità grammatica, la lingua da allenare (di base quella attiva).</param>
+    public async Task<List<ElementoSessione>> CostruisciSessioneAsync(
+        ModoSessione modo = ModoSessione.Giorno, TipoCarta[]? tipiGrammatica = null, string? linguaGrammatica = null)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
         var imp = await LeggiImpostazioni(db);
-        var c = await Componi(db, imp, modo, tipiGrammatica);
+        var c = await Componi(db, imp, modo, tipiGrammatica, linguaGrammatica);
 
         // Le carte nuove in mezzo ai ripassi (una ogni tre), poi produzione, poi l'altra lingua.
         var sessione = new List<ElementoSessione>();
@@ -163,11 +165,11 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         List<ElementoSessione> NuoveGrammatica,
         List<ElementoSessione> Manutenzione);
 
-    private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo, TipoCarta[]? tipiGrammatica = null)
+    private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo, TipoCarta[]? tipiGrammatica = null, string? linguaGrammatica = null)
     {
         var oggi = Oggi;
-        // La grammatica esiste solo per il tedesco: si allena anche quando il focus è sul francese.
-        var attiva = modo == ModoSessione.Grammatica ? "de" : imp.LinguaAttiva;
+        // La grammatica si può allenare in qualunque lingua, anche quella in manutenzione.
+        var attiva = modo == ModoSessione.Grammatica && linguaGrammatica is { } scelta ? Lingue.Da(scelta).Codice : imp.LinguaAttiva;
         var altra = Lingue.Altra(attiva);
 
         var carte = await db.Carte.Include(c => c.Stati).AsNoTracking().ToListAsync();

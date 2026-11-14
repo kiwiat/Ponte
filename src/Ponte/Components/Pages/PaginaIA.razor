@@ -25,11 +25,8 @@ else
             <div><strong>@profilo.ParoleSicure</strong><span>parole e frasi sicure</span></div>
             <div><strong>@profilo.CarteViste</strong><span>carte viste</span></div>
             <div><strong>@(profilo.Ritenzione is { } r ? $"{r}%" : "—")</strong><span>ritenzione 30 giorni</span></div>
-            @if (profilo.Lingua.Codice == "de")
-            {
-                <div><strong>@(profilo.PrecisioneArticoli is { } a ? $"{a}%" : "—")</strong><span>articoli giusti</span></div>
-                <div><strong>@(profilo.PrecisioneVerbi is { } v ? $"{v}%" : "—")</strong><span>verbi giusti</span></div>
-            }
+            <div><strong>@(profilo.PrecisioneArticoli is { } a ? $"{a}%" : "—")</strong><span>articoli giusti</span></div>
+            <div><strong>@(profilo.PrecisioneVerbi is { } v ? $"{v}%" : "—")</strong><span>verbi giusti</span></div>
             <div><strong>@profilo.SessioniFatte</strong><span>sessioni con l'IA</span></div>
         </div>
         <p class="tenue piccolo">Tutto questo finisce nel prompt: l'IA parlerà al tuo livello, userà le @profilo.InStudio.Count parole che stai imparando e terrà d'occhio le @profilo.Difficili.Count più difficili@(profilo.ErroriUltimaSessione.Count > 0 ? " e gli errori dell'ultima volta" : "").</p>

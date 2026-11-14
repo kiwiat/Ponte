@@ -119,18 +119,8 @@ else
 
             case Direzione.Grammatica:
                 <p class="traduzione-indizio">@carta.Traduzione</p>
-                <div class="fronte buca" lang="@carta.Lingua">
-                    <span>@buca!.Prima</span>
-                    @if (!rivelata)
-                    {
-                        <span class="spazio-vuoto">&nbsp;?&nbsp;</span>
-                    }
-                    else
-                    {
-                        <span class="esito-@esito.ToString().ToLower() @(carta.Tipo == TipoCarta.Genere ? $"art art-{buca.Nascosta.ToLowerInvariant()}" : "")">@buca.Nascosta</span>
-                    }
-                    <span>@buca.Dopo</span>
-                </div>
+                @* Le tre parti della frase stanno su una riga: gli a capo nel markup diventerebbero spazi ("L' école"). *@
+                <div class="fronte buca" lang="@carta.Lingua"><span>@buca!.Prima</span><span class="@(rivelata ? $"esito-{esito.ToString().ToLower()} {(carta.Tipo == TipoCarta.Genere ? $"art art-{buca.Nascosta.ToLowerInvariant()}" : "")}" : "spazio-vuoto")">@(rivelata ? buca.Nascosta : "\u00a0?\u00a0")</span><span>@buca.Dopo</span></div>
                 @if (!rivelata)
                 {
                     <div class="opzioni">
@@ -143,7 +133,9 @@ else
                     <p class="suggerimento">@(carta.Tipo switch
                     {
                         TipoCarta.Genere => "Che genere ha? Guarda la desinenza.",
+                        TipoCarta.Verbo when carta.Lingua == "fr" => "Quale forma ci va? Pensa a chi fa l'azione e, al passato, a être o avoir.",
                         TipoCarta.Verbo => "Quale forma ci va? Pensa a chi fa l'azione e a dove sta il verbo.",
+                        _ when carta.Lingua == "fr" => "Quale articolo ci va? Maschile o femminile, singolare o plurale, una quantità (du, de la) o una negazione (de)?",
                         _ => "Quale articolo ci va? Pensa al caso: chi fa, cosa, a chi, di chi.",
                     })</p>
                 }
@@ -158,19 +150,7 @@ else
 
             case Direzione.Completamento:
                 <p class="traduzione-indizio">@carta.Traduzione</p>
-                <form class="fronte buca" lang="@carta.Lingua" @onsubmit="Controlla">
-                    <span>@buca!.Prima</span>
-                    @if (!rivelata)
-                    {
-                        <input id="risposta" class="campo-buca" @bind="risposta" @bind:event="oninput" autocomplete="off" autocapitalize="off" spellcheck="false"
-                               style="width:@(Math.Max(4, buca.Nascosta.Length + 1))ch" aria-label="Parola mancante" />
-                    }
-                    else
-                    {
-                        <span class="esito-@esito.ToString().ToLower()">@buca.Nascosta</span>
-                    }
-                    <span>@buca.Dopo</span>
-                </form>
+                <form class="fronte buca" lang="@carta.Lingua" @onsubmit="Controlla"><span>@buca!.Prima</span>@if (!rivelata) {<input id="risposta" class="campo-buca" @bind="risposta" @bind:event="oninput" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:@(Math.Max(4, buca.Nascosta.Length + 1))ch" aria-label="Parola mancante" />} else {<span class="esito-@esito.ToString().ToLower()">@buca.Nascosta</span>}<span>@buca.Dopo</span></form>
                 @if (!rivelata)
                 {
                     <p class="suggerimento">Scrivi la parola mancante e premi Invio.</p>
@@ -251,6 +231,9 @@ else
     /// <summary>Nella modalità grammatica: "articoli" o "verbi" per allenarne solo una parte.</summary>
     [SupplyParameterFromQuery(Name = "tema")] public string? Tema { get; set; }
 
+    /// <summary>Nella modalità grammatica: la lingua da allenare (di base quella in focus).</summary>
+    [SupplyParameterFromQuery(Name = "lingua")] public string? LinguaGrammatica { get; set; }
+
     private TipoCarta[]? TipiTema => Tema?.ToLowerInvariant() switch
     {
         "verbi" => [TipoCarta.Verbo],
@@ -291,7 +274,7 @@ else
         ModoSessione.Ripasso => "Solo ripasso",
         ModoSessione.Nuove => "Carte nuove",
         ModoSessione.Attive => "Produzione",
-        ModoSessione.Grammatica => "Grammatica tedesca",
+        ModoSessione.Grammatica => "Grammatica",
         _ => "Sessione del giorno",
     };
 
@@ -335,7 +318,7 @@ else
     private async Task Inizia(ModoSessione nuovo)
     {
         modo = nuovo;
-        coda = await Studio.CostruisciSessioneAsync(modo, TipiTema);
+        coda = await Studio.CostruisciSessioneAsync(modo, TipiTema, Lingue.Tutte.Any(l => l.Codice == LinguaGrammatica) ? LinguaGrammatica : null);
         PreparaCarta();
         if (coda.Count == 0) await Finisci();
         else await SalvaProgresso();

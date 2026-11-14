@@ -1,0 +1,22 @@
+@* Le quattro pagine di grammatica: articoli e verbi, in tedesco e in francese. *@
+<nav class="schede-grammatica" aria-label="Grammatica">
+    @foreach (var (lingua, sezione, testo) in Voci)
+    {
+        <a class="pulsante piccolo @(lingua == Lingua && sezione == Sezione ? "primario" : "")" href="@($"{sezione}/{lingua}")">@testo</a>
+    }
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Lingua { get; set; } = "de";
+
+    /// <summary>"grammatica" (articoli e genere) o "verbi".</summary>
+    [Parameter, EditorRequired] public string Sezione { get; set; } = "grammatica";
+
+    private static readonly (string Lingua, string Sezione, string Testo)[] Voci =
+    [
+        ("de", "grammatica", "🇩🇪 Articoli"),
+        ("de", "verbi", "🇩🇪 Verbi"),
+        ("fr", "grammatica", "🇫🇷 Articoli"),
+        ("fr", "verbi", "🇫🇷 Verbi"),
+    ];
+}

@@ -132,15 +132,15 @@ else
                 <strong>Sessione con l'IA</strong>
                 <span class="tenue">Conversa con Claude o la tua IA: Ponte prepara il prompt con i tuoi progressi e trasforma il resoconto in carte.</span>
             </a>
-            <a class="scheda attivita-voce" href="grammatica">
+            <a class="scheda attivita-voce" href="@($"grammatica/{attiva.Codice}")">
                 <span class="icona">📏</span>
-                <strong>Articoli tedeschi</strong>
-                <span class="tenue">der/die/das/den/dem: tabelle, trucchi e carte su casi e genere.@(grammatica > 0 ? $" {grammatica} da ripassare." : "")</span>
+                <strong>Articoli e genere</strong>
+                <span class="tenue">@(attiva.Codice == "fr" ? "le/la/les, du/de la, au/aux" : "der/die/das/den/dem"): tabelle, trucchi e carte con la regola.@(grammatica > 0 ? $" {grammatica} da ripassare." : "")</span>
             </a>
-            <a class="scheda attivita-voce" href="verbi">
+            <a class="scheda attivita-voce" href="@($"verbi/{attiva.Codice}")">
                 <span class="icona">🔁</span>
-                <strong>Verbi tedeschi</strong>
-                <span class="tenue">Coniugazioni, verbi separabili, passato con haben o sein, posizione del verbo.</span>
+                <strong>Verbi</strong>
+                <span class="tenue">@(attiva.Codice == "fr" ? "Presente, passé composé con être o avoir, accordo, negazione." : "Coniugazioni, separabili, passato con haben o sein, posizione del verbo.")</span>
             </a>
             <a class="scheda attivita-voce" href="shadowing">
                 <span class="icona">🎧</span>
@@ -185,7 +185,7 @@ else
         livello = await Studio.LivelloAsync(imp.LinguaAttiva);
         daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Ripasso)).Count;
         attive = (await Studio.CostruisciSessioneAsync(ModoSessione.Attive)).Count;
-        grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Articolo, TipoCarta.Genere])).Count(e => e.Stato is not null);
+        grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Articolo, TipoCarta.Genere], imp.LinguaAttiva)).Count(e => e.Stato is not null);
         sessioneInCorso = await Esercizi.LeggiAsync<StatoSessione>(EserciziInCorso.Sessione) is { Coda.Count: > 0 } s ? s : null;
         var tipi = await Esercizi.TipiAsync();
         shadowingInCorso = tipi.Contains(EserciziInCorso.Shadowing);

@@ -183,11 +183,12 @@ public class StudioServiceTests : IDisposable
         Assert.Equal(5, giorno.Count(e => e.Direzione == Direzione.Grammatica));
         Assert.All(giorno.Where(e => e.Carta.DiGrammatica), e => Assert.Equal(Direzione.Grammatica, e.Direzione));
 
-        // Anche con il francese in focus la modalità grammatica allena il tedesco.
+        // Con il francese in focus si può comunque allenare la grammatica tedesca, chiedendola.
         var imp = await studio.ImpostazioniAsync();
         imp.LinguaAttiva = "fr";
         await studio.SalvaImpostazioniAsync(imp);
-        Assert.Equal(8, (await studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count);
+        Assert.Equal(8, (await studio.CostruisciSessioneAsync(ModoSessione.Grammatica, linguaGrammatica: "de")).Count);
+        Assert.Empty(await studio.CostruisciSessioneAsync(ModoSessione.Grammatica)); // qui non ci sono carte francesi
 
         var s = await studio.StatisticheAsync();
         Assert.Equal((30, 8), (s.Lingue[0].Totale, s.Lingue[0].Grammatica));

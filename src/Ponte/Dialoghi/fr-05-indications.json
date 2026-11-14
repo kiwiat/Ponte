@@ -1,0 +1,18 @@
+{
+  "id": "fr-indications",
+  "lingua": "fr",
+  "titolo": "Demander son chemin",
+  "livello": "A2",
+  "descrizione": "Ti sei perso: chiedi la strada per il museo.",
+  "battute": [
+    { "compito": "Ferma un passante con cortesia.", "risposta": "Excusez-moi, vous pouvez m'aider ?", "traduzione": "Mi scusi, può aiutarmi?", "alternative": ["Pardon, madame, vous pouvez m'aider ?"] },
+    { "partner": "Oui, bien sûr. Qu'est-ce que vous cherchez ?", "traduzione": "Sì, certo. Cosa cerca?" },
+    { "compito": "Chiedi dov'è il museo.", "risposta": "Où se trouve le musée, s'il vous plaît ?", "traduzione": "Dove si trova il museo, per favore?", "alternative": ["Je cherche le musée."] },
+    { "partner": "Allez tout droit, puis prenez la deuxième rue à gauche.", "traduzione": "Vada dritto, poi prenda la seconda strada a sinistra." },
+    { "compito": "Ripeti per conferma: dritto e poi la seconda a sinistra?", "risposta": "Donc tout droit, et puis la deuxième à gauche ?", "traduzione": "Quindi dritto, e poi la seconda a sinistra?" },
+    { "partner": "C'est ça. Le musée est sur votre droite.", "traduzione": "Esatto. Il museo è sulla sua destra." },
+    { "compito": "Chiedi se è lontano.", "risposta": "C'est loin d'ici ?", "traduzione": "È lontano da qui?" },
+    { "partner": "Non, c'est à cinq minutes à pied.", "traduzione": "No, è a cinque minuti a piedi." },
+    { "compito": "Ringrazia molto.", "risposta": "Merci beaucoup pour votre aide !", "traduzione": "Grazie mille per l'aiuto!" }
+  ]
+}

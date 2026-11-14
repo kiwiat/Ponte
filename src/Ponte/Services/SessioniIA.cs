@@ -122,7 +122,7 @@ public class SessioniIA(IDbContextFactory<PonteDb> fabbrica, StudioService studi
         sb.AppendLine($"- Livello stimato: {p.Livello.Codice} ({p.Livello.Descrizione}).");
         sb.AppendLine($"- Riconosco con sicurezza circa {p.ParoleSicure} parole e frasi; ne ho viste {p.CarteViste}.");
         if (p.Ritenzione is { } r) sb.AppendLine($"- Nei ripassi degli ultimi 30 giorni ricordo il {r}% delle carte.");
-        if (p.PrecisioneArticoli is { } a) sb.AppendLine($"- Esercizi sugli articoli (der/die/das, casi): {a}% di risposte giuste.");
+        if (p.PrecisioneArticoli is { } a) sb.AppendLine($"- Esercizi su articoli e genere dei nomi: {a}% di risposte giuste.");
         if (p.PrecisioneVerbi is { } v) sb.AppendLine($"- Esercizi sui verbi: {v}% di risposte giuste.");
 
         if (p.InStudio.Count > 0)

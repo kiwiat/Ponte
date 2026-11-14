@@ -9,5 +9,7 @@
   { "lingua": "fr", "livello": "B1", "tipo": "Podcast", "nome": "Français Authentique", "descrizione": "Podcast e video sul francese parlato, con molto lessico quotidiano.", "url": "https://www.francaisauthentique.com/" },
   { "lingua": "fr", "livello": "B1", "tipo": "Serie", "nome": "Lupin", "descrizione": "Serie (Netflix) avvincente con parlato moderno: con sottotitoli in francese.", "url": null },
   { "lingua": "fr", "livello": "B2", "tipo": "Serie", "nome": "Dix pour cent (Call My Agent!)", "descrizione": "Commedia (Netflix) parigina, veloce e piena di espressioni colloquiali.", "url": null },
+  { "lingua": "fr", "livello": "A1", "tipo": "YouTube", "nome": "Learn French with Alexa", "descrizione": "Lezioni brevi e chiare per principianti, spiegate in inglese: grammatica e pronuncia di base.", "url": "https://www.youtube.com/results?search_query=learn+french+with+alexa" },
+  { "lingua": "fr", "livello": "B2", "tipo": "Notizie", "nome": "HugoDécrypte", "descrizione": "Notizie spiegate su YouTube per i giovani: francese veloce e attuale, con sottotitoli.", "url": "https://www.youtube.com/results?search_query=hugodecrypte" },
   { "lingua": "fr", "livello": "A2", "tipo": "Libro", "nome": "Le Petit Prince", "descrizione": "Breve, semplice e famoso: leggilo ascoltando l'audiolibro, una pagina al giorno.", "url": null }
 ]

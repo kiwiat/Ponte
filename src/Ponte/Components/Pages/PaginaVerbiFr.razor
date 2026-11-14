@@ -1,0 +1,118 @@
+@page "/verbi/fr"
+@inject StudioService Studio
+
+<PageTitle>Verbi francesi · Ponte</PageTitle>
+
+<SchedeGrammatica Lingua="fr" Sezione="verbi" />
+
+<h1>🔁 Verbi francesi</h1>
+<p class="tenue">Per parlare bastano quattro cose: <strong>il presente</strong> (molte forme si pronunciano uguali), <strong>il passé composé</strong> per raccontare,
+    <strong>la negazione</strong> e due scorciatoie per futuro e passato recente.</p>
+
+<div class="azioni-grammatica">
+    <a class="pulsante primario" href="sessione?modo=grammatica&tema=verbi&lingua=fr">🎯 Allenati con le carte dei verbi@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+</div>
+
+<section class="scheda">
+    <h2>1. Il presente</h2>
+    <div class="tabelle">
+        <div>
+            <h3>Regolari</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th>parler</th><th>finir</th><th>vendre</th></tr></thead>
+                <tbody>
+                    <tr><th>je</th><td>parl<b>e</b></td><td>fin<b>is</b></td><td>vend<b>s</b></td></tr>
+                    <tr><th>tu</th><td>parl<b>es</b></td><td>fin<b>is</b></td><td>vend<b>s</b></td></tr>
+                    <tr><th>il/elle/on</th><td>parl<b>e</b></td><td>fin<b>it</b></td><td>vend</td></tr>
+                    <tr><th>nous</th><td>parl<b>ons</b></td><td>fin<b>issons</b></td><td>vend<b>ons</b></td></tr>
+                    <tr><th>vous</th><td>parl<b>ez</b></td><td>fin<b>issez</b></td><td>vend<b>ez</b></td></tr>
+                    <tr><th>ils/elles</th><td>parl<b>ent</b></td><td>fin<b>issent</b></td><td>vend<b>ent</b></td></tr>
+                </tbody>
+            </table>
+            <p class="tenue piccolo">I verbi in -er sono il 90%. <em>parle, parles, parlent</em> si pronunciano tutti uguali: la desinenza si scrive ma non si sente.</p>
+        </div>
+        <div>
+            <h3>I quattro irregolari da sapere a memoria</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th>être</th><th>avoir</th><th>aller</th><th>faire</th></tr></thead>
+                <tbody>
+                    <tr><th>je</th><td>suis</td><td>ai</td><td>vais</td><td>fais</td></tr>
+                    <tr><th>tu</th><td>es</td><td>as</td><td>vas</td><td>fais</td></tr>
+                    <tr><th>il/elle/on</th><td>est</td><td>a</td><td>va</td><td>fait</td></tr>
+                    <tr><th>nous</th><td>sommes</td><td>avons</td><td>allons</td><td>faisons</td></tr>
+                    <tr><th>vous</th><td class="cambia">êtes</td><td>avez</td><td>allez</td><td class="cambia">faites</td></tr>
+                    <tr><th>ils/elles</th><td>sont</td><td class="cambia">ont</td><td>vont</td><td>font</td></tr>
+                </tbody>
+            </table>
+            <p class="tenue piccolo">Attenzione a <b>ils sont</b> (sono) e <b>ils ont</b> (hanno): la differenza si sente nella s, "sson" contro "zon".</p>
+        </div>
+    </div>
+</section>
+
+<section class="scheda trucchi">
+    <h2>2. I trucchi del presente</h2>
+    <ol>
+        <li><strong>on = noi</strong> nel parlato, con il verbo alla terza persona: <em>on va au cinéma ?</em> (andiamo al cinema?).</li>
+        <li><strong>vous</strong> vale sia "voi" sia il "Lei" di cortesia: <em>vous êtes français ?</em></li>
+        <li><strong>pouvoir, vouloir, devoir</strong> + infinito, come in italiano: <em>je <b>peux</b> venir, elle <b>veut</b> partir, nous <b>devons</b> travailler</em>.</li>
+        <li><strong>être en train de</strong> + infinito = "stare" + gerundio: <em>je suis en train de travailler</em> (sto lavorando).</li>
+    </ol>
+</section>
+
+<section class="scheda">
+    <h2>3. Il passé composé (per raccontare)</h2>
+    <p><b>avoir</b> o <b>être</b> al presente + <b>participio</b>, come il passato prossimo italiano.</p>
+    <div class="preposizioni">
+        <div class="prep acc">
+            <h3>avoir (la maggioranza)</h3>
+            <p>J'<b>ai</b> mangé. Tu <b>as</b> vu le film ?<br />Anche <b>être</b> e i modali: j'<b>ai</b> été malade, j'<b>ai</b> dû partir.</p>
+        </div>
+        <div class="prep dat">
+            <h3>être</h3>
+            <p><b>movimento e cambiamento</b>: aller, venir, partir, arriver, entrer, sortir, monter, descendre, rester, tomber, naître, mourir, devenir, revenir, rentrer, retourner. E <b>tutti i riflessivi</b>: je me suis levé.</p>
+            <p class="tenue piccolo">Trucco per ricordarli: "DR MRS VANDERTRAMP", le iniziali dei 16 verbi.</p>
+        </div>
+        <div class="prep due">
+            <h3>L'accordo</h3>
+            <p>Con <b>être</b> il participio si accorda con il soggetto, come in italiano: elle est arrivé<b>e</b>, ils sont parti<b>s</b>.<br />
+               Con <b>avoir</b> no: elle a mangé.</p>
+        </div>
+    </div>
+    <h3>Come si forma il participio</h3>
+    <table class="tabella-casi">
+        <thead><tr><th>Verbo</th><th>Participio</th><th>Esempio</th></tr></thead>
+        <tbody>
+            <tr><td>in -er</td><td><b>-é</b></td><td>manger → mangé, parler → parlé</td></tr>
+            <tr><td>in -ir (finir)</td><td><b>-i</b></td><td>finir → fini, partir → parti</td></tr>
+            <tr><td>in -re (vendre)</td><td><b>-u</b></td><td>vendre → vendu, attendre → attendu</td></tr>
+            <tr><td>irregolari frequenti</td><td></td><td>être → été · avoir → eu · faire → fait · prendre → pris · mettre → mis · voir → vu · pouvoir → pu · vouloir → voulu · devoir → dû · venir → venu · dire → dit · écrire → écrit · lire → lu · boire → bu</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="scheda">
+    <h2>4. La negazione e le scorciatoie</h2>
+    <div class="preposizioni">
+        <div class="prep acc">
+            <h3>ne … pas</h3>
+            <p>Attorno al verbo coniugato: je <b>ne</b> parle <b>pas</b>.<br />Al passato attorno all'ausiliare: il <b>n'</b>a <b>pas</b> répondu.</p>
+            <p class="tenue piccolo">Anche ne… plus (non più), ne… jamais (mai), ne… rien (niente). Nel parlato il "ne" spesso cade: <em>je sais pas</em>.</p>
+        </div>
+        <div class="prep dat">
+            <h3>Futuro prossimo</h3>
+            <p><b>aller</b> + infinito, per tutto il futuro di ogni giorno: je <b>vais</b> manger, on <b>va</b> voir.</p>
+        </div>
+        <div class="prep due">
+            <h3>Passato recente</h3>
+            <p><b>venir de</b> + infinito = "ho appena…": je <b>viens de</b> manger.</p>
+            <p class="tenue piccolo">E per descrivere nel passato (com'era, cosa si faceva) l'<b>imparfait</b>: j'étais, j'avais, il faisait beau.</p>
+        </div>
+    </div>
+</section>
+
+@code {
+    private int daRipassare;
+
+    protected override async Task OnInitializedAsync() =>
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Verbo], "fr")).Count(e => e.Stato is not null);
+}

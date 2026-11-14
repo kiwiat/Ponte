@@ -30,6 +30,10 @@ public static partial class Completamento
             ? tutte.FirstOrDefault(m => m.Value == cloze)
               ?? tutte.FirstOrDefault(m => string.Equals(m.Value, cloze, StringComparison.OrdinalIgnoreCase))
             : null;
+        // Gruppi di parole ("de la") o elisioni ("l'" in "l'eau"): si cerca il testo all'inizio di una parola.
+        if (scelta is null && carta.Cloze is { Length: > 0 } gruppo && InizioDiParola(carta.Testo, gruppo) is { } inizio)
+            return new FraseBucata(carta.Testo[..inizio], carta.Testo.Substring(inizio, gruppo.Length), carta.Testo[(inizio + gruppo.Length)..]);
+
         var parole = tutte.Where(m => m.Value.Length >= 3).ToList();
         if (scelta is null && parole.Count == 0) return new FraseBucata("", carta.Testo, "");
         scelta ??= parole.OrderByDescending(m => m.Value.Length).ThenBy(m => m.Index).First();
@@ -38,6 +42,16 @@ public static partial class Completamento
             carta.Testo[..scelta.Index],
             scelta.Value,
             carta.Testo[(scelta.Index + scelta.Length)..]);
+    }
+
+    private static int? InizioDiParola(string testo, string gruppo)
+    {
+        foreach (var confronto in new[] { StringComparison.Ordinal, StringComparison.OrdinalIgnoreCase })
+        {
+            for (var i = testo.IndexOf(gruppo, confronto); i >= 0; i = testo.IndexOf(gruppo, i + 1, confronto))
+                if (i == 0 || !char.IsLetter(testo[i - 1])) return i;
+        }
+        return null;
     }
 
     public static EsitoRisposta Confronta(string? risposta, string attesa)

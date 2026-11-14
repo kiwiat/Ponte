@@ -1,0 +1,113 @@
+@page "/grammatica/fr"
+@inject StudioService Studio
+
+<PageTitle>Articoli francesi · Ponte</PageTitle>
+
+<SchedeGrammatica Lingua="fr" Sezione="grammatica" />
+
+<h1>📏 Articoli francesi</h1>
+<p class="tenue">In francese un nome non resta quasi mai "nudo": ha sempre davanti qualcosa. Bastano tre domande: <strong>è maschile o femminile?</strong>
+    <strong>parlo di una cosa precisa, di una qualsiasi o di una quantità?</strong> <strong>c'è una preposizione o una negazione?</strong></p>
+
+<div class="azioni-grammatica">
+    <a class="pulsante primario" href="sessione?modo=grammatica&tema=articoli&lingua=fr">🎯 Allenati con le carte degli articoli@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+    <span class="tenue piccolo">Quando il francese è in focus, @nuovePerGiorno carte di grammatica al giorno entrano anche nella sessione del giorno.</span>
+</div>
+
+<section class="scheda">
+    <h2>1. Gli articoli</h2>
+    <table class="tabella-articoli">
+        <thead><tr><th></th><th class="g-der">Maschile</th><th class="g-die">Femminile</th><th>Davanti a vocale</th><th>Plurale</th></tr></thead>
+        <tbody>
+            <tr><th>Determinativo <small>(il, la)</small></th><td>le</td><td>la</td><td class="cambia">l'</td><td>les</td></tr>
+            <tr><th>Indeterminativo <small>(un, una)</small></th><td>un</td><td>une</td><td>un / une</td><td>des</td></tr>
+            <tr><th>Partitivo <small>(del, della)</small></th><td>du</td><td>de la</td><td class="cambia">de l'</td><td>des</td></tr>
+        </tbody>
+    </table>
+    <p class="tenue piccolo">Il partitivo indica una quantità non precisata: <em>je bois <b>du</b> café</em> (bevo caffè), <em>je mange <b>de la</b> salade</em>. In italiano spesso non si mette niente; in francese non si può lasciare il nome da solo.</p>
+</section>
+
+<section class="scheda trucchi">
+    <h2>2. I trucchi</h2>
+    <ol>
+        <li><strong>Davanti a vocale o h muta</strong> l'articolo si accorcia: <b>l'</b>école, <b>l'</b>hôtel, <b>de l'</b>eau. Per lo stesso motivo: <b>cet</b> homme, <b>mon</b> amie (anche al femminile).</li>
+        <li><strong>Dopo una negazione</strong> du, de la, des, un e une diventano <b>de</b>: je ne bois pas <b>de</b> café, il n'a pas <b>de</b> voiture. <em>Eccezione:</em> con être l'articolo resta: ce n'est pas <b>un</b> problème.</li>
+        <li><strong>Dopo una quantità</strong> (beaucoup, peu, trop, assez, un kilo, un verre) solo <b>de</b>: beaucoup <b>de</b> travail, un verre <b>d'</b>eau.</li>
+        <li><strong>Con i verbi di gusto</strong> (aimer, adorer, préférer, détester) il determinativo: j'aime <b>le</b> café, je déteste <b>la</b> pluie.</li>
+        <li><strong>Il possessivo non vuole l'articolo</strong>: <b>ma</b> sœur, <b>mes</b> parents (non "la ma sœur").</li>
+        <li><strong>Impara sempre il nome con l'articolo</strong>: in Ponte i colori ti aiutano, <span class="art art-le">le</span> blu, <span class="art art-la">la</span> rosso.</li>
+    </ol>
+</section>
+
+<section class="scheda">
+    <h2>3. Preposizioni + articolo</h2>
+    <div class="preposizioni">
+        <div class="prep acc">
+            <h3>à (a, in, al)</h3>
+            <p>à + le = <b>au</b> · à + les = <b>aux</b><br />à la e à l' restano uguali</p>
+            <p>Je vais <b>au</b> cinéma. Je parle <b>aux</b> enfants.</p>
+        </div>
+        <div class="prep dat">
+            <h3>de (di, da)</h3>
+            <p>de + le = <b>du</b> · de + les = <b>des</b><br />de la e de l' restano uguali</p>
+            <p>Je viens <b>du</b> bureau. Le nom <b>des</b> enfants.</p>
+        </div>
+        <div class="prep due">
+            <h3>Paesi e città</h3>
+            <p><b>en</b> + paesi femminili (quasi tutti quelli in -e): en France, en Italie<br />
+               <b>au</b> + maschili: au Canada · <b>aux</b> + plurali: aux États-Unis<br />
+               <b>à</b> + città: à Paris</p>
+        </div>
+    </div>
+</section>
+
+<section class="scheda">
+    <h2>4. Indovinare il genere dalla desinenza</h2>
+    <div class="generi">
+        <div class="genere g-die">
+            <h3><span class="art art-la">la</span> femminile</h3>
+            <ul>
+                <li><b>-tion / -sion</b> la nation, la télévision</li>
+                <li><b>-té</b> la liberté, la santé</li>
+                <li><b>-ure</b> la culture, la nature</li>
+                <li><b>-ette</b> la cigarette</li>
+                <li><b>-ence / -ance</b> la patience, la chance</li>
+                <li><b>-ade, -ée, -ie, -ise, -esse</b> la salade, la soirée, la pharmacie, la valise, la jeunesse</li>
+                <li><b>-eur</b> astratti: la couleur, la chaleur</li>
+            </ul>
+        </div>
+        <div class="genere g-der">
+            <h3><span class="art art-le">le</span> maschile</h3>
+            <ul>
+                <li><b>-ment</b> le moment, le gouvernement</li>
+                <li><b>-age</b> le voyage, le message</li>
+                <li><b>-isme</b> le tourisme</li>
+                <li><b>-eau</b> le bateau, le gâteau</li>
+                <li><b>-ier, -oir, -et, -ail</b> le cahier, le miroir, le billet, le détail</li>
+                <li><b>-in, -at, -o</b> le jardin, le chocolat, le stylo</li>
+                <li><b>lingue, giorni, mesi, stagioni</b> le français, le lundi, le printemps</li>
+            </ul>
+        </div>
+        <div class="genere">
+            <h3>⚠️ Eccezioni e trappole</h3>
+            <ul>
+                <li><b>la</b> plage, <b>la</b> page, <b>l'</b>image (-age femminili)</li>
+                <li><b>la</b> peau, <b>l'</b>eau (-eau femminili)</li>
+                <li><b>le</b> musée, <b>le</b> lycée (-ée maschili)</li>
+                <li><b>le</b> silence, <b>le</b> bonheur</li>
+                <li>Genere diverso dall'italiano: <b>la</b> mer (il mare), <b>la</b> fleur (il fiore), <b>la</b> couleur (il colore), <b>la</b> dent (il dente), <b>le</b> printemps (la primavera)</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+@code {
+    private int daRipassare, nuovePerGiorno;
+
+    protected override async Task OnInitializedAsync()
+    {
+        nuovePerGiorno = (await Studio.ImpostazioniAsync()).NuoveGrammaticaPerGiorno;
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Articolo, TipoCarta.Genere], "fr"))
+            .Count(e => e.Stato is not null);
+    }
+}

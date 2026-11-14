@@ -1,0 +1,19 @@
+{
+  "id": "fr-weekend",
+  "lingua": "fr",
+  "titolo": "Le week-end",
+  "livello": "B1",
+  "descrizione": "Chiacchiera con una collega: cosa hai fatto e cosa farai.",
+  "battute": [
+    { "partner": "Alors, tu as passé un bon week-end ?", "traduzione": "Allora, hai passato un bel fine settimana?" },
+    { "compito": "Di' di sì: è stato bello e rilassante.", "risposta": "Oui, c'était très bien et reposant.", "traduzione": "Sì, è stato molto bello e rilassante." },
+    { "partner": "Qu'est-ce que tu as fait ?", "traduzione": "Cosa hai fatto?" },
+    { "compito": "Racconta che sabato sei andato in montagna con degli amici.", "risposta": "Samedi, je suis allé à la montagne avec des amis.", "traduzione": "Sabato sono andato in montagna con degli amici." },
+    { "partner": "Super ! Et dimanche ?", "traduzione": "Fantastico! E domenica?" },
+    { "compito": "Di' che domenica sei rimasto a casa e hai letto un libro.", "risposta": "Dimanche, je suis resté à la maison et j'ai lu un livre.", "traduzione": "Domenica sono rimasto a casa e ho letto un libro." },
+    { "partner": "Ça a l'air sympa. Tu as des projets pour le week-end prochain ?", "traduzione": "Sembra carino. Hai programmi per il prossimo fine settimana?" },
+    { "compito": "Di' che non ancora, e chiedile se ha voglia di andare al cinema.", "risposta": "Pas encore. Tu as envie d'aller au cinéma ?", "traduzione": "Non ancora. Hai voglia di andare al cinema?" },
+    { "partner": "Avec plaisir ! Tu veux voir quel film ?", "traduzione": "Volentieri! Che film vuoi vedere?" },
+    { "compito": "Di' che non lo sai ancora e che guardi il programma.", "risposta": "Je ne sais pas encore, je vais regarder le programme.", "traduzione": "Non lo so ancora, guardo il programma." }
+  ]
+}

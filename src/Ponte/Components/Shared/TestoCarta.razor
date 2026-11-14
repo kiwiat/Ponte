@@ -1,4 +1,4 @@
-@* Testo della carta; per i nomi tedeschi l'articolo ha il colore del genere (der blu, die rosso, das verde). *@
+@* Testo della carta; per i nomi l'articolo ha il colore del genere: der/le blu, die/la rosso, das verde. *@
 @if (articolo is not null)
 {
     <span class="art art-@articolo">@articolo</span>@resto
@@ -17,9 +17,10 @@ else
     protected override void OnParametersSet()
     {
         articolo = null;
-        if (Carta.Lingua == "de" && Carta.Tipo is TipoCarta.Parola or TipoCarta.Genere)
+        if (Carta.Tipo is TipoCarta.Parola or TipoCarta.Genere)
         {
-            foreach (var a in new[] { "der", "die", "das" })
+            var articoli = Carta.Lingua == "fr" ? new[] { "le", "la" } : new[] { "der", "die", "das" };
+            foreach (var a in articoli)
             {
                 if (Carta.Testo.StartsWith(a + " ", StringComparison.Ordinal))
                 {

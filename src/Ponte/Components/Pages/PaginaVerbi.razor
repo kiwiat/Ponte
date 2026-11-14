@@ -1,18 +1,17 @@
 @page "/verbi"
+@page "/verbi/de"
 @inject StudioService Studio
+@inject NavigationManager Nav
 
 <PageTitle>Verbi · Ponte</PageTitle>
 
-<div class="schede-grammatica">
-    <a class="pulsante piccolo" href="grammatica">📏 Articoli</a>
-    <a class="pulsante piccolo primario" href="verbi">🔁 Verbi</a>
-</div>
+<SchedeGrammatica Lingua="de" Sezione="verbi" />
 
 <h1>🔁 Verbi tedeschi</h1>
 <p class="tenue">Quattro cose da sapere: <strong>come si coniuga</strong>, <strong>dove va</strong> nella frase, <strong>quali si spezzano</strong> in due e <strong>come si fa il passato</strong>.</p>
 
 <div class="azioni-grammatica">
-    <a class="pulsante primario" href="sessione?modo=grammatica&tema=verbi">🎯 Allenati con le carte dei verbi@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+    <a class="pulsante primario" href="sessione?modo=grammatica&tema=verbi&lingua=de">🎯 Allenati con le carte dei verbi@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
 </div>
 
 <section class="scheda">
@@ -120,6 +119,13 @@
 @code {
     private int daRipassare;
 
-    protected override async Task OnInitializedAsync() =>
-        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Verbo])).Count(e => e.Stato is not null);
+    protected override async Task OnInitializedAsync()
+    {
+        if ((await Studio.ImpostazioniAsync()).LinguaAttiva == "fr" && Nav.ToBaseRelativePath(Nav.Uri).TrimEnd('/') == "verbi")
+        {
+            Nav.NavigateTo("verbi/fr", replace: true);
+            return;
+        }
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Verbo], "de")).Count(e => e.Stato is not null);
+    }
 }

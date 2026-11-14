@@ -42,8 +42,9 @@ Tutto il materiale di studio sta in file JSON dentro `src/Ponte/`, pensati per e
   "note": "Perfekt con sein: movimento da un luogo a un altro.", "cloze": "bin", "opzioni": ["habe", "bin", "hat", "ist"] }
 ```
 
-- **`articolo`**: `cloze` obbligatorio. Le opzioni sono la famiglia dell'articolo giusto (`der/die/das/den/dem/des`, `ein/eine/…`, `kein/…`, oppure le contrazioni `im/am/zum/zur…`), con la maiuscola se è a inizio frase. Lo fa `Grammatica.Opzioni`.
-- **`genere`**: il testo è il nome con l'articolo; le opzioni sono `der/die/das`.
+- **`articolo`**: `cloze` obbligatorio. Se `opzioni` manca, si usa la famiglia tedesca dell'articolo giusto (`der/die/das/den/dem/des`, `ein/eine/…`, `kein/…`, oppure le contrazioni `im/am/zum/zur…`), con la maiuscola se è a inizio frase (`Grammatica.Opzioni`). Per il **francese** scrivi sempre `opzioni`, perché le famiglie si sovrappongono (`des` è indeterminativo, partitivo e contrazione).
+- **`cloze` su più parole o con elisione** (`"de la"`, `"l'"` in *l'école*, `"à l'"`): se non è una parola intera, si cerca il testo all'inizio di una parola.
+- **`genere`**: il testo è il nome con l'articolo; le opzioni sono `der/die/das` in tedesco e `le/la` in francese (evita i nomi con `l'`: il genere non si vede).
 - **`verbo`**: `cloze` e `opzioni` obbligatori. Le opzioni sono mostrate in ordine alfabetico.
 - **La regola in `note`** è la parte didattica: una riga, concreta, con l'esempio della carta.
 
@@ -82,13 +83,13 @@ Un array per file:
 
 | | Tedesco | Francese |
 |---|---|---|
-| Frasi | 201 | 122 |
-| Parole | 378 | 279 |
-| Grammatica | 66 articoli, 50 generi, 54 verbi | — |
-| Dialoghi | 6 | 4 |
-| Risorse | 12 | 10 |
+| Frasi | 201 | 172 |
+| Parole | 378 | 425 |
+| Grammatica | 66 articoli, 50 generi, 54 verbi | 41 articoli, 50 generi, 44 verbi |
+| Dialoghi | 6 | 6 |
+| Risorse | 12 | 12 |
 
-Il francese ha per ora il motore completo ma meno contenuti, e niente grammatica. Le idee per pareggiarlo: genere dalle desinenze (`-tion`, `-ure` → f; `-ment`, `-age` → m), articoli partitivi (`du/de la/des`), passé composé con *être* o *avoir*, accordo del participio.
+Le due lingue sono alla pari: il francese è "in manutenzione" solo come scelta di studio (lingua non in focus), non come contenuti.
 
 ## Aggiungere una lingua
 
