@@ -20,6 +20,24 @@ Test:
 dotnet test
 ```
 
+### Su Linux
+
+1. **.NET 10**: con il pacchetto della distribuzione, se c'è (es. `sudo apt install dotnet-sdk-10.0`), oppure con lo script ufficiale di Microsoft:
+
+   ```bash
+   curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0
+   echo 'export PATH="$HOME/.dotnet:$PATH"' >> ~/.bashrc && source ~/.bashrc
+   ```
+
+2. **Avvio**: `dotnet run --project src/Ponte --launch-profile http`. Il browser si apre da solo; se no, vai su <http://localhost:5089>.
+3. **Voce**: la lettura ad alta voce usa le voci del browser.
+   - **Chrome** (non Chromium) ha le voci Google tedesca e francese: sono le migliori.
+   - Firefox e Chromium usano speech-dispatcher, con voci molto robotiche (`sudo apt install speech-dispatcher espeak-ng`).
+
+   Prova la voce da Impostazioni → «Prova la voce».
+4. **Backup su Google Drive con rclone**: `sudo apt install rclone`, poi `rclone config` → `n` (nuovo remote) → nome `gdrive` → tipo `drive` → login nel browser. Al prossimo controllo, in Impostazioni → Database e backup deve comparire «rclone · gdrive:PonteBackup». Senza rclone puoi scegliere una cartella (disco esterno, NAS…).
+5. **Microfono** (shadowing): il browser lo chiede la prima volta. Su `localhost` funziona senza HTTPS.
+
 ## Come funziona
 
 La pagina **Oggi** mostra la routine del giorno (carte, shadowing, conversazione), ti suggerisce cosa fare adesso in base a quello che manca, e ti lascia scegliere l'attività.
