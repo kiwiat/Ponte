@@ -10,6 +10,38 @@
 <p class="tenue">Conversa con <strong>Claude</strong> (o con la tua IA preferita) usando il tuo abbonamento, senza costi in più.
     Ponte prepara un prompt su misura con i tuoi progressi; tu parli o scrivi; alla fine incolli qui il resoconto e Ponte trasforma errori e frasi nuove in carte.</p>
 
+<details class="scheda come-funziona">
+    <summary>ℹ️ Come funziona, cosa torna in Ponte e cosa no</summary>
+    <div class="dettagli-ia">
+        <div>
+            <h3>Inventa tu la scena</h3>
+            <p>Con <strong>Gioco di ruolo → «Un'altra scena…»</strong> o <strong>Discussione</strong> scrivi qualsiasi situazione: «telefono a mio cugino per organizzare una cena», «mia nonna mi racconta di quando era giovane». Non serve nient'altro.</p>
+        </div>
+        <div>
+            <h3>Cosa sa l'IA di te</h3>
+            <p>Livello stimato, parole che stai imparando (le userà apposta), carte più difficili e <strong>gli errori della sessione precedente</strong>, per vedere se li ripeti.</p>
+        </div>
+        <div>
+            <h3>Cosa torna in Ponte</h3>
+            <ul>
+                <li>❌ <strong>Errori</strong> → carte con la frase corretta, il tuo errore e la regola</li>
+                <li>💬 <strong>Frasi utili</strong> e 🔤 <strong>parole</strong> → carte nuove, prima delle altre</li>
+                <li>🎯 <strong>Consigli</strong> da leggere</li>
+                <li>Tempo come conversazione di oggi, e la sessione nello storico</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Da sapere</h3>
+            <ul>
+                <li>Il testo della conversazione resta nella chat, non in Ponte.</li>
+                <li>Al massimo 8 voci per tipo: arrivano le più importanti.</li>
+                <li>A voce l'IA giudica ciò che ha capito: un «errore» può essere un fraintendimento, basta togliere la spunta.</li>
+                <li>La conversazione va ai server di Anthropic (o della tua IA), come ogni chat.</li>
+            </ul>
+        </div>
+    </div>
+</details>
+
 @if (profilo is null)
 {
     <p class="tenue">Carico…</p>
@@ -218,6 +250,10 @@ else
                     </label>
                 </div>
                 <p class="tenue piccolo">Le voci spuntate diventano carte tue: entrano prima delle altre nuove, gli errori con la regola come nota. Quelle che hai già vengono saltate.</p>
+                @if (stato!.Opzioni.AVoce && letto.Errori.Count > 0)
+                {
+                    <p class="tenue piccolo">🎙 Avete parlato a voce: se un «errore» è solo una parola che l'IA ha capito male, togli la spunta.</p>
+                }
                 <div class="riga">
                     <button class="pulsante primario" @onclick="Salva">Salva e aggiungi @Selezionate carte</button>
                     <button class="pulsante fantasma" @onclick="() => fase = Fase.Conversa">← Modifica il testo incollato</button>

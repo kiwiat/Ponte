@@ -393,3 +393,10 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 .avviso-home { border-color: color-mix(in srgb, var(--avviso) 55%, var(--bordo)); background: color-mix(in srgb, var(--avviso) 10%, var(--scheda)); }
 /* Genere dei nomi francesi: le come der (blu), la come die (rosso). */
 .art-le { color: var(--der); } .art-la { color: var(--die); }
+
+.come-funziona summary { cursor: pointer; font-weight: 600; }
+.come-funziona[open] summary { margin-bottom: .8rem; }
+.dettagli-ia { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .9rem 1.2rem; }
+.dettagli-ia h3 { font-size: .92rem; margin: 0 0 .3rem; }
+.dettagli-ia p, .dettagli-ia ul { margin: 0; font-size: .88rem; }
+.dettagli-ia ul { padding-left: 1.1rem; display: grid; gap: .2rem; }

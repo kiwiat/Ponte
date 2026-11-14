@@ -115,6 +115,30 @@ erDiagram
 
 `Srs.cs` implementa **FSRS 4.5** con i 17 parametri predefiniti. La probabilità di ricordare dopo *t* giorni è `R = (1 + F·t/S)^-0,5`, e l'intervallo è il punto in cui R scende alla ritenzione desiderata (0,90 di base). Le carte studiate con SM-2 passano a FSRS stimando S dall'intervallo e D dalla facilità (`Fsrs.StatoAttuale`). `Pianificatore.Anteprima` garantisce intervalli crescenti sui quattro pulsanti, come in Anki.
 
+## Sessione con l'IA
+
+Conversazioni con un'IA esterna **senza API**: niente chiavi né costi, si usa l'abbonamento dell'utente e il copia-incolla (`Services/SessioniIA.cs`, `Pages/PaginaIA.razor`).
+
+```mermaid
+sequenceDiagram
+    participant U as Utente
+    participant P as Ponte
+    participant C as Claude (chat)
+    U->>P: tipo, scena, durata, voce/scritto
+    P->>P: ProfiloAsync (livello, carte in studio, difficili, errori dell'ultima volta)
+    P->>U: prompt (copiato negli appunti), stato "ia" in EserciziInCorso
+    U->>C: incolla il prompt, conversa, "FINE"
+    C->>U: resoconto === PONTE REPORT ===
+    U->>P: incolla il resoconto
+    P->>P: LeggiResoconto, l'utente sceglie le voci, SalvaAsync
+    P->>P: carte DaUtente, minuti di conversazione, SessioneIA nello storico
+```
+
+- **Prompt** (`SessioniIA.Prompt`): profilo dello studente, scena, regole di conversazione (risposte brevi, una domanda alla volta, correzioni implicite, "aiuto" in italiano) e il **formato del resoconto** da restituire, delimitato da `=== PONTE REPORT ===` / `=== FINE REPORT ===`, con le sezioni `ERRORI`, `FRASI`, `PAROLE`, `DA MIGLIORARE`. Il limite di 8 voci per tipo sta nel prompt.
+- **Lettura** (`SessioniIA.LeggiResoconto`): tollerante a grassetti e backtick del markdown, punti elenco `-`, `•`, `*` o numerati, campi degli errori con o senza etichette (`detto: … | corretto: …`, oppure in ordine), testo prima e dopo il resoconto, segnaposti `<…>` del modello ignorati. I test (`SessioniIATests`) coprono i casi tipici.
+- **Salvataggio** (`SalvaAsync`): crea le carte scelte con `AggiungiCartaAsync`, saltando quelle che esistono già. Gli errori diventano frasi con la versione corretta e, in nota, l'errore e la regola. Aggiunge i minuti a `GiornoStudio.SecondiConversazione` e registra una `SessioneIA` con il resoconto grezzo, da cui il prompt successivo rilegge gli errori.
+- **In corso**: tra prompt e resoconto la sessione è in `EserciziInCorso` (tipo `ia`), quindi la home la mostra come da finire.
+
 ## Interfaccia
 
 - **Pagine** in `Components/Pages`, una per attività. La grammatica ha una pagina per lingua e sezione (`/grammatica/de`, `/grammatica/fr`, `/verbi/de`, `/verbi/fr`, unite da `SchedeGrammatica`); `/grammatica` e `/verbi` portano alla lingua in focus. La modalità `sessione?modo=grammatica&tema=verbi&lingua=fr` allena una parte precisa. Il codice delle pagine resta sottile: la logica sta nei servizi, così si può testare.

@@ -86,16 +86,57 @@ Il 🌉 **ponte** sotto la risposta ti mostra la somiglianza con l'inglese (per 
 
 **💬 Conversazione**: dialoghi di situazioni vere (bar, stazione, ristorante…). L'altra persona parla, tu rispondi ad alta voce seguendo il compito in italiano, poi confronti con la risposta modello. Le frasi difficili le aggiungi alle tue carte con un clic.
 
-**🤖 Sessione con l'IA**: una conversazione libera con Claude (o con un'altra IA), usando il tuo abbonamento.
-1. Scegli il tipo di conversazione e premi **Prepara il prompt**: Ponte scrive per l'IA chi sei, a che livello, quali parole stai imparando.
-2. Incollalo in una chat nuova di Claude e conversa, anche a voce. Se ti blocchi di' «aiuto»; per finire di' «FINE».
-3. Copia il resoconto che l'IA scrive alla fine e incollalo in Ponte: errori e frasi nuove diventano carte.
+**🤖 Sessione con l'IA**: una conversazione libera con Claude (o con un'altra IA), usando il tuo abbonamento. Tutti i dettagli nel capitolo [La sessione con l'IA](#la-sessione-con-lia) qui sotto.
 
 **📏 Grammatica**: articoli e verbi, per tedesco e francese, con tabelle e trucchi da consultare e carte per allenarti. Ogni giorno qualche carta di grammatica entra anche nella sessione normale.
 
 **🃏 Carte**: aggiungi le tue frasi (una frase sentita in un film, una parola del lavoro). Le tue carte arrivano prima delle altre.
 
 **📚 Risorse**: podcast, video e serie adatti al tuo livello. Ascoltare ogni giorno qualcosa che capisci al 70-80% è il «carburante» della lingua.
+
+---
+
+## La sessione con l'IA
+
+È il modo più libero di allenarsi: **inventi tu la situazione** e l'IA fa l'altra persona. Non costa niente oltre al tuo abbonamento a Claude (va bene anche un'altra IA, come ChatGPT o Gemini).
+
+### Come si fa
+
+1. In **🤖 IA** scegli il tipo di conversazione:
+   - **Chiacchierata libera**: l'IA sceglie un argomento e ti fa domande;
+   - **La mia giornata**: racconti cosa hai fatto e cosa farai;
+   - **Gioco di ruolo**: una scena pronta (ristorante, medico, colloquio…) oppure **«Un'altra scena…»**, dove scrivi tu quello che vuoi: *«telefono a mio cugino per organizzare una cena a Lione»*, *«mia nonna mi racconta di quando era giovane»*;
+   - **Discussione**: un tema su cui dire la tua.
+2. Scegli quanto dura e se parlerai **a voce** o **scrivendo**, poi premi **Prepara il prompt**. Ponte lo copia da solo.
+3. Apri una **chat nuova** di Claude, incolla e conversa. A voce usa la modalità vocale dell'app di Claude.
+   - Bloccato? Di' **«aiuto»**: l'IA ti suggerisce in italiano come dirlo.
+   - Per finire di' **«FINE»**: l'IA scrive il resoconto.
+4. Copia il resoconto e incollalo in Ponte, poi premi **Leggi il resoconto**.
+
+### Cosa sa l'IA di te
+
+Il prompt che Ponte prepara contiene il tuo livello stimato, quante parole conosci, le parole che stai imparando (l'IA le userà, così le ripassi in una conversazione vera), le tue carte più difficili e **gli errori della sessione precedente**, per controllare se li ripeti. Nessun dato personale: solo il tuo nome se lo dici tu.
+
+### Cosa torna in Ponte
+
+| Nel resoconto | Diventa |
+|---|---|
+| ❌ **Errori** (fino a 8) | carte con la frase corretta; nella nota il tuo errore e la regola |
+| 💬 **Frasi utili** (fino a 8) | carte di frase, con la traduzione |
+| 🔤 **Parole nuove** (fino a 8) | carte di parola, con la traduzione |
+| 🎯 **Da migliorare** (fino a 3) | consigli da leggere |
+
+Scegli tu cosa aggiungere con le caselle; quello che hai già viene saltato. Le carte nuove arrivano **prima delle altre** e seguono tutto il percorso: le ripassi, poi le completi, le ascolti e le dici. La sessione finisce nello storico e i minuti contano come conversazione del giorno.
+
+Finché non incolli il resoconto la sessione resta **in corso**: puoi conversare con calma e tornare in Ponte dopo.
+
+### Da sapere
+
+- **Il testo della conversazione non viene salvato** in Ponte: resta nella chat di Claude. Ponte prende solo il resoconto.
+- **Al massimo 8 voci per tipo**: dopo una conversazione lunga arrivano gli errori più importanti, non tutti.
+- **A voce l'IA giudica quello che ha capito lei.** Una parola pronunciata male ma indovinata non risulta errore; e a volte un «errore» è solo un fraintendimento della trascrizione: in quel caso togli la spunta e non diventa una carta.
+- Quello che scrivi o dici nella conversazione va ai server di Anthropic (o della tua IA), come ogni chat.
+- Se il resoconto non viene letto, chiedi all'IA di riscriverlo «esattamente nel formato richiesto».
 
 ---
 
