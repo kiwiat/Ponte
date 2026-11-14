@@ -8,6 +8,31 @@
 
 <NavigationLock OnBeforeInternalNavigation="ConfermaUscita" ConfirmExternalNavigation="@InCorso" />
 
+<ComeFunziona Chiave="sessione" Titolo="Come funzionano le carte">
+    <div>
+        <h3>Prova, poi gira</h3>
+        <p>Leggi la carta <strong>ad alta voce</strong>, prova a rispondere a mente, poi girala con <kbd>spazio</kbd>. Sforzarsi di ricordare, anche sbagliando, è ciò che fissa la memoria.</p>
+    </div>
+    <div>
+        <h3>Quanto te la ricordavi?</h3>
+        <ul>
+            <li><strong>Di nuovo</strong> <kbd>1</kbd>: non la sapevi, torna tra poche carte</li>
+            <li><strong>Difficile</strong> <kbd>2</kbd>: ricordata a fatica</li>
+            <li><strong>Bene</strong> <kbd>3</kbd>: ricordata</li>
+            <li><strong>Facile</strong> <kbd>4</kbd>: subito, senza pensarci</li>
+        </ul>
+        <p>Sotto ogni pulsante vedi fra quanto la rivedrai. Sii onesto: l'app sceglie quando riproportela proprio dai tuoi voti.</p>
+    </div>
+    <div>
+        <h3>Le carte cambiano forma</h3>
+        <p>Prima la <strong>capisci</strong> (lingua → italiano), poi la <strong>completi</strong> scrivendo una parola, la capisci <strong>solo ascoltando</strong> e infine la <strong>dici</strong> partendo dall'italiano. Le carte di <strong>grammatica</strong> ti fanno scegliere l'articolo o la forma giusta e poi ti mostrano la regola.</p>
+    </div>
+    <div>
+        <h3>Puoi uscire</h3>
+        <p>Se esci a metà, Ponte ricorda dove eri e riprendi da lì. La sessione conta come fatta solo quando la finisci. <kbd>A</kbd> riascolta la frase.</p>
+    </div>
+</ComeFunziona>
+
 @if (altraInCorso is not null)
 {
     <section class="scheda fine">

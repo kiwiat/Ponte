@@ -1,0 +1,35 @@
+@* Riquadro "Come funziona": chiuso di base, si apre da solo la prima volta che si visita la pagina. *@
+@inject IJSRuntime JS
+
+<details class="scheda come-funziona" open="@aperto">
+    <summary>ℹ️ @Titolo</summary>
+    <div class="dettagli-ia">@ChildContent</div>
+</details>
+
+@code {
+    /// <summary>Chiave della pagina, per ricordare se l'hai già vista.</summary>
+    [Parameter, EditorRequired] public string Chiave { get; set; } = "";
+
+    [Parameter] public string Titolo { get; set; } = "Come funziona";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool aperto;
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (!primaVolta) return;
+        try
+        {
+            await using var modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+            if (await modulo.InvokeAsync<bool>("primaVisita", Chiave))
+            {
+                aperto = true;
+                StateHasChanged();
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

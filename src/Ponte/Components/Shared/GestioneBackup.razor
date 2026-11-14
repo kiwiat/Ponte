@@ -7,6 +7,25 @@
 <section class="scheda" id="backup">
     <h2>Database e backup</h2>
 
+    <ComeFunziona Chiave="backup" Titolo="Come funzionano i backup">
+        <div>
+            <h3>Automatici</h3>
+            <p>Ponte salva una copia dei tuoi progressi <strong>ogni giorno</strong>, e ogni ora se hai studiato. Non devi fare niente: qui controlli solo che sia tutto a posto (✅).</p>
+        </div>
+        <div>
+            <h3>Dove vanno</h3>
+            <p><strong>Automatica</strong>: su Google Drive (sul Mac con Google Drive per desktop, su Linux con rclone). <strong>Cartella scelta</strong>: un disco esterno, iCloud, Dropbox… <strong>Solo locale</strong>: restano sul computer (sconsigliato). Se manca qualcosa, Ponte ti dice cosa installare.</p>
+        </div>
+        <div>
+            <h3>Con due computer</h3>
+            <p>Quando accendi l'altro computer e vedi <strong>«⬇️ Su … hai studiato più di recente»</strong>, premi <strong>Ripristina</strong> prima di studiare: continui esattamente da dove eri.</p>
+        </div>
+        <div>
+            <h3>Tornare indietro</h3>
+            <p>Hai cancellato qualcosa per sbaglio? Scegli un backup di prima e premi <strong>Ripristina</strong>. Lo stato attuale viene salvato prima in un backup di sicurezza, quindi puoi sempre tornare avanti.</p>
+        </div>
+    </ComeFunziona>
+
     @if (situazione is null || diagnosi is null)
     {
         <p class="tenue">Controllo backup e destinazioni…</p>

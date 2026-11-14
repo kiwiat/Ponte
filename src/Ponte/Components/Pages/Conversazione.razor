@@ -17,8 +17,24 @@
 }
 else if (dialogo is null)
 {
-    <p class="tenue">Dialoghi a turni: l'altra persona parla, tu rispondi <strong>ad alta voce</strong> seguendo il compito in italiano, poi confronti con una risposta modello.
-        Le frasi che ti mettono in difficoltà puoi aggiungerle alle tue carte con un clic.</p>
+    <ComeFunziona Chiave="conversazione" Titolo="Come funzionano i dialoghi">
+        <div>
+            <h3>A turni, ad alta voce</h3>
+            <p>L'altra persona parla (la senti ad alta voce); quando tocca a te, leggi il <strong>compito in italiano</strong> (es. «ordina un caffè») e rispondi <strong>a voce</strong>, come faresti davvero. Poi guarda la risposta modello.</p>
+        </div>
+        <div>
+            <h3>Non c'è una sola risposta giusta</h3>
+            <p>Il modello è un esempio: se hai detto la stessa cosa in un altro modo, va benissimo. Sotto trovi anche qualche alternativa.</p>
+        </div>
+        <div>
+            <h3>Frasi da tenere</h3>
+            <p>Se una risposta ti ha messo in difficoltà premi <strong>➕ Aggiungi alle mie carte</strong>: la ripasserai finché non ti viene naturale. Rifai lo stesso dialogo dopo qualche giorno, senza guardare.</p>
+        </div>
+        <div>
+            <h3>Per allenare l'orecchio</h3>
+            <p>Con <strong>Solo ascolto</strong> il testo dell'altra persona resta nascosto: devi capirla a orecchio. <kbd>spazio</kbd> va avanti. Vuoi scene inventate da te? Usa la <a href="ia">sessione con l'IA</a>.</p>
+        </div>
+    </ComeFunziona>
 
     @foreach (var l in Lingue.Tutte)
     {

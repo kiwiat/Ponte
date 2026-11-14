@@ -1,0 +1,24 @@
+@* Il riquadro "Come funziona" delle quattro pagine di grammatica. *@
+<ComeFunziona Chiave="@($"{Sezione}-{Lingua}")" Titolo="Come usare questa pagina">
+    <div>
+        <h3>Da consultare</h3>
+        <p>Le tabelle e i trucchi qui sotto sono la teoria essenziale, scritta in breve. Non serve impararla a memoria: tienila come riferimento e torna a guardarla quando una carta ti mette in dubbio.</p>
+    </div>
+    <div>
+        <h3>Da allenare</h3>
+        <p>Il pulsante <strong>🎯 Allenati</strong> ti dà frasi con uno spazio vuoto: scegli @(Sezione == "verbi" ? "la forma giusta del verbo" : "l'articolo giusto o il genere del nome") (anche con i tasti <kbd>1</kbd>-<kbd>6</kbd>). Dopo ogni risposta vedi <strong>la regola</strong> che la spiega.</p>
+    </div>
+    <div>
+        <h3>Senza fatica, ogni giorno</h3>
+        <p>Le carte di grammatica tornano come le altre, quando stai per dimenticarle. Quando @(Lingua == "fr" ? "il francese" : "il tedesco") è in focus, qualche carta nuova di grammatica entra da sola anche nella sessione del giorno.</p>
+    </div>
+    <div>
+        <h3>Il trucco dei colori</h3>
+        <p>Impara sempre i nomi con l'articolo: in tutta l'app <span class="art art-@(Lingua == "fr" ? "le" : "der")">@(Lingua == "fr" ? "le" : "der")</span> è blu, <span class="art art-@(Lingua == "fr" ? "la" : "die")">@(Lingua == "fr" ? "la" : "die")</span> è rosso@(Lingua == "de" ? ", das è verde" : ""). La memoria visiva fa metà del lavoro.</p>
+    </div>
+</ComeFunziona>
+
+@code {
+    [Parameter, EditorRequired] public string Lingua { get; set; } = "de";
+    [Parameter, EditorRequired] public string Sezione { get; set; } = "grammatica";
+}

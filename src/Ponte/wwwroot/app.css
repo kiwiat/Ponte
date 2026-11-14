@@ -400,3 +400,5 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 .dettagli-ia h3 { font-size: .92rem; margin: 0 0 .3rem; }
 .dettagli-ia p, .dettagli-ia ul { margin: 0; font-size: .88rem; }
 .dettagli-ia ul { padding-left: 1.1rem; display: grid; gap: .2rem; }
+/* I riquadri "Come funziona" dentro una scheda (backup) non hanno una seconda cornice. */
+.scheda .come-funziona { box-shadow: none; background: var(--sfondo); margin-bottom: 1rem; }

@@ -23,10 +23,28 @@ else
     var frase = frasi[indice];
     var obiettivo = Math.Max(1, imp.MinutiShadowing) * 60;
 
-    <section class="scheda spiegazione">
-        <p><strong>Come si fa:</strong> ascolta la frase e ripetila <em>subito</em>, quasi sopra l'audio, imitando ritmo, melodia e accento come un'eco.
-            Non serve capire ogni parola: conta il suono. Poi registrati e confronta.</p>
-    </section>
+    <ComeFunziona Chiave="shadowing" Titolo="Come funziona lo shadowing">
+        <div>
+            <h3>Come un'eco</h3>
+            <p>Ascolta la frase e ripetila <strong>subito</strong>, quasi sopra l'audio, imitando ritmo, melodia e accento. Non serve capire ogni parola: conta il suono. È la tecnica dei poliglotti per pronuncia e scioltezza.</p>
+        </div>
+        <div>
+            <h3>I pulsanti</h3>
+            <ul>
+                <li><strong>🐢 Lento</strong> e <strong>▶ Normale</strong>: ascolti la frase</li>
+                <li><strong>🎙 Registrati</strong>, poi <strong>↔ Confronta</strong>: senti l'originale e subito dopo te stesso</li>
+                <li><strong>🔁 Modalità guidata</strong>: fa tutto da sola, lento, pausa per ripetere, normale, pausa, poi la frase dopo</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Il tempo</h3>
+            <p>L'obiettivo è di qualche minuto al giorno (5 di base). Il cronometro conta solo mentre fai qualcosa, e se esci riprendi dalla stessa frase.</p>
+        </div>
+        <div>
+            <h3>Privacy</h3>
+            <p>La registrazione resta nel browser e non viene salvata. Il riconoscimento delle parole è facoltativo (Impostazioni): se lo accendi, l'audio va a Google (Chrome) o ad Apple (Safari).</p>
+        </div>
+    </ComeFunziona>
 
     <div class="timer">
         <div class="avanzamento"><div style="width:@(Math.Min(100, secondi * 100 / obiettivo))%"></div></div>

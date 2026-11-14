@@ -179,3 +179,17 @@ export async function copia(testo) {
     return false;
   }
 }
+
+// ---------- Riquadri "Come funziona" ----------
+
+/** true la prima volta che si apre una pagina (e da lì in poi false): il riquadro si apre da solo una volta. */
+export function primaVisita(chiave) {
+  try {
+    const k = 'ponte.visto.' + chiave;
+    if (localStorage.getItem(k)) return false;
+    localStorage.setItem(k, '1');
+    return true;
+  } catch {
+    return false;
+  }
+}

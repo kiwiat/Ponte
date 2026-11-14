@@ -2,6 +2,8 @@
 
 Ponte ti aiuta a riattivare il **tedesco** e il **francese** con 20-30 minuti al giorno. Questa guida è per chi vuole solo studiare: niente programmazione.
 
+> 💡 Ogni pagina dell'app ha un riquadro **ℹ️ Come funziona** che spiega in breve cosa stai guardando. La prima volta che apri una pagina è già aperto; poi resta chiuso, e lo riapri quando vuoi con un clic.
+
 ---
 
 ## Aprire Ponte
