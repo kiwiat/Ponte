@@ -79,6 +79,10 @@ else
                 }
             </p>
         }
+        @if (haRegistrazione && !imp.RiconoscimentoVocale)
+        {
+            <p class="tenue piccolo">Premi «Confronta» per sentire l'originale e subito dopo te. Il punteggio a parole si attiva nelle <a href="impostazioni">Impostazioni</a>.</p>
+        }
         @if (errore is not null)
         {
             <p class="avviso">@errore</p>
@@ -167,7 +171,7 @@ else
         ultimaAttivita = DateTime.UtcNow;
         errore = null;
         riconosciuto = null;
-        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", Frase.Lingua);
+        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", Frase.Lingua, imp!.RiconoscimentoVocale);
         registrando = errore is null;
     }
 
@@ -178,7 +182,7 @@ else
         registrando = false;
         haRegistrazione = await modulo.InvokeAsync<bool>("haRegistrazione");
         var disponibile = await modulo.InvokeAsync<bool>("riconoscimentoDisponibile");
-        riconosciuto = disponibile ? testo : null;
+        riconosciuto = imp!.RiconoscimentoVocale && disponibile ? testo : null;
         somiglianza = Completamento.Somiglianza(testo, Frase.Testo);
     }
 

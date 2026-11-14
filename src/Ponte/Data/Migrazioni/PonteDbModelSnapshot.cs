@@ -114,6 +114,9 @@ namespace Ponte.Data.Migrazioni
                     b.Property<int>("NuovePerGiorno")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("RiconoscimentoVocale")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("RipassiManutenzione")
                         .HasColumnType("INTEGER");
 

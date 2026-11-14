@@ -1,4 +1,7 @@
-// Voce (Web Speech API), microfono e scorciatoie da tastiera. Tutto resta nel browser: niente servizi esterni.
+// Voce (Web Speech API), microfono e scorciatoie da tastiera.
+// Sintesi vocale e registrazione restano sul computer. Il riconoscimento vocale invece è del browser:
+// in Chrome l'audio va ai server di Google, in Safari alla dettatura Apple. Per questo è spento finché
+// non lo si attiva nelle Impostazioni.
 const LOCALI = { de: 'de-DE', fr: 'fr-FR' };
 let voci = [];
 
@@ -62,8 +65,8 @@ export function riconoscimentoDisponibile() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-/** Avvia registrazione e (se c'è) riconoscimento vocale. Restituisce un messaggio d'errore o null. */
-export async function iniziaRegistrazione(lingua) {
+/** Avvia la registrazione e, se richiesto e disponibile, il riconoscimento vocale. Restituisce un messaggio d'errore o null. */
+export async function iniziaRegistrazione(lingua, riconosci) {
   try {
     const flusso = await navigator.mediaDevices.getUserMedia({ audio: true });
     pezzi = [];
@@ -76,7 +79,7 @@ export async function iniziaRegistrazione(lingua) {
 
   testoRiconosciuto = '';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) {
+  if (riconosci && SR) {
     try {
       riconoscitore = new SR();
       riconoscitore.lang = LOCALI[lingua] || lingua;

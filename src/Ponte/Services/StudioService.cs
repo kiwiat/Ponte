@@ -106,6 +106,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         imp.LetturaAutomatica = nuove.LetturaAutomatica;
         imp.VelocitaVoce = Math.Clamp(nuove.VelocitaVoce, 0.5, 1.5);
         imp.MinutiShadowing = Math.Clamp(nuove.MinutiShadowing, 1, 60);
+        imp.RiconoscimentoVocale = nuove.RiconoscimentoVocale;
         imp.Algoritmo = nuove.Algoritmo == "sm2" ? "sm2" : "fsrs";
         imp.RitenzioneDesiderata = Math.Clamp(nuove.RitenzioneDesiderata, 0.8, 0.97);
         await db.SaveChangesAsync();

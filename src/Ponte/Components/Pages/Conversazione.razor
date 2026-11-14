@@ -104,15 +104,18 @@ else
             }
             else if (!rispostaMostrata)
             {
-                <p>Rispondi ad alta voce. Se vuoi, registrati: ti dico quanto della risposta modello ho riconosciuto.</p>
+                <p>Rispondi ad alta voce.@(imp.RiconoscimentoVocale ? " Se vuoi, registrati: ti dico quanto della risposta modello ho riconosciuto." : "")</p>
                 <div class="controlli">
-                    @if (!registrando)
+                    @if (imp.RiconoscimentoVocale)
                     {
-                        <button class="pulsante" @onclick="Registra">🎙 Registrati</button>
-                    }
-                    else
-                    {
-                        <button class="pulsante registrando" @onclick="FermaRegistrazione">⏹ Ferma</button>
+                        @if (!registrando)
+                        {
+                            <button class="pulsante" @onclick="Registra">🎙 Registrati</button>
+                        }
+                        else
+                        {
+                            <button class="pulsante registrando" @onclick="FermaRegistrazione">⏹ Ferma</button>
+                        }
                     }
                     <button class="pulsante primario" @onclick="MostraRisposta" disabled="@registrando">Mostra risposta modello <kbd>spazio</kbd></button>
                 </div>
@@ -234,7 +237,7 @@ else
 
     private async Task Registra()
     {
-        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", dialogo!.Lingua);
+        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", dialogo!.Lingua, imp!.RiconoscimentoVocale);
         registrando = errore is null;
     }
 

@@ -118,6 +118,12 @@ public class Impostazioni
     public double VelocitaVoce { get; set; } = 0.9;
     public int MinutiShadowing { get; set; } = 5;
 
+    /// <summary>
+    /// Riconoscimento vocale del browser (Web Speech API) mentre ci si registra.
+    /// Spento di default: in Chrome l'audio va ai server di Google, in Safari alla dettatura Apple.
+    /// </summary>
+    public bool RiconoscimentoVocale { get; set; }
+
     /// <summary>"fsrs" (consigliato) oppure "sm2".</summary>
     public string Algoritmo { get; set; } = "fsrs";
 
