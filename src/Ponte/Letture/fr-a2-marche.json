@@ -1,0 +1,33 @@
+{
+  "id": "fr-a2-marche",
+  "lingua": "fr",
+  "livello": "A2",
+  "titolo": "Au marché",
+  "descrizione": "Un sabato mattina al mercato con la nonna: comprare, chiedere i prezzi, assaggiare. Il lessico della spesa.",
+  "paragrafi": [
+    "Le samedi matin, Chloé accompagne sa grand-mère au marché. C'est une tradition : elles partent à huit heures, avec deux grands paniers, avant l'arrivée de la foule.",
+    "D'abord, elles passent chez le primeur. « Bonjour madame ! Je voudrais un kilo de tomates et des courgettes, s'il vous plaît. » Le vendeur choisit les plus belles et donne une pêche à Chloé : « Goûtez, elles sont très sucrées cette semaine ! »",
+    "Ensuite, elles vont chez le fromager. La grand-mère prend toujours un morceau de comté et un petit chèvre. Elle connaît le fromager depuis quarante ans. Ils discutent du temps, de la santé, des petits-enfants.",
+    "Chez le boulanger, il n'y a plus de pain aux céréales. « Je suis désolé, répond le boulanger. Il m'en reste seulement deux baguettes. » « Ce n'est pas grave, on prend les baguettes ! »",
+    "À dix heures, les paniers sont pleins. Avant de rentrer, elles s'assoient à la terrasse du café de la place. La grand-mère commande un café, Chloé un chocolat chaud. « Tu vois, dit la grand-mère, le marché, ce n'est pas seulement pour faire les courses. C'est pour voir les gens. »"
+  ],
+  "glossario": [
+    { "parola": "le panier", "traduzione": "il cesto, la borsa della spesa", "ponte": "paniere" },
+    { "parola": "la foule", "traduzione": "la folla" },
+    { "parola": "le primeur", "traduzione": "il fruttivendolo" },
+    { "parola": "goûter", "traduzione": "assaggiare", "ponte": "gustare" },
+    { "parola": "sucré", "traduzione": "dolce, zuccherato" },
+    { "parola": "le morceau", "traduzione": "il pezzo" },
+    { "parola": "le chèvre", "traduzione": "il formaggio di capra" },
+    { "parola": "il m'en reste", "traduzione": "me ne restano" },
+    { "parola": "faire les courses", "traduzione": "fare la spesa" }
+  ],
+  "domande": [
+    { "tipo": "scelta", "testo": "Pourquoi partent-elles à huit heures ?", "opzioni": ["Parce que le marché ferme à neuf heures", "Pour arriver avant la foule", "Parce que la grand-mère travaille"], "risposta": "Pour arriver avant la foule", "perche": "«avant l'arrivée de la foule»." },
+    { "tipo": "vf", "testo": "Le primeur donne une pêche à Chloé.", "risposta": "V", "perche": "«donne une pêche à Chloé : Goûtez…»." },
+    { "tipo": "scelta", "testo": "Depuis combien de temps la grand-mère connaît-elle le fromager ?", "opzioni": ["Depuis quatre ans", "Depuis quatorze ans", "Depuis quarante ans"], "risposta": "Depuis quarante ans", "perche": "«Elle connaît le fromager depuis quarante ans»." },
+    { "tipo": "vf", "testo": "Elles achètent du pain aux céréales.", "risposta": "F", "perche": "Il pane ai cereali è finito: prendono due baguette." },
+    { "tipo": "scelta", "testo": "Que boit Chloé au café ?", "opzioni": ["Un café", "Un chocolat chaud", "Un jus d'orange"], "risposta": "Un chocolat chaud", "perche": "«Chloé un chocolat chaud»." },
+    { "tipo": "aperta", "testo": "Selon la grand-mère, à quoi sert aussi le marché ?", "risposta": "À voir les gens, pas seulement à faire les courses.", "perche": "L'ultima frase: «C'est pour voir les gens»." }
+  ]
+}

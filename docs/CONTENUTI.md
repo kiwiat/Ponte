@@ -68,6 +68,32 @@ Conviene scrivere le carte in un file di testo, una per riga (`testo | traduzion
 
 Ogni battuta è **o** dell'altra persona (`partner`) **o** mia (`compito` in italiano + `risposta` modello, con `alternative` facoltative). La `traduzione` della risposta diventa la traduzione della carta, quando la frase viene aggiunta alle proprie. I file si rileggono a ogni apertura della pagina: non serve riavviare.
 
+## Testi da leggere (`Letture/*.json`)
+
+Un file per testo. Esempio ridotto:
+
+```json
+{
+  "id": "de-a2-zug",
+  "lingua": "de",
+  "livello": "A2",
+  "titolo": "Der Zug hat Verspätung",
+  "descrizione": "In italiano: di cosa parla e cosa allena.",
+  "paragrafi": ["Primo paragrafo…", "Secondo paragrafo…"],
+  "glossario": [ { "parola": "die Verspätung", "traduzione": "il ritardo", "ponte": "spät = tardi" } ],
+  "domande": [
+    { "tipo": "vf", "testo": "…", "risposta": "F", "perche": "Spiegazione in italiano." },
+    { "tipo": "scelta", "testo": "…", "opzioni": ["a", "b", "c"], "risposta": "b", "perche": "…" },
+    { "tipo": "aperta", "testo": "…", "risposta": "Risposta modello.", "perche": "…" }
+  ]
+}
+```
+
+- `livello`: A1, A2, B1 o B2. Lunghezze indicative: A1 ~100 parole, A2 ~180, B1 ~250, B2 ~300.
+- `domande`: di solito 6 (2 vero/falso, 3 a scelta, 1 aperta), nell'ordine del testo. Per `scelta`, `risposta` deve essere identica a una delle `opzioni` (lo controlla un test).
+- Per i **classici**: `"origine": "classico"`, `autore` e `fonte` (il link alla pagina di Wikisource). Solo testi di **pubblico dominio**: niente libri o articoli moderni nel repository; quelli si portano dall'app ("Porta il tuo testo") e restano nel database personale. L'ortografia antica si può aggiornare (daß → dass), il testo no.
+- Per le poesie: `"versi": true` e un `\n` tra un verso e l'altro dentro il paragrafo.
+
 ## Risorse (`Risorse/*.json`)
 
 Un array per file:
@@ -87,6 +113,7 @@ Un array per file:
 | Parole | 378 | 457 (di cui 32 «famiglia») |
 | Grammatica | 66 articoli, 50 generi, 54 verbi | 41 articoli, 50 generi, 44 verbi |
 | Dialoghi | 6 | 8 (con una telefonata e un pranzo di famiglia) |
+| Testi da leggere | 6 di Ponte (A1-B2) + 2 fiabe dei Grimm | 6 di Ponte (A1-B2, 4 di famiglia) + 2 favole di La Fontaine |
 | Risorse | 12 | 12 |
 
 Le due lingue sono alla pari: il francese è "in manutenzione" solo come scelta di studio (lingua non in focus), non come contenuti.

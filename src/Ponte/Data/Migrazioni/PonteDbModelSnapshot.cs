@@ -167,6 +167,39 @@ namespace Ponte.Data.Migrazioni
                     b.ToTable("Impostazioni");
                 });
 
+            modelBuilder.Entity("Ponte.Data.LetturaFatta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Domande")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Giuste")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lingua")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Secondi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TestoId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TestoId");
+
+                    b.ToTable("LettureFatte");
+                });
+
             modelBuilder.Entity("Ponte.Data.Ripasso", b =>
                 {
                     b.Property<int>("Id")
@@ -281,6 +314,31 @@ namespace Ponte.Data.Migrazioni
                     b.HasIndex("Scadenza");
 
                     b.ToTable("Stati");
+                });
+
+            modelBuilder.Entity("Ponte.Data.TestoTuo", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Creato")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Json")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Lingua")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Titolo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TestiTuoi");
                 });
 
             modelBuilder.Entity("Ponte.Data.StatoCarta", b =>

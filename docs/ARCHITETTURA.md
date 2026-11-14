@@ -25,6 +25,7 @@ src/Ponte/
 │   ├── Contenuti.cs           risorse e dialoghi (JSON letti a ogni richiesta)
 │   ├── EserciziInCorso.cs     esercizi lasciati a metà (si riprendono)
 │   ├── SessioniIA.cs          prompt per l'IA esterna e lettura del resoconto
+│   ├── Letture.cs             testi da leggere: correzione, frasi, prompt e lettura del quiz dell'IA
 │   ├── BackupService.cs       backup, sincronizzazione tra computer, ripristino
 │   ├── Backup/                destinazioni (cartella, rclone), impronta, manifest
 │   ├── Percorsi.cs            cartelle di dati, backup, mazzi; rilevamento di Drive
@@ -36,6 +37,7 @@ src/Ponte/
 │   └── Shared/                TestoCarta, Grafico, GestioneBackup
 ├── Mazzi/*.json               carte (vedi CONTENUTI.md)
 ├── Dialoghi/*.json            conversazioni a turni
+├── Letture/*.json             testi da leggere con glossario e domande
 ├── Risorse/*.json             risorse consigliate per livello
 └── wwwroot/
     ├── app.css                stile + palette "Classico" chiara/scura
@@ -138,6 +140,17 @@ sequenceDiagram
 - **Lettura** (`SessioniIA.LeggiResoconto`): tollerante a grassetti e backtick del markdown, punti elenco `-`, `•`, `*` o numerati, campi degli errori con o senza etichette (`detto: … | corretto: …`, oppure in ordine), testo prima e dopo il resoconto, segnaposti `<…>` del modello ignorati. I test (`SessioniIATests`) coprono i casi tipici.
 - **Salvataggio** (`SalvaAsync`): crea le carte scelte con `AggiungiCartaAsync`, saltando quelle che esistono già. Gli errori diventano frasi con la versione corretta e, in nota, l'errore e la regola. Aggiunge i minuti a `GiornoStudio.SecondiConversazione` e registra una `SessioneIA` con il resoconto grezzo, da cui il prompt successivo rilegge gli errori.
 - **In corso**: tra prompt e resoconto la sessione è in `EserciziInCorso` (tipo `ia`), quindi la home la mostra come da finire.
+
+## Lettura
+
+Testi interi con domande di comprensione (`Services/Letture.cs`, pagine `PaginaLettura`, `LeggiTesto`, `NuovaLettura`).
+
+- **Da dove arrivano**: i JSON in `Letture/` (`origine` "ponte" o "classico", letti a ogni richiesta da `Contenuti`) e i testi tuoi nella tabella `TestiTuoi`, che tiene la `Lettura` intera serializzata in JSON. `Letture.TutteAsync` li unisce.
+- **Lettura a voce**: ogni paragrafo è diviso in frasi (`Letture.Frasi`; per le poesie, `versi: true`, una riga per verso) e la voce le legge una alla volta evidenziandole. La registrazione riusa le funzioni dello shadowing in `ponte.js`; con il riconoscimento attivo, `Letture.NonSentite` sottolinea le parole che non sono state riconosciute.
+- **Correzione** (`Letture.Giusta`): vero/falso e scelta sono esatti; per la domanda aperta vale la somiglianza con la risposta modello (`Completamento.Somiglianza` ≥ 50) finché l'utente non decide da sé "ci ero / non ci ero".
+- **Ripresa**: le risposte a metà stanno in `EserciziInCorso` (tipo `lettura`), il prompt preparato e non ancora usato in `lettura-ia`. A fine lettura una riga in `LettureFatte` (giuste, domande, secondi): da lì "letto N volte · migliore X/6".
+- **Testi tuoi con l'IA**: stesso schema della sessione con l'IA. `Letture.Prompt` chiede un blocco tra `=== PONTE QUIZ ===` e `=== FINE QUIZ ===` con `LINGUA`, `TITOLO`, `LIVELLO`, `TESTO:` (solo se l'IA scrive il testo), `GLOSSARIO:` e `DOMANDE:` (righe `V/F:`, `SCELTA:` con `*` sull'opzione giusta, `APERTA:`, ognuna con `| perché:`). `Letture.LeggiQuiz` è tollerante (markdown, elenchi numerati, testo fuori dal blocco, V/F scritto in più lingue) e conta le righe scartate.
+- **Impronta del backup**: `TestiTuoi` e `LettureFatte` entrano nell'impronta solo se hanno righe, così i database esistenti non risultano "da salvare" dopo l'aggiornamento.
 
 ## Interfaccia
 

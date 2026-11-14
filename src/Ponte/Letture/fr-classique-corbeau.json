@@ -1,0 +1,38 @@
+{
+  "id": "fr-classique-corbeau",
+  "lingua": "fr",
+  "livello": "B2",
+  "origine": "classico",
+  "versi": true,
+  "autore": "Jean de La Fontaine (1668)",
+  "fonte": "https://fr.wikisource.org/wiki/Fables_de_La_Fontaine_(%C3%A9d._1874)/Le_Corbeau_et_le_Renard",
+  "titolo": "Le Corbeau et le Renard",
+  "descrizione": "La volpe che ottiene il formaggio con i complimenti. La seconda favola che tutti i francesi conoscono: «Cette leçon vaut bien un fromage» si dice ancora oggi.",
+  "paragrafi": [
+    "Maître corbeau, sur un arbre perché,\nTenait en son bec un fromage.\nMaître renard, par l'odeur alléché,\nLui tint à peu près ce langage :",
+    "« Hé ! bonjour, monsieur du corbeau.\nQue vous êtes joli ! que vous me semblez beau !\nSans mentir, si votre ramage\nSe rapporte à votre plumage,\nVous êtes le phénix des hôtes de ces bois. »",
+    "À ces mots le corbeau ne se sent pas de joie ;\nEt, pour montrer sa belle voix,\nIl ouvre un large bec, laisse tomber sa proie.\nLe renard s'en saisit, et dit : « Mon bon monsieur,\nApprenez que tout flatteur\nVit aux dépens de celui qui l'écoute :\nCette leçon vaut bien un fromage, sans doute. »",
+    "Le corbeau, honteux et confus,\nJura, mais un peu tard, qu'on ne l'y prendrait plus."
+  ],
+  "glossario": [
+    { "parola": "le corbeau / le renard", "traduzione": "il corvo / la volpe (maschile in francese!)" },
+    { "parola": "perché", "traduzione": "appollaiato" },
+    { "parola": "alléché", "traduzione": "attirato, allettato" },
+    { "parola": "le ramage", "traduzione": "il canto (degli uccelli)" },
+    { "parola": "le plumage", "traduzione": "il piumaggio" },
+    { "parola": "le phénix", "traduzione": "la fenice (qui: il migliore)" },
+    { "parola": "la proie", "traduzione": "la preda" },
+    { "parola": "se saisir de", "traduzione": "afferrare, impadronirsi di" },
+    { "parola": "le flatteur", "traduzione": "l'adulatore" },
+    { "parola": "aux dépens de", "traduzione": "a spese di" },
+    { "parola": "honteux", "traduzione": "pieno di vergogna" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Au début, c'est le renard qui a le fromage.", "risposta": "F", "perche": "È il corvo che «tenait en son bec un fromage»." },
+    { "tipo": "scelta", "testo": "Pourquoi le renard s'approche-t-il ?", "opzioni": ["Il veut parler au corbeau", "Il sent l'odeur du fromage", "Il cherche un ami"], "risposta": "Il sent l'odeur du fromage", "perche": "«par l'odeur alléché»." },
+    { "tipo": "scelta", "testo": "Que fait le renard pour obtenir le fromage ?", "opzioni": ["Il menace le corbeau", "Il fait des compliments au corbeau", "Il grimpe sur l'arbre"], "risposta": "Il fait des compliments au corbeau", "perche": "Lo chiama bello e «le phénix des hôtes de ces bois»." },
+    { "tipo": "scelta", "testo": "Pourquoi le corbeau ouvre-t-il le bec ?", "opzioni": ["Pour montrer sa belle voix", "Pour manger le fromage", "Pour appeler à l'aide"], "risposta": "Pour montrer sa belle voix", "perche": "«pour montrer sa belle voix, / Il ouvre un large bec»." },
+    { "tipo": "vf", "testo": "À la fin, le corbeau promet qu'on ne le trompera plus.", "risposta": "V", "perche": "«Jura, mais un peu tard, qu'on ne l'y prendrait plus»." },
+    { "tipo": "aperta", "testo": "Quelle est la leçon du renard ?", "risposta": "Tout flatteur vit aux dépens de celui qui l'écoute : il ne faut pas croire les flatteurs.", "perche": "La morale è detta dalla volpe stessa, nel terzo paragrafo." }
+  ]
+}

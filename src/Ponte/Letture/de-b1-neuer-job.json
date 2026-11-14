@@ -1,0 +1,34 @@
+{
+  "id": "de-b1-neuer-job",
+  "lingua": "de",
+  "livello": "B1",
+  "titolo": "Der erste Tag im neuen Job",
+  "descrizione": "Giulia inizia a lavorare in un'azienda di Stoccarda: colleghi, il «Du» o il «Sie», le regole non scritte dell'ufficio.",
+  "paragrafi": [
+    "Giulia war nervös, als sie am Montagmorgen vor dem Bürogebäude stand. Nach drei Jahren in einer kleinen Agentur in Turin hatte sie eine Stelle als Grafikdesignerin bei einer Firma in Stuttgart bekommen. Ihr Deutsch war gut, aber würde es auch für Besprechungen reichen?",
+    "Am Empfang wartete schon ihr neuer Chef, Herr Wagner. „Herzlich willkommen! Bei uns duzen sich übrigens alle. Ich bin Thomas.“ Giulia war überrascht. Sie hatte gelesen, dass man in Deutschland im Beruf meistens „Sie“ sagt. „Das hängt von der Firma ab“, erklärte Thomas. „Bei uns ist es eher locker.“",
+    "Danach zeigte er ihr das Büro, die Küche und ihren Arbeitsplatz. Neben ihr saß Jonas, ein Kollege in ihrem Alter, der ihr sofort half, den Computer einzurichten. „Eine wichtige Regel“, sagte er mit ernstem Gesicht. „Wer die letzte Tasse Kaffee nimmt, kocht neuen. Das ist hier heilig.“",
+    "Um zehn Uhr gab es die erste Besprechung. Alle sprachen schnell, und Giulia verstand nicht jedes Wort. Trotzdem traute sie sich, eine Frage zu stellen, und niemand störte sich an ihren kleinen Fehlern. Im Gegenteil: Eine Kollegin fragte sie nach der Besprechung, ob sie mittags mit in die Kantine kommen wolle.",
+    "Als Giulia abends nach Hause fuhr, war sie müde, aber zufrieden. Sie hatte mindestens zwanzig neue Namen gehört und sich höchstens fünf gemerkt. Aber sie hatte das Gefühl, dass sie hier gut ankommen würde."
+  ],
+  "glossario": [
+    { "parola": "die Besprechung", "traduzione": "la riunione" },
+    { "parola": "reichen", "traduzione": "bastare" },
+    { "parola": "der Empfang", "traduzione": "la reception, l'accoglienza" },
+    { "parola": "sich duzen", "traduzione": "darsi del tu", "ponte": "siezen = darsi del Lei" },
+    { "parola": "locker", "traduzione": "rilassato, informale" },
+    { "parola": "einrichten", "traduzione": "configurare, sistemare" },
+    { "parola": "heilig", "traduzione": "sacro", "ponte": "holy" },
+    { "parola": "sich trauen", "traduzione": "osare, avere il coraggio" },
+    { "parola": "sich etwas merken", "traduzione": "ricordarsi qualcosa, memorizzare" },
+    { "parola": "gut ankommen", "traduzione": "ambientarsi bene, essere accolto bene" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Giulia hatte vorher noch nie gearbeitet.", "risposta": "F", "perche": "Primo paragrafo: ha lavorato tre anni in un'agenzia a Torino." },
+    { "tipo": "scelta", "testo": "Warum war Giulia überrascht?", "opzioni": ["Weil der Chef Italienisch sprach", "Weil sich in der Firma alle duzen", "Weil das Büro so klein war"], "risposta": "Weil sich in der Firma alle duzen", "perche": "Aveva letto che al lavoro di solito si dà del Lei, ma «bei uns duzen sich alle»." },
+    { "tipo": "scelta", "testo": "Was ist die „heilige“ Regel im Büro?", "opzioni": ["Man kommt nie zu spät", "Wer die letzte Tasse Kaffee nimmt, kocht neuen", "Man isst nicht am Arbeitsplatz"], "risposta": "Wer die letzte Tasse Kaffee nimmt, kocht neuen", "perche": "Terzo paragrafo: Jonas lo dice «mit ernstem Gesicht», ma è uno scherzo affettuoso." },
+    { "tipo": "vf", "testo": "In der Besprechung verstand Giulia alles.", "risposta": "F", "perche": "«Giulia verstand nicht jedes Wort»: non capiva ogni parola." },
+    { "tipo": "scelta", "testo": "Wie reagierten die Kollegen auf Giulias Fehler?", "opzioni": ["Sie korrigierten sie ständig", "Sie störten sich nicht daran", "Sie wechselten ins Englische"], "risposta": "Sie störten sich nicht daran", "perche": "«niemand störte sich an ihren kleinen Fehlern», e anzi la invitano a pranzo." },
+    { "tipo": "aperta", "testo": "Wie fühlte sich Giulia am Ende des Tages, und warum?", "risposta": "Sie war müde, aber zufrieden, weil die Kollegen nett waren und sie das Gefühl hatte, dass sie gut ankommen würde.", "perche": "Ultimo paragrafo: «müde, aber zufrieden» e «das Gefühl, dass sie hier gut ankommen würde»." }
+  ]
+}

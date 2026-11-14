@@ -1,0 +1,35 @@
+{
+  "id": "de-b2-homeoffice",
+  "lingua": "de",
+  "livello": "B2",
+  "titolo": "Homeoffice: Freiheit oder Falle?",
+  "descrizione": "Un articolo d'opinione sul lavoro da casa: vantaggi, rischi e la ricerca di un equilibrio. Lessico per argomentare.",
+  "paragrafi": [
+    "Vor einigen Jahren war Homeoffice für die meisten Beschäftigten in Deutschland eine Ausnahme. Heute arbeitet etwa ein Viertel zumindest teilweise von zu Hause aus. Was als Notlösung begann, ist für viele zur Gewohnheit geworden, und die Diskussion darüber ist längst nicht beendet.",
+    "Die Vorteile liegen auf der Hand. Wer nicht pendeln muss, spart täglich Zeit, Geld und Nerven. Eltern können Beruf und Familie leichter miteinander vereinbaren, und wer konzentriert arbeiten will, wird zu Hause seltener unterbrochen als im Großraumbüro. Viele Unternehmen sparen außerdem Bürofläche und können Fachkräfte einstellen, die weit entfernt wohnen.",
+    "Doch die Freiheit hat ihren Preis. Wenn der Küchentisch zum Schreibtisch wird, verschwimmen die Grenzen zwischen Arbeit und Freizeit. Manche Beschäftigte berichten, dass sie abends noch E-Mails beantworten, weil der Laptop ja ohnehin daliegt. Hinzu kommt die Einsamkeit: Der kurze Austausch an der Kaffeemaschine, bei dem oft die besten Ideen entstehen, lässt sich durch Videokonferenzen kaum ersetzen.",
+    "Arbeitspsychologen empfehlen deshalb klare Routinen: feste Arbeitszeiten, einen eigenen Arbeitsplatz und bewusste Pausen, am besten an der frischen Luft. Viele Firmen setzen inzwischen auf ein hybrides Modell mit zwei oder drei Bürotagen pro Woche, an denen sich die Teams persönlich treffen.",
+    "Ob Homeoffice eine Freiheit oder eine Falle ist, hängt am Ende weniger vom Ort ab als davon, wie wir ihn gestalten. Entscheidend ist, dass Unternehmen Vertrauen statt Kontrolle zeigen und dass die Beschäftigten lernen, auch einmal abzuschalten, im wörtlichen wie im übertragenen Sinn."
+  ],
+  "glossario": [
+    { "parola": "die Beschäftigten", "traduzione": "i lavoratori dipendenti" },
+    { "parola": "die Notlösung", "traduzione": "la soluzione d'emergenza" },
+    { "parola": "auf der Hand liegen", "traduzione": "essere evidente" },
+    { "parola": "pendeln", "traduzione": "fare il pendolare" },
+    { "parola": "vereinbaren", "traduzione": "conciliare" },
+    { "parola": "das Großraumbüro", "traduzione": "l'open space" },
+    { "parola": "die Fachkraft", "traduzione": "il lavoratore qualificato" },
+    { "parola": "verschwimmen", "traduzione": "confondersi, diventare sfumato" },
+    { "parola": "ersetzen", "traduzione": "sostituire" },
+    { "parola": "gestalten", "traduzione": "organizzare, dare forma" },
+    { "parola": "abschalten", "traduzione": "spegnere; staccare (mentalmente)" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Heute arbeitet die Mehrheit der Beschäftigten in Deutschland nur noch von zu Hause.", "risposta": "F", "perche": "Primo paragrafo: circa un quarto («ein Viertel»), e almeno in parte." },
+    { "tipo": "scelta", "testo": "Welcher Vorteil für Unternehmen wird genannt?", "opzioni": ["Sie zahlen niedrigere Löhne", "Sie können Fachkräfte einstellen, die weit weg wohnen", "Sie brauchen keine Computer mehr"], "risposta": "Sie können Fachkräfte einstellen, die weit weg wohnen", "perche": "Fine del secondo paragrafo: risparmiano uffici e assumono personale lontano." },
+    { "tipo": "scelta", "testo": "Was meint der Autor mit „die Grenzen verschwimmen“?", "opzioni": ["Man arbeitet auch in der Freizeit", "Man reist mehr ins Ausland", "Die Wohnung wird zu klein"], "risposta": "Man arbeitet auch in der Freizeit", "perche": "Terzo paragrafo: lavoro e tempo libero si confondono, si rispondono e-mail la sera." },
+    { "tipo": "vf", "testo": "Laut dem Text können Videokonferenzen den spontanen Austausch im Büro gut ersetzen.", "risposta": "F", "perche": "«lässt sich durch Videokonferenzen kaum ersetzen»: kaum = quasi per niente." },
+    { "tipo": "scelta", "testo": "Was empfehlen Arbeitspsychologen?", "opzioni": ["Nur noch im Büro zu arbeiten", "Feste Routinen und bewusste Pausen", "Mehr Videokonferenzen"], "risposta": "Feste Routinen und bewusste Pausen", "perche": "Quarto paragrafo: orari fissi, una postazione propria e pause consapevoli." },
+    { "tipo": "aperta", "testo": "Wovon hängt es laut Autor ab, ob Homeoffice eine Freiheit oder eine Falle ist?", "risposta": "Davon, wie wir es gestalten: Unternehmen sollen Vertrauen zeigen und die Beschäftigten müssen lernen abzuschalten.", "perche": "Ultimo paragrafo: non dal luogo, ma da come lo organizziamo." }
+  ]
+}

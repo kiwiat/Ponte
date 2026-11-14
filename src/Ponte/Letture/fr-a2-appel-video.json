@@ -1,0 +1,34 @@
+{
+  "id": "fr-a2-appel-video",
+  "lingua": "fr",
+  "livello": "A2",
+  "titolo": "L'appel du dimanche",
+  "descrizione": "Marco vive in Italia e ogni domenica videochiama la famiglia francese. Novità, domande e un invito per l'estate.",
+  "paragrafi": [
+    "Chaque dimanche soir, Marco appelle sa famille en France. Il habite à Turin depuis dix ans, mais sa mère est française et une grande partie de sa famille vit encore près de Bordeaux.",
+    "Ce soir, c'est sa tante Isabelle qui répond. « Coucou Marco ! Attends, je vais chercher tout le monde ! » Quelques secondes plus tard, il voit sur l'écran sa tante, son oncle Philippe et ses deux cousins, qui se poussent pour être devant la caméra.",
+    "Ils parlent de tout : le travail, le temps, le match de rugby de samedi. Son cousin Hugo lui annonce une grande nouvelle : il va se marier en juillet avec sa copine, Camille. « Et bien sûr, tu es invité ! »",
+    "Marco est très content, mais un peu inquiet aussi. Il comprend bien le français, mais il parle lentement et il cherche souvent ses mots. « Je ne veux pas faire de discours ! » dit-il en riant.",
+    "« Ne t'inquiète pas, répond son oncle. On ne te demande pas un discours, juste d'être là. Et tu sais, ton français est beaucoup mieux que l'année dernière. » Après l'appel, Marco ouvre son application et commence à réviser."
+  ],
+  "glossario": [
+    { "parola": "appeler", "traduzione": "chiamare (al telefono)" },
+    { "parola": "depuis dix ans", "traduzione": "da dieci anni" },
+    { "parola": "la tante / l'oncle", "traduzione": "la zia / lo zio" },
+    { "parola": "Coucou !", "traduzione": "Ciao! (affettuoso)" },
+    { "parola": "l'écran", "traduzione": "lo schermo" },
+    { "parola": "se pousser", "traduzione": "spingersi, farsi spazio" },
+    { "parola": "se marier", "traduzione": "sposarsi" },
+    { "parola": "la copine", "traduzione": "la ragazza (fidanzata), l'amica" },
+    { "parola": "inquiet", "traduzione": "preoccupato", "ponte": "inquieto" },
+    { "parola": "le discours", "traduzione": "il discorso" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Marco habite en France.", "risposta": "F", "perche": "«Il habite à Turin depuis dix ans»: vive a Torino." },
+    { "tipo": "scelta", "testo": "Qui répond au téléphone ?", "opzioni": ["Sa mère", "Sa tante Isabelle", "Son cousin Hugo"], "risposta": "Sa tante Isabelle", "perche": "«c'est sa tante Isabelle qui répond»." },
+    { "tipo": "scelta", "testo": "Quelle est la grande nouvelle d'Hugo ?", "opzioni": ["Il va se marier", "Il va déménager en Italie", "Il a un nouveau travail"], "risposta": "Il va se marier", "perche": "«il va se marier en juillet avec sa copine, Camille»." },
+    { "tipo": "vf", "testo": "Marco est invité au mariage.", "risposta": "V", "perche": "«Et bien sûr, tu es invité !»" },
+    { "tipo": "scelta", "testo": "Pourquoi Marco est-il un peu inquiet ?", "opzioni": ["Il n'aime pas les mariages", "Il parle lentement et cherche ses mots", "Il n'a pas de vacances en juillet"], "risposta": "Il parle lentement et cherche ses mots", "perche": "Quarto paragrafo: capisce bene ma parla lentamente e cerca le parole." },
+    { "tipo": "aperta", "testo": "Que fait Marco après l'appel ?", "risposta": "Il ouvre son application et commence à réviser.", "perche": "L'ultima frase del testo." }
+  ]
+}

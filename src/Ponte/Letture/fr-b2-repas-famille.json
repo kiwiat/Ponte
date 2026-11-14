@@ -1,0 +1,35 @@
+{
+  "id": "fr-b2-repas-famille",
+  "lingua": "fr",
+  "livello": "B2",
+  "titolo": "Le repas de famille, une institution française",
+  "descrizione": "Perché in Francia il pranzo della domenica resiste: tempi lunghi, conversazione, discussioni. Testo argomentativo con connettivi.",
+  "paragrafi": [
+    "En France, le repas n'est pas seulement un moment où l'on mange : c'est un rituel social. En 2010, l'UNESCO a d'ailleurs inscrit le « repas gastronomique des Français » au patrimoine culturel immatériel de l'humanité. Ce qui a été reconnu, ce n'est pas une recette en particulier, mais une manière de partager la table.",
+    "Le repas de famille du dimanche en est l'exemple le plus connu. Il suit souvent un ordre précis : l'apéritif, l'entrée, le plat principal, le fromage, puis le dessert et le café. Il n'est pas rare qu'il dure trois ou quatre heures. Pour beaucoup d'étrangers, cette lenteur est surprenante ; pour les Français, elle est justement l'intérêt du moment.",
+    "Car à table, on parle. On parle de tout : des nouvelles de chacun, des vacances, mais aussi de politique, et le ton monte parfois. Débattre fait partie du plaisir, à condition que tout le monde se réconcilie au moment du dessert. Les enfants apprennent ainsi très tôt à écouter, à défendre leur avis et à attendre leur tour.",
+    "Cette tradition résiste-t-elle au monde moderne ? En partie seulement. Les horaires de travail, les familles dispersées dans plusieurs villes et les écrans à table ont réduit la fréquence de ces repas. Pourtant, selon plusieurs enquêtes, les Français passent encore plus de temps à table que la plupart de leurs voisins européens, et une grande majorité considère le repas familial comme important.",
+    "Peut-être que le repas du dimanche n'est plus hebdomadaire pour tout le monde. Mais pour les grandes occasions, les anniversaires ou Noël, la table reste l'endroit où une famille se retrouve. Et pour ceux qui apprennent le français, c'est sans doute la meilleure salle de classe : on y entend la langue vivante, rapide, pleine d'humour, et on n'a pas d'autre choix que de participer."
+  ],
+  "glossario": [
+    { "parola": "d'ailleurs", "traduzione": "del resto, d'altronde" },
+    { "parola": "le patrimoine immatériel", "traduzione": "il patrimonio immateriale" },
+    { "parola": "il n'est pas rare que", "traduzione": "non è raro che (+ congiuntivo)" },
+    { "parola": "la lenteur", "traduzione": "la lentezza" },
+    { "parola": "le ton monte", "traduzione": "i toni si alzano" },
+    { "parola": "à condition que", "traduzione": "a patto che (+ congiuntivo)" },
+    { "parola": "se réconcilier", "traduzione": "riconciliarsi, fare pace" },
+    { "parola": "dispersé", "traduzione": "sparso, disperso" },
+    { "parola": "pourtant", "traduzione": "eppure, tuttavia" },
+    { "parola": "hebdomadaire", "traduzione": "settimanale", "ponte": "ebdomadario" },
+    { "parola": "sans doute", "traduzione": "probabilmente (non «senza dubbio»!)" }
+  ],
+  "domande": [
+    { "tipo": "scelta", "testo": "Qu'est-ce que l'UNESCO a reconnu en 2010 ?", "opzioni": ["Une recette française traditionnelle", "Une manière de partager la table", "Les restaurants gastronomiques"], "risposta": "Une manière de partager la table", "perche": "«ce n'est pas une recette en particulier, mais une manière de partager la table»." },
+    { "tipo": "vf", "testo": "Pour les Français, la longueur du repas est un défaut.", "risposta": "F", "perche": "«pour les Français, elle est justement l'intérêt du moment»: è proprio il bello." },
+    { "tipo": "scelta", "testo": "Selon le texte, que permettent les discussions à table aux enfants ?", "opzioni": ["D'apprendre la politique", "D'apprendre à écouter et à défendre leur avis", "De quitter la table plus tôt"], "risposta": "D'apprendre à écouter et à défendre leur avis", "perche": "Terzo paragrafo: imparano ad ascoltare, difendere la propria opinione e aspettare il turno." },
+    { "tipo": "scelta", "testo": "Lequel de ces facteurs n'est PAS cité comme une cause de la diminution des repas de famille ?", "opzioni": ["Les horaires de travail", "Le prix de la nourriture", "Les écrans à table"], "risposta": "Le prix de la nourriture", "perche": "Il testo cita orari di lavoro, famiglie sparse e schermi; il prezzo del cibo no." },
+    { "tipo": "vf", "testo": "Les Français passent moins de temps à table que leurs voisins européens.", "risposta": "F", "perche": "«encore plus de temps à table que la plupart de leurs voisins»." },
+    { "tipo": "aperta", "testo": "Pourquoi l'auteur dit-il que la table est « la meilleure salle de classe » pour apprendre le français ?", "risposta": "Parce qu'on y entend la langue vivante, rapide et pleine d'humour, et qu'on doit participer.", "perche": "Ultima frase del testo." }
+  ]
+}

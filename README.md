@@ -61,6 +61,7 @@ La pagina **Oggi** mostra la routine del giorno (carte, shadowing, conversazione
 | 🤖 **Sessione con l'IA** | Conversazione libera con Claude (o un'altra IA) usando il tuo abbonamento, senza API: Ponte prepara un prompt con livello, parole che stai imparando, carte difficili ed errori dell'ultima volta; alla fine incolli il resoconto e Ponte crea le carte da errori, frasi e parole. Finché non lo incolli la sessione resta in corso. |
 | 🔁 **Verbi** | Tedesco: presente, cambio vocalico, modali, separabili, Perfekt con haben/sein, participio, posizione del verbo. Francese: presente, être/avoir/aller/faire, passé composé con être o avoir e accordo, riflessivi, negazioni, futur proche. Carte a scelta con la regola. |
 | 📏 **Articoli e genere** | Per tedesco (casi, preposizioni, der/die/das) e francese (partitivi, negazione, contrazioni, le/la): tabelle e trucchi, più carte "scegli l'articolo" e "indovina il genere" con la regola dopo ogni risposta. 5 nuove al giorno entrano anche nella sessione del giorno della lingua in focus. |
+| 📖 **Lettura** | Testi interi dall'A1 al B2 con glossario e domande di comprensione (vero/falso, scelta, aperta) e il perché di ogni risposta. Leggi, ascolti con la frase evidenziata o leggi a voce alta paragrafo per paragrafo. Testi scritti per Ponte, classici di pubblico dominio (Grimm, La Fontaine) e **testi tuoi**: incolli un articolo, o ti fai scrivere un testo dall'IA, e il quiz lo prepara la tua IA con il copia e incolla. |
 | 📚 **Risorse** | Podcast, video e serie consigliati, filtrati per il tuo livello stimato. |
 
 **Un esercizio iniziato va finito.** Sessione di carte, shadowing e dialoghi salvano nel database dove sei arrivato (coda delle carte, frase e tempo, battuta). Se esci a metà l'app chiede conferma, la home li mostra come "⏳ in corso" con il pulsante per riprenderli, e risultano fatti solo quando li completi. Se apri un'altra sessione mentre una è a metà, ti propone di finire prima quella. Gli esercizi lasciati a metà valgono per il giorno in cui li hai iniziati.
@@ -100,7 +101,7 @@ I mazzi sono file JSON in `src/Ponte/Mazzi/` e si modificano a mano. A ogni avvi
 
 Oggi ci sono 579 carte di vocabolario tedesco (201 frasi, 378 parole) e 674 di francese (217 frasi, 457 parole, compreso il pacchetto «famiglia»: affetto, parenti, telefonate e pranzi in famiglia), più la grammatica: 170 carte per il tedesco (66 articoli, 50 generi, 54 verbi) e 135 per il francese (41 articoli, 50 generi, 44 verbi). Nelle carte `articolo` il campo `cloze` (l'articolo da scegliere) è obbligatorio e `note` contiene la regola; nelle carte `genere` il testo è il nome con l'articolo ("die Zeitung"); nelle carte `verbo` servono `cloze` e `opzioni` (le forme tra cui scegliere, risposta compresa).
 
-Anche **dialoghi** (`src/Ponte/Dialoghi/*.json`) e **risorse** (`src/Ponte/Risorse/*.json`) sono file JSON da modificare a mano.
+Anche **dialoghi** (`src/Ponte/Dialoghi/*.json`), **testi da leggere** (`src/Ponte/Letture/*.json`) e **risorse** (`src/Ponte/Risorse/*.json`) sono file JSON da modificare a mano.
 
 Le carte create dalla pagina **Carte** stanno solo nel database e arrivano prima delle altre nuove.
 
@@ -160,5 +161,6 @@ L'app gira sul Mac, quindi il Mac dev'essere acceso.
 6. ✅ **Grammatica tedesca** (articoli, casi, genere) ed **esercizi che si riprendono** da dove li hai lasciati.
 7. ✅ **Sessione con l'IA** tramite copia e incolla, **verbi tedeschi** e carte di **solo ascolto**.
 8. ✅ **Francese alla pari del tedesco**: grammatica (articoli, genere, verbi), mazzi più grandi, 6 dialoghi.
+9. ✅ **Lettura**: testi per livello con domande di comprensione, lettura a voce alta, classici e testi tuoi con il quiz dell'IA.
 
 Idee per dopo: altri mazzi tematici, tarare i parametri FSRS sulla tua storia di ripassi.

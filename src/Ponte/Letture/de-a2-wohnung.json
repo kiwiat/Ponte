@@ -1,0 +1,33 @@
+{
+  "id": "de-a2-wohnung",
+  "lingua": "de",
+  "livello": "A2",
+  "titolo": "Eine Wohnung in Berlin",
+  "descrizione": "Sara si trasferisce a Berlino e cerca casa: annunci, visite, un affitto troppo caro e una sorpresa.",
+  "paragrafi": [
+    "Sara kommt aus Mailand. Seit zwei Monaten lebt sie in Berlin, weil sie dort eine neue Stelle gefunden hat. Im Moment wohnt sie noch bei einer Freundin, aber sie sucht dringend eine eigene Wohnung.",
+    "Jeden Abend liest sie Anzeigen im Internet. Viele Wohnungen sind zu teuer oder zu weit weg vom Zentrum. Und wenn eine Wohnung gut ist, wollen sie oft fünfzig andere Leute auch sehen.",
+    "Am Samstag hat sie eine Besichtigung in Kreuzberg. Die Wohnung hat zwei Zimmer, eine kleine Küche und einen Balkon. Sie ist hell und ruhig, aber die Miete ist hoch: 1.200 Euro warm. „Das ist zu viel für mich“, denkt Sara.",
+    "Auf dem Weg nach Hause trifft sie im Treppenhaus eine ältere Frau. Sie heißt Frau Becker und wohnt seit vierzig Jahren im Haus. Sara erzählt ihr von ihrer Suche. Frau Becker lächelt: „Meine Nachbarin zieht nächsten Monat aus. Die Wohnung ist kleiner, aber billiger. Soll ich ihr Ihre Nummer geben?“",
+    "Zwei Wochen später unterschreibt Sara den Mietvertrag. Die Wohnung ist klein, aber sie hat Glück gehabt. Und jetzt hat sie auch eine nette Nachbarin."
+  ],
+  "glossario": [
+    { "parola": "die Stelle", "traduzione": "il posto di lavoro" },
+    { "parola": "dringend", "traduzione": "urgentemente" },
+    { "parola": "die Anzeige", "traduzione": "l'annuncio" },
+    { "parola": "die Besichtigung", "traduzione": "la visita (di un appartamento)", "ponte": "besichtigen = visitare" },
+    { "parola": "die Miete", "traduzione": "l'affitto" },
+    { "parola": "warm", "traduzione": "(affitto) spese di riscaldamento incluse", "ponte": "kalt = senza spese" },
+    { "parola": "das Treppenhaus", "traduzione": "la tromba delle scale" },
+    { "parola": "ausziehen", "traduzione": "traslocare, lasciare la casa", "ponte": "einziehen = entrare in una casa" },
+    { "parola": "der Mietvertrag", "traduzione": "il contratto d'affitto" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Sara wohnt schon in ihrer eigenen Wohnung.", "risposta": "F", "perche": "Primo paragrafo: abita ancora da un'amica («bei einer Freundin»)." },
+    { "tipo": "scelta", "testo": "Warum ist Sara nach Berlin gekommen?", "opzioni": ["Für das Studium", "Für eine neue Arbeit", "Für ihre Familie"], "risposta": "Für eine neue Arbeit", "perche": "«weil sie dort eine neue Stelle gefunden hat»: Stelle = posto di lavoro." },
+    { "tipo": "scelta", "testo": "Was ist das Problem mit der Wohnung in Kreuzberg?", "opzioni": ["Sie ist zu laut", "Sie ist zu dunkel", "Sie ist zu teuer"], "risposta": "Sie ist zu teuer", "perche": "Terzo paragrafo: è luminosa e tranquilla, ma «die Miete ist hoch»." },
+    { "tipo": "vf", "testo": "Frau Becker wohnt schon sehr lange im Haus.", "risposta": "V", "perche": "«seit vierzig Jahren»: da quarant'anni." },
+    { "tipo": "scelta", "testo": "Wie hilft Frau Becker?", "opzioni": ["Sie leiht Sara Geld", "Sie erzählt von einer freien Wohnung", "Sie lädt Sara zum Essen ein"], "risposta": "Sie erzählt von einer freien Wohnung", "perche": "La sua vicina se ne va il mese prossimo («zieht aus») e la casa si libera." },
+    { "tipo": "aperta", "testo": "Wie ist die neue Wohnung von Sara?", "risposta": "Sie ist klein, aber billiger, und Sara hat eine nette Nachbarin.", "perche": "Quarto e quinto paragrafo: «kleiner, aber billiger», «eine nette Nachbarin»." }
+  ]
+}

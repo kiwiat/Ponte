@@ -1,0 +1,37 @@
+{
+  "id": "de-klassiker-sterntaler",
+  "lingua": "de",
+  "livello": "B1",
+  "origine": "classico",
+  "autore": "Brüder Grimm (1857)",
+  "fonte": "https://de.wikisource.org/wiki/Die_Sternthaler_(1857)",
+  "titolo": "Die Sterntaler",
+  "descrizione": "Una bambina povera regala tutto quello che ha, e le stelle cadono dal cielo. Fiaba brevissima dei Grimm, ortografia aggiornata: ottima da leggere a voce alta.",
+  "paragrafi": [
+    "Es war einmal ein kleines Mädchen, dem war Vater und Mutter gestorben, und es war so arm, dass es kein Kämmerchen mehr hatte, darin zu wohnen, und kein Bettchen mehr, darin zu schlafen, und endlich gar nichts mehr als die Kleider auf dem Leib und ein Stückchen Brot in der Hand, das ihm ein mitleidiges Herz geschenkt hatte. Es war aber gut und fromm.",
+    "Und weil es so von aller Welt verlassen war, ging es im Vertrauen auf den lieben Gott hinaus ins Feld. Da begegnete ihm ein armer Mann, der sprach: „Ach, gib mir etwas zu essen, ich bin so hungrig.“ Es reichte ihm das ganze Stückchen Brot und sagte „Gott segne dir's“ und ging weiter.",
+    "Da kam ein Kind, das jammerte und sprach: „Es friert mich so an meinem Kopfe, schenk mir etwas, womit ich ihn bedecken kann.“ Da tat es seine Mütze ab und gab sie ihm. Und als es noch eine Weile gegangen war, kam wieder ein Kind und hatte kein Leibchen an und fror: da gab es ihm seins; und noch weiter, da bat eins um ein Röcklein, das gab es auch von sich hin.",
+    "Endlich gelangte es in einen Wald, und es war schon dunkel geworden, da kam noch eins und bat um ein Hemdlein, und das fromme Mädchen dachte: „Es ist dunkle Nacht, da sieht dich niemand, du kannst wohl dein Hemd weggeben“, und zog das Hemd ab und gab es auch noch hin.",
+    "Und wie es so stand und gar nichts mehr hatte, fielen auf einmal die Sterne vom Himmel und waren lauter harte, blanke Taler; und ob es gleich sein Hemdlein weggegeben, so hatte es ein neues an, und das war vom allerfeinsten Linnen. Da sammelte es sich die Taler hinein und war reich für sein Lebtag."
+  ],
+  "glossario": [
+    { "parola": "das Kämmerchen", "traduzione": "la cameretta" },
+    { "parola": "mitleidig", "traduzione": "compassionevole", "ponte": "Mitleid = compassione" },
+    { "parola": "verlassen", "traduzione": "abbandonato" },
+    { "parola": "das Vertrauen", "traduzione": "la fiducia" },
+    { "parola": "segnen", "traduzione": "benedire", "ponte": "segno della croce" },
+    { "parola": "es friert mich", "traduzione": "ho freddo (antiquato)" },
+    { "parola": "das Leibchen, das Röcklein, das Hemdlein", "traduzione": "il corpetto, la gonnellina, la camicina" },
+    { "parola": "blank", "traduzione": "lucido, splendente" },
+    { "parola": "der Taler", "traduzione": "il tallero (moneta d'argento)", "ponte": "EN dollar" },
+    { "parola": "für sein Lebtag", "traduzione": "per tutta la vita" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Das Mädchen lebt bei seinen Eltern.", "risposta": "F", "perche": "«dem war Vater und Mutter gestorben»: è orfana." },
+    { "tipo": "scelta", "testo": "Was gibt das Mädchen dem armen Mann?", "opzioni": ["Seine Mütze", "Sein Stückchen Brot", "Sein Hemd"], "risposta": "Sein Stückchen Brot", "perche": "«Es reichte ihm das ganze Stückchen Brot»." },
+    { "tipo": "scelta", "testo": "Warum friert das erste Kind?", "opzioni": ["Es hat nichts auf dem Kopf", "Es hat keine Schuhe", "Es ist ins Wasser gefallen"], "risposta": "Es hat nichts auf dem Kopf", "perche": "«Es friert mich so an meinem Kopfe»: la bambina gli dà il berretto." },
+    { "tipo": "scelta", "testo": "Warum gibt das Mädchen auch sein Hemd weg?", "opzioni": ["Weil es ihm zu klein ist", "Weil es dunkel ist und niemand es sieht", "Weil es reich werden will"], "risposta": "Weil es dunkel ist und niemand es sieht", "perche": "«Es ist dunkle Nacht, da sieht dich niemand»." },
+    { "tipo": "vf", "testo": "Am Ende hat das Mädchen ein neues Hemd aus feinem Stoff.", "risposta": "V", "perche": "«so hatte es ein neues an, und das war vom allerfeinsten Linnen»." },
+    { "tipo": "aperta", "testo": "Was passiert, als das Mädchen gar nichts mehr hat?", "risposta": "Die Sterne fallen vom Himmel und werden zu Talern, und das Mädchen ist reich.", "perche": "Ultimo paragrafo." }
+  ]
+}

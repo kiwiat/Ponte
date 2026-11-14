@@ -18,7 +18,7 @@ public record Battuta(
 public record Dialogo(string Id, string Lingua, string Titolo, string Livello, string Descrizione, List<Battuta> Battute);
 
 /// <summary>
-/// Risorse consigliate (Risorse/*.json) e dialoghi per la conversazione simulata (Dialoghi/*.json).
+/// Risorse consigliate (Risorse/*.json), dialoghi per la conversazione simulata (Dialoghi/*.json) e testi da leggere (Letture/*.json).
 /// Si rileggono a ogni richiesta: si possono modificare ad app aperta.
 /// </summary>
 public class Contenuti(IHostEnvironment ambiente)
@@ -37,6 +37,9 @@ public class Contenuti(IHostEnvironment ambiente)
     public List<Dialogo> Dialoghi() => Leggi<Dialogo>("Dialoghi")
         .OrderBy(d => d.Lingua).ThenBy(d => d.Livello).ThenBy(d => d.Titolo)
         .ToList();
+
+    /// <summary>I testi da leggere di Ponte e i classici (Letture/*.json).</summary>
+    public List<Lettura> Letture() => Leggi<Lettura>("Letture").ToList();
 
     public static IEnumerable<T> LeggiCartella<T>(string cartella) =>
         Directory.Exists(cartella)

@@ -1,0 +1,33 @@
+{
+  "id": "fr-a1-ma-famille",
+  "lingua": "fr",
+  "livello": "A1",
+  "titolo": "Ma famille",
+  "descrizione": "Julie presenta la sua famiglia: genitori, fratello, nonna e il gatto. Il lessico di base della famiglia.",
+  "paragrafi": [
+    "Je m'appelle Julie. J'ai vingt-huit ans et j'habite à Lyon. Je travaille dans une pharmacie.",
+    "Ma famille n'est pas très grande. Mon père s'appelle Pierre. Il est professeur de mathématiques. Ma mère s'appelle Anne. Elle est infirmière à l'hôpital.",
+    "J'ai un frère, Thomas. Il a trente ans. Il est marié avec Sofia, une Italienne de Naples. Ils ont une petite fille, Léa. Elle a trois ans et elle est très drôle.",
+    "Ma grand-mère habite avec mes parents. Elle a quatre-vingt-cinq ans, mais elle fait encore la cuisine tous les jours. Elle prépare une tarte aux pommes délicieuse.",
+    "Le dimanche, toute la famille mange ensemble chez mes parents. On parle beaucoup, on rit, et le chat, Minou, dort sur le canapé."
+  ],
+  "glossario": [
+    { "parola": "j'habite", "traduzione": "abito" },
+    { "parola": "l'infirmière", "traduzione": "l'infermiera" },
+    { "parola": "marié avec", "traduzione": "sposato con" },
+    { "parola": "la petite fille", "traduzione": "la bambina (anche: la nipotina)" },
+    { "parola": "drôle", "traduzione": "buffo, divertente" },
+    { "parola": "la grand-mère", "traduzione": "la nonna" },
+    { "parola": "encore", "traduzione": "ancora" },
+    { "parola": "ensemble", "traduzione": "insieme" },
+    { "parola": "on rit", "traduzione": "si ride, ridiamo", "ponte": "rire = ridere" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Julie travaille dans un hôpital.", "risposta": "F", "perche": "Julie lavora in una farmacia (pharmacie). È sua madre che lavora all'ospedale." },
+    { "tipo": "scelta", "testo": "Quel est le travail du père de Julie ?", "opzioni": ["Il est infirmier", "Il est professeur", "Il est pharmacien"], "risposta": "Il est professeur", "perche": "«Il est professeur de mathématiques»." },
+    { "tipo": "scelta", "testo": "D'où vient Sofia ?", "opzioni": ["De Lyon", "De Paris", "De Naples"], "risposta": "De Naples", "perche": "«une Italienne de Naples»." },
+    { "tipo": "vf", "testo": "La grand-mère habite seule.", "risposta": "F", "perche": "«Ma grand-mère habite avec mes parents»: vive con i genitori di Julie." },
+    { "tipo": "scelta", "testo": "Qu'est-ce que la grand-mère prépare ?", "opzioni": ["Une tarte aux pommes", "Une pizza", "Une soupe"], "risposta": "Une tarte aux pommes", "perche": "Quarto paragrafo: «une tarte aux pommes délicieuse»." },
+    { "tipo": "aperta", "testo": "Que fait la famille le dimanche ?", "risposta": "Toute la famille mange ensemble chez les parents de Julie.", "perche": "Ultimo paragrafo: la domenica mangiano tutti insieme dai genitori." }
+  ]
+}

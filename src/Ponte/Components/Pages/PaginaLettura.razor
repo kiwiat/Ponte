@@ -1,0 +1,151 @@
+@page "/lettura"
+@inject StudioService Studio
+@inject Letture Letture
+@inject EserciziInCorso Esercizi
+
+<PageTitle>Lettura · Ponte</PageTitle>
+
+<h1>📖 Lettura</h1>
+<p class="tenue">Testi interi del tuo livello, da leggere, ascoltare o leggere a voce alta, con domande per controllare se hai capito.</p>
+
+<ComeFunziona Chiave="lettura" Titolo="Come funziona la lettura">
+    <div>
+        <h3>Perché leggere</h3>
+        <p>Le carte ti danno le parole, i testi ti mostrano come si usano insieme. Scegli testi che capisci <strong>al 70-80%</strong>: le parole nuove si capiscono dal contesto, ed è così che restano.</p>
+    </div>
+    <div>
+        <h3>Tre modi di usare un testo</h3>
+        <ul>
+            <li><strong>Leggi</strong> in silenzio, aiutandoti con il glossario</li>
+            <li><strong>▶ Ascolta</strong>: la voce legge una frase alla volta e la evidenzia</li>
+            <li><strong>🎙 A voce alta</strong>: ti registri paragrafo per paragrafo e confronti. Con il riconoscimento attivo (Impostazioni) Ponte sottolinea le parole che non ha sentito</li>
+        </ul>
+    </div>
+    <div>
+        <h3>Le domande</h3>
+        <p>Vero/falso, scelta multipla e una domanda aperta. Dopo la correzione vedi il perché di ogni risposta. Per la domanda aperta confronti con la risposta modello e decidi tu se ci eri. Se esci a metà, le risposte restano e riprendi da lì.</p>
+    </div>
+    <div>
+        <h3>Da dove arrivano i testi</h3>
+        <ul>
+            <li>📖 <strong>Ponte</strong>: scritti apposta, dall'A1 al B2</li>
+            <li>🏛 <strong>Classici</strong>: autori di pubblico dominio, fiabe dei Grimm e favole di La Fontaine, in lingua d'epoca (dal B1)</li>
+            <li>✍️ <strong>Tuoi</strong>: incolla un articolo o fattene scrivere uno dall'IA, e lei prepara le domande. Restano solo sul tuo computer</li>
+        </ul>
+        <p>Selezionando una parola o una frase nel testo la aggiungi alle tue carte.</p>
+    </div>
+</ComeFunziona>
+
+@if (letture is null || livello is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    @if (inCorso is not null)
+    {
+        <p class="ripresa">↩︎ Hai una lettura a metà: <a href="@($"lettura/{inCorso.Id}")"><strong>@inCorso.Titolo</strong></a>, riprendi da dove eri.</p>
+    }
+    @if (portatoInCorso)
+    {
+        <p class="ripresa">↩︎ Stai preparando un testo con l'IA: <a href="lettura/nuovo">torna a incollare il quiz</a>.</p>
+    }
+
+    <div class="azioni-grammatica">
+        <a class="pulsante primario" href="lettura/nuovo">➕ Porta il tuo testo o fattelo scrivere dall'IA</a>
+        <span class="tenue piccolo">Il tuo livello stimato in @Lingue.Da(lingua).Nome.ToLower(): <strong>@livello.Codice</strong></span>
+    </div>
+
+    <div class="filtri">
+        <select @bind="lingua" @bind:after="CambiaLingua">
+            @foreach (var l in Lingue.Tutte)
+            {
+                <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+            }
+        </select>
+        <div class="schede-livello">
+            <button class="pulsante piccolo @(filtro == "adatto" ? "primario" : "")" @onclick='() => filtro = "adatto"'>Adatti a me</button>
+            @foreach (var lv in Contenuti.Livelli)
+            {
+                var l = lv;
+                <button class="pulsante piccolo @(filtro == l ? "primario" : "")" @onclick="() => filtro = l">@l</button>
+            }
+            <button class="pulsante piccolo @(filtro == "tutti" ? "primario" : "")" @onclick='() => filtro = "tutti"'>Tutti</button>
+        </div>
+    </div>
+
+    @if (!Filtrate.Any())
+    {
+        <p class="tenue">Nessun testo con questo filtro. Prova «Tutti», o portane uno tuo.</p>
+    }
+    <ul class="elenco-risorse elenco-letture">
+        @foreach (var t in Filtrate)
+        {
+            esiti.TryGetValue(t.Id, out var esito);
+            <li class="scheda">
+                <a class="lettura-voce" href="@($"lettura/{t.Id}")">
+                    <div class="meta">
+                        <span class="etichetta">@t.Livello</span>
+                        <span class="etichetta">@Origine(t.Origine)</span>
+                        <span class="etichetta">~@t.Minuti min</span>
+                        @if (esito is not null)
+                        {
+                            <span class="etichetta @(esito.Giuste == esito.Domande ? "consolidata" : "")" title="Risultato migliore, letto @esito.Volte @(esito.Volte == 1 ? "volta" : "volte")">✓ @esito.Giuste/@esito.Domande</span>
+                        }
+                    </div>
+                    <h3 lang="@t.Lingua">@t.Titolo</h3>
+                    @if (t.Autore is not null)
+                    {
+                        <p class="autore">@t.Autore</p>
+                    }
+                    <p>@t.Descrizione</p>
+                </a>
+            </li>
+        }
+    </ul>
+    <p class="tenue piccolo">I testi di Ponte stanno in <code>src/Ponte/Letture/*.json</code>; quelli tuoi nel database, inclusi nei backup.</p>
+}
+
+@code {
+    private List<Lettura>? letture;
+    private Dictionary<string, EsitoLettura> esiti = [];
+    private Livello? livello;
+    private string lingua = "de";
+    private string filtro = "adatto";
+    private Lettura? inCorso;
+    private bool portatoInCorso;
+
+    protected override async Task OnInitializedAsync()
+    {
+        lingua = (await Studio.ImpostazioniAsync()).LinguaAttiva;
+        letture = await Letture.TutteAsync();
+        esiti = await Letture.EsitiAsync();
+        livello = await Studio.LivelloAsync(lingua);
+        if (await Esercizi.LeggiAsync<StatoLettura>(EserciziInCorso.Lettura) is { } s)
+            inCorso = letture.FirstOrDefault(l => l.Id == s.TestoId);
+        portatoInCorso = await Esercizi.LeggiAsync<StatoLetturaIA>(EserciziInCorso.LetturaIA) is not null;
+    }
+
+    private async Task CambiaLingua() => livello = await Studio.LivelloAsync(lingua);
+
+    /// <summary>"Adatti a me": il mio livello e quello sopra; i testi miei ci sono sempre.</summary>
+    private IEnumerable<Lettura> Filtrate
+    {
+        get
+        {
+            var mie = letture!.Where(l => l.Lingua == lingua);
+            if (filtro == "tutti") return mie;
+            if (filtro != "adatto") return mie.Where(l => l.Livello == filtro);
+            var i = Array.IndexOf(Contenuti.Livelli, livello!.Codice);
+            var adatti = Contenuti.Livelli.Skip(Math.Max(0, i)).Take(2).ToHashSet();
+            return mie.Where(l => l.Origine == "tuo" || adatti.Contains(l.Livello));
+        }
+    }
+
+    public static string Origine(string origine) => origine switch
+    {
+        "classico" => "🏛 Classico",
+        "tuo" => "✍️ Tuo",
+        _ => "📖 Ponte",
+    };
+}

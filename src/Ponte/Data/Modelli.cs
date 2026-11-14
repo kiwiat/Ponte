@@ -156,6 +156,31 @@ public class EsercizioInCorso
     public DateTime Aggiornato { get; set; }
 }
 
+/// <summary>
+/// Un testo da leggere portato da me: incollato o scritto dall'IA, con il quiz che l'IA ha preparato.
+/// Il contenuto (testo, glossario, domande) è una Lettura serializzata in JSON.
+/// </summary>
+public class TestoTuo
+{
+    public required string Id { get; set; }
+    public required string Lingua { get; set; }
+    public required string Titolo { get; set; }
+    public required string Json { get; set; }
+    public DateTime Creato { get; set; }
+}
+
+/// <summary>Una lettura finita: quante domande giuste e quanto tempo.</summary>
+public class LetturaFatta
+{
+    public int Id { get; set; }
+    public required string TestoId { get; set; }
+    public required string Lingua { get; set; }
+    public DateTime Data { get; set; }
+    public int Giuste { get; set; }
+    public int Domande { get; set; }
+    public int Secondi { get; set; }
+}
+
 public class Impostazioni
 {
     public int Id { get; set; } = 1;

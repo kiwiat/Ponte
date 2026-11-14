@@ -92,6 +92,12 @@ Il 🌉 **ponte** sotto la risposta ti mostra la somiglianza con l'inglese (per 
 
 **📏 Grammatica**: articoli e verbi, per tedesco e francese, con tabelle e trucchi da consultare e carte per allenarti. Ogni giorno qualche carta di grammatica entra anche nella sessione normale.
 
+**📖 Lettura**: testi interi del tuo livello, con un glossario e 6 domande alla fine. Puoi leggerli in silenzio, farteli leggere (la frase letta si illumina) o leggerli tu a voce alta, un paragrafo alla volta, e poi confrontare la tua voce con l'originale. Dopo la correzione, ogni risposta ha il suo «perché» che ti indica dove guardare nel testo. Ci sono testi scritti per Ponte (anche di famiglia, per il francese), qualche classico (fiabe dei Grimm, favole di La Fontaine) e **i tuoi**:
+- **Ho un testo**: incolli un articolo o una pagina che ti piace. Ponte prepara un messaggio da copiare in Claude (o nella tua IA), che risponde con domande e glossario; tu incolli la risposta in Ponte e il testo diventa una lettura come le altre.
+- **Scrivimelo tu**: scrivi solo il tema («un compleanno in famiglia», «al lavoro») e l'IA scrive anche il testo, del tuo livello.
+
+I testi tuoi restano solo sul tuo computer (e nei tuoi backup). Se selezioni una parola o una frase nel testo, con «Selezione → carta» la aggiungi alle tue carte.
+
 **🃏 Carte**: aggiungi le tue frasi (una frase sentita in un film, una parola del lavoro). Le tue carte arrivano prima delle altre.
 
 **📚 Risorse**: podcast, video e serie adatti al tuo livello. Ascoltare ogni giorno qualcosa che capisci al 70-80% è il «carburante» della lingua.

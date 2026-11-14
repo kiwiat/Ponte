@@ -1,0 +1,32 @@
+{
+  "id": "de-a1-mein-tag",
+  "lingua": "de",
+  "livello": "A1",
+  "titolo": "Ein ganz normaler Tag",
+  "descrizione": "Lukas racconta la sua giornata: sveglia, lavoro, pranzo e sera. Presente, orari, verbi separabili.",
+  "paragrafi": [
+    "Ich heiße Lukas und ich wohne in Hamburg. Ich bin 32 Jahre alt und arbeite in einem Büro.",
+    "Ich stehe jeden Tag um halb sieben auf. Zuerst trinke ich einen Kaffee, dann dusche ich. Zum Frühstück esse ich ein Brötchen mit Käse.",
+    "Um acht Uhr fahre ich mit dem Fahrrad zur Arbeit. Das dauert nur zwanzig Minuten. Bei Regen nehme ich den Bus.",
+    "Mittags esse ich mit meiner Kollegin Anna in der Kantine. Das Essen ist nicht teuer, aber auch nicht sehr gut.",
+    "Um fünf Uhr mache ich Feierabend. Am Abend koche ich etwas, rufe meine Mutter an oder sehe einen Film. Um elf Uhr gehe ich ins Bett."
+  ],
+  "glossario": [
+    { "parola": "aufstehen", "traduzione": "alzarsi (dal letto)", "ponte": "ich stehe … auf: verbo separabile" },
+    { "parola": "um halb sieben", "traduzione": "alle sei e mezza", "ponte": "«mezza verso le sette»" },
+    { "parola": "das Brötchen", "traduzione": "il panino", "ponte": "Brot = bread" },
+    { "parola": "das Fahrrad", "traduzione": "la bicicletta" },
+    { "parola": "dauern", "traduzione": "durare" },
+    { "parola": "die Kantine", "traduzione": "la mensa aziendale" },
+    { "parola": "der Feierabend", "traduzione": "la fine della giornata di lavoro" },
+    { "parola": "anrufen", "traduzione": "telefonare a", "ponte": "ich rufe … an" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Lukas wohnt in Berlin.", "risposta": "F", "perche": "Primo paragrafo: «ich wohne in Hamburg»." },
+    { "tipo": "scelta", "testo": "Wann steht Lukas auf?", "opzioni": ["Um sieben Uhr", "Um halb sieben", "Um halb acht"], "risposta": "Um halb sieben", "perche": "«um halb sieben» = alle 6:30: in tedesco «halb sieben» è mezz'ora prima delle sette." },
+    { "tipo": "scelta", "testo": "Wie fährt Lukas zur Arbeit, wenn es regnet?", "opzioni": ["Mit dem Fahrrad", "Mit dem Auto", "Mit dem Bus"], "risposta": "Mit dem Bus", "perche": "«Bei Regen nehme ich den Bus»: con la pioggia prende l'autobus." },
+    { "tipo": "vf", "testo": "Das Essen in der Kantine ist sehr gut.", "risposta": "F", "perche": "«nicht teuer, aber auch nicht sehr gut»: costa poco ma non è molto buono." },
+    { "tipo": "scelta", "testo": "Mit wem isst Lukas mittags?", "opzioni": ["Mit seiner Mutter", "Mit seiner Kollegin", "Allein"], "risposta": "Mit seiner Kollegin", "perche": "Quarto paragrafo: «mit meiner Kollegin Anna»." },
+    { "tipo": "aperta", "testo": "Was macht Lukas am Abend?", "risposta": "Er kocht, ruft seine Mutter an oder sieht einen Film.", "perche": "Ultimo paragrafo. Nota: «ich rufe an» diventa «er ruft an»." }
+  ]
+}

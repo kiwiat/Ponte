@@ -1,0 +1,33 @@
+{
+  "id": "de-a2-zug",
+  "lingua": "de",
+  "livello": "A2",
+  "titolo": "Der Zug hat Verspätung",
+  "descrizione": "Un viaggio da Monaco a Colonia tra ritardi, coincidenze perse e una conversazione inaspettata. Il lessico della stazione.",
+  "paragrafi": [
+    "Markus muss heute nach Köln. Um 14 Uhr hat er dort einen wichtigen Termin. Sein Zug fährt um 8:15 Uhr in München ab, und er muss in Frankfurt umsteigen.",
+    "Am Bahnsteig hört er eine Durchsage: „Der ICE nach Frankfurt hat heute circa 40 Minuten Verspätung. Wir bitten um Entschuldigung.“ Markus seufzt. Er kauft sich einen Kaffee und wartet.",
+    "Im Zug ist es voll. Markus findet zum Glück noch einen Platz neben einer jungen Frau mit einem großen Rucksack. Sie heißt Lena und fährt auch nach Köln, zu ihrer Schwester.",
+    "In Frankfurt ist der Anschlusszug natürlich schon weg. Die beiden gehen zusammen zum Schalter. Der Mitarbeiter ist freundlich: „Der nächste Zug nach Köln fährt in 25 Minuten von Gleis 7. Ihre Fahrkarten gelten auch für diesen Zug.“",
+    "Markus ruft seinen Kunden an und sagt, dass er eine Stunde später kommt. Kein Problem. Auf der Fahrt erzählt Lena von ihrer Reise durch Italien. Markus lacht: „Vielleicht ist Verspätung manchmal gar nicht so schlecht.“"
+  ],
+  "glossario": [
+    { "parola": "der Termin", "traduzione": "l'appuntamento" },
+    { "parola": "umsteigen", "traduzione": "cambiare treno" },
+    { "parola": "der Bahnsteig", "traduzione": "il binario (la banchina)" },
+    { "parola": "die Durchsage", "traduzione": "l'annuncio (all'altoparlante)" },
+    { "parola": "die Verspätung", "traduzione": "il ritardo", "ponte": "spät = tardi" },
+    { "parola": "der Anschlusszug", "traduzione": "il treno in coincidenza" },
+    { "parola": "der Schalter", "traduzione": "lo sportello" },
+    { "parola": "das Gleis", "traduzione": "il binario" },
+    { "parola": "gelten", "traduzione": "valere, essere valido" }
+  ],
+  "domande": [
+    { "tipo": "scelta", "testo": "Warum fährt Markus nach Köln?", "opzioni": ["Er besucht seine Schwester", "Er hat einen Termin", "Er macht Urlaub"], "risposta": "Er hat einen Termin", "perche": "Primo paragrafo: «einen wichtigen Termin». È Lena che va dalla sorella." },
+    { "tipo": "vf", "testo": "Markus fährt direkt nach Köln, ohne umzusteigen.", "risposta": "F", "perche": "«er muss in Frankfurt umsteigen»: deve cambiare a Francoforte." },
+    { "tipo": "scelta", "testo": "Wie viel Verspätung hat der Zug nach Frankfurt?", "opzioni": ["Circa 25 Minuten", "Circa 40 Minuten", "Eine Stunde"], "risposta": "Circa 40 Minuten", "perche": "La Durchsage: «circa 40 Minuten Verspätung». I 25 minuti sono l'attesa del treno successivo." },
+    { "tipo": "vf", "testo": "Markus und Lena müssen in Frankfurt neue Fahrkarten kaufen.", "risposta": "F", "perche": "«Ihre Fahrkarten gelten auch für diesen Zug»: i biglietti valgono anche per il treno dopo." },
+    { "tipo": "scelta", "testo": "Wie reagiert der Kunde von Markus?", "opzioni": ["Er ist böse", "Er sagt den Termin ab", "Es ist kein Problem für ihn"], "risposta": "Es ist kein Problem für ihn", "perche": "Ultimo paragrafo: «Kein Problem»." },
+    { "tipo": "aperta", "testo": "Warum ist die Verspätung am Ende „gar nicht so schlecht“?", "risposta": "Weil Markus Lena kennengelernt hat und die Fahrt mit ihr nett ist.", "perche": "Grazie al ritardo viaggia con Lena e chiacchierano: Markus ride." }
+  ]
+}

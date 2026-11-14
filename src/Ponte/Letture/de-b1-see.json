@@ -1,0 +1,34 @@
+{
+  "id": "de-b1-see",
+  "lingua": "de",
+  "livello": "B1",
+  "titolo": "Ein Wochenende am See",
+  "descrizione": "Tre amici, una gita al lago, un temporale e una notte imprevista in una locanda di campagna. Passato prossimo e preterito.",
+  "paragrafi": [
+    "Letzten Freitag haben Paul, Mia und Ömer spontan beschlossen, das Wochenende am Starnberger See zu verbringen. Der Wetterbericht hatte Sonne und 28 Grad angekündigt, also haben sie Badesachen, Decken und viel zu viel Essen ins Auto gepackt.",
+    "Der Samstag war perfekt. Sie sind geschwommen, haben ein Boot gemietet und am Ufer gegrillt. Mia hat behauptet, das Wasser sei warm. Ömer, der als Letzter hineingesprungen ist, war da ganz anderer Meinung.",
+    "Am späten Nachmittag wurde der Himmel plötzlich dunkel. Innerhalb von zehn Minuten kam ein heftiges Gewitter mit Blitzen und starkem Wind. Die drei sind zum Auto gerannt, aber Paul konnte den Schlüssel nicht finden. Völlig nass standen sie schließlich unter dem Dach einer kleinen Gaststätte.",
+    "Die Wirtin hatte Mitleid mit ihnen. Sie brachte ihnen Handtücher und heißen Tee, und als klar wurde, dass der Schlüssel wirklich verloren war, bot sie ihnen ein Zimmer für die Nacht an. Am Abend saßen sie mit ein paar Leuten aus dem Dorf zusammen, spielten Karten und hörten Geschichten über den See.",
+    "Am nächsten Morgen kam ein Mann vom Bootsverleih vorbei: Er hatte den Schlüssel im Boot gefunden. „Das war das schönste Gewitter meines Lebens“, sagte Mia auf der Rückfahrt. Paul hat seitdem einen Schlüsselanhänger, der schwimmt."
+  ],
+  "glossario": [
+    { "parola": "beschließen", "traduzione": "decidere" },
+    { "parola": "ankündigen", "traduzione": "annunciare, prevedere" },
+    { "parola": "die Badesachen", "traduzione": "le cose per il bagno (costume, asciugamano…)" },
+    { "parola": "mieten", "traduzione": "noleggiare, affittare" },
+    { "parola": "das Ufer", "traduzione": "la riva" },
+    { "parola": "behaupten", "traduzione": "sostenere, affermare" },
+    { "parola": "das Gewitter", "traduzione": "il temporale" },
+    { "parola": "die Gaststätte", "traduzione": "la locanda, la trattoria" },
+    { "parola": "Mitleid haben", "traduzione": "avere compassione, fare pena" },
+    { "parola": "der Schlüsselanhänger", "traduzione": "il portachiavi" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Die Freunde hatten den Ausflug schon lange geplant.", "risposta": "F", "perche": "Primo paragrafo: hanno deciso «spontan», all'improvviso." },
+    { "tipo": "scelta", "testo": "Was denkt Ömer über das Wasser?", "opzioni": ["Dass es warm ist", "Dass es kalt ist", "Dass es schmutzig ist"], "risposta": "Dass es kalt ist", "perche": "Mia diceva che era calda; Ömer «war ganz anderer Meinung»: per lui era fredda." },
+    { "tipo": "scelta", "testo": "Warum konnten sie nicht mit dem Auto wegfahren?", "opzioni": ["Das Auto war kaputt", "Die Straße war gesperrt", "Paul hatte den Schlüssel verloren"], "risposta": "Paul hatte den Schlüssel verloren", "perche": "Terzo paragrafo: «Paul konnte den Schlüssel nicht finden»." },
+    { "tipo": "vf", "testo": "Die Wirtin bot ihnen ein Zimmer an.", "risposta": "V", "perche": "Quarto paragrafo: «bot sie ihnen ein Zimmer für die Nacht an» (anbieten = offrire)." },
+    { "tipo": "scelta", "testo": "Wo war der Schlüssel?", "opzioni": ["Im Boot", "Im See", "In der Gaststätte"], "risposta": "Im Boot", "perche": "Ultimo paragrafo: un uomo del noleggio barche l'ha trovato nella barca." },
+    { "tipo": "aperta", "testo": "Warum sagt Mia, es war „das schönste Gewitter ihres Lebens“?", "risposta": "Weil sie wegen des Gewitters einen schönen Abend mit den Leuten aus dem Dorf erlebt haben.", "perche": "Grazie al temporale hanno passato la serata con la gente del paese, tra carte e storie." }
+  ]
+}

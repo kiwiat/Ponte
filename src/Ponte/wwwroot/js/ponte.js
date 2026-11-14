@@ -193,3 +193,15 @@ export function primaVisita(chiave) {
     return false;
   }
 }
+
+
+// ---------- Lettura ----------
+
+/** Il testo selezionato con il mouse dentro un testo da leggere (stringa vuota se non c'è). */
+export function selezione() {
+  const s = window.getSelection();
+  if (!s || s.isCollapsed) return '';
+  const nodo = s.anchorNode instanceof Element ? s.anchorNode : s.anchorNode?.parentElement;
+  if (!nodo?.closest('.testo-lettura')) return '';
+  return s.toString().replace(/\s+/g, ' ').trim().slice(0, 300);
+}

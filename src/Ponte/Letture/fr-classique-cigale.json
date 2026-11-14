@@ -1,0 +1,36 @@
+{
+  "id": "fr-classique-cigale",
+  "lingua": "fr",
+  "livello": "B1",
+  "origine": "classico",
+  "versi": true,
+  "autore": "Jean de La Fontaine (1668)",
+  "fonte": "https://fr.wikisource.org/wiki/Fables_de_La_Fontaine_(%C3%A9d._1874)/La_Cigale_et_la_Fourmi",
+  "titolo": "La Cigale et la Fourmi",
+  "descrizione": "La favola più famosa di Francia: ogni francese la sa a memoria. Pochi versi, perfetti da leggere a voce alta e da imparare.",
+  "paragrafi": [
+    "La cigale, ayant chanté\nTout l'été,\nSe trouva fort dépourvue\nQuand la bise fut venue :\nPas un seul petit morceau\nDe mouche ou de vermisseau.",
+    "Elle alla crier famine\nChez la fourmi, sa voisine,\nLa priant de lui prêter\nQuelque grain pour subsister\nJusqu'à la saison nouvelle.\nJe vous paierai, lui dit-elle,\nAvant l'oût, foi d'animal,\nIntérêt et principal.",
+    "La fourmi n'est pas prêteuse :\nC'est là son moindre défaut.\nQue faisiez-vous au temps chaud ?\nDit-elle à cette emprunteuse. —\nNuit et jour à tout venant\nJe chantais, ne vous déplaise. —\nVous chantiez, j'en suis fort aise !\nEh bien ! dansez maintenant."
+  ],
+  "glossario": [
+    { "parola": "la cigale / la fourmi", "traduzione": "la cicala / la formica" },
+    { "parola": "dépourvu", "traduzione": "sprovvisto, senza niente" },
+    { "parola": "la bise", "traduzione": "il vento freddo del nord (qui: l'inverno)" },
+    { "parola": "le vermisseau", "traduzione": "il vermiciattolo" },
+    { "parola": "crier famine", "traduzione": "lamentare la fame" },
+    { "parola": "prêter / prêteuse", "traduzione": "prestare / che presta volentieri" },
+    { "parola": "l'oût (= l'août)", "traduzione": "il raccolto d'agosto (parola antica)" },
+    { "parola": "foi d'animal", "traduzione": "parola d'animale (come «parola d'onore»)" },
+    { "parola": "son moindre défaut", "traduzione": "il suo difetto minore (ironico: non presta mai)" },
+    { "parola": "j'en suis fort aise", "traduzione": "ne sono molto contenta (ironico)" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "La cigale a fait des provisions pendant l'été.", "risposta": "F", "perche": "Ha cantato tutta l'estate e quando arriva il freddo è «fort dépourvue»." },
+    { "tipo": "scelta", "testo": "Que demande la cigale à la fourmi ?", "opzioni": ["Un abri pour l'hiver", "Quelques grains, en prêt", "Une chanson"], "risposta": "Quelques grains, en prêt", "perche": "«La priant de lui prêter / Quelque grain pour subsister»." },
+    { "tipo": "scelta", "testo": "Que promet la cigale ?", "opzioni": ["De rendre les grains avec les intérêts", "De chanter pour la fourmi", "De travailler l'été prochain"], "risposta": "De rendre les grains avec les intérêts", "perche": "«Je vous paierai… Intérêt et principal»: restituirà tutto con gli interessi." },
+    { "tipo": "vf", "testo": "La fourmi aime prêter.", "risposta": "F", "perche": "«La fourmi n'est pas prêteuse»." },
+    { "tipo": "scelta", "testo": "Quel est le ton de la réponse finale de la fourmi ?", "opzioni": ["Généreux", "Ironique", "Triste"], "risposta": "Ironique", "perche": "«Vous chantiez, j'en suis fort aise ! Eh bien ! dansez maintenant»: la prende in giro." },
+    { "tipo": "aperta", "testo": "Quelle est, selon toi, la morale de cette fable ?", "risposta": "Il faut penser à l'avenir et travailler quand c'est le moment.", "perche": "La favola non la dice esplicitamente: la lezione più comune è prevedere e prepararsi. Ma c'è chi difende la cicala, l'artista!" }
+  ]
+}

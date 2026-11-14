@@ -484,3 +484,6 @@ $RECYCLE.BIN/
 # Dati locali di Ponte (database e backup)
 dati/
 .claude/
+
+# Ponte: la regola Backup*/ qui sopra (di Visual Studio) escluderebbe il codice del backup.
+!src/Ponte/Services/Backup/

@@ -1,0 +1,34 @@
+{
+  "id": "fr-b1-demenagement",
+  "lingua": "fr",
+  "livello": "B1",
+  "titolo": "Une nouvelle vie à Montréal",
+  "descrizione": "Inès si trasferisce in Québec: burocrazia, inverno, accento diverso e prime amicizie. Il francese fuori dalla Francia.",
+  "paragrafi": [
+    "Quand Inès a reçu l'offre de travail à Montréal, elle n'a pas hésité longtemps. Elle avait vingt-six ans, aucun enfant, et elle rêvait de vivre à l'étranger depuis le lycée. En plus, on y parle français : « Ça va être facile », pensait-elle.",
+    "Les premières semaines ont été plus compliquées que prévu. Il a fallu trouver un appartement, ouvrir un compte en banque, obtenir une carte d'assurance maladie. Et surtout, elle ne comprenait pas toujours ses collègues. Ils parlaient vite, avec un accent qu'elle ne connaissait pas, et utilisaient des mots nouveaux : on dit « magasiner » pour faire du shopping, « un char » pour une voiture, « la fin de semaine » pour le week-end.",
+    "Puis l'hiver est arrivé. En janvier, la température est descendue à moins trente. Inès a dû acheter un vrai manteau, des bottes et un bonnet. Elle a découvert qu'à Montréal, on peut traverser une partie du centre-ville sans sortir dehors, grâce à la ville souterraine.",
+    "Petit à petit, elle s'est habituée. Une collègue, Geneviève, l'a invitée à une cabane à sucre au printemps, où l'on mange des plats traditionnels avec du sirop d'érable. Elle s'est inscrite dans un club de randonnée et s'est fait des amis.",
+    "Aujourd'hui, deux ans plus tard, quand elle rentre en France, sa famille se moque gentiment d'elle : elle dit « bonjour » en partant et « c'est correct » au lieu de « ça va ». « Tu as l'accent ! » lui dit son frère. Elle sourit : pour elle, c'est le plus beau des souvenirs."
+  ],
+  "glossario": [
+    { "parola": "à l'étranger", "traduzione": "all'estero", "ponte": "straniero" },
+    { "parola": "il a fallu", "traduzione": "è stato necessario" },
+    { "parola": "l'assurance maladie", "traduzione": "l'assicurazione sanitaria" },
+    { "parola": "magasiner (Québec)", "traduzione": "fare shopping" },
+    { "parola": "un char (Québec)", "traduzione": "un'automobile" },
+    { "parola": "la fin de semaine (Québec)", "traduzione": "il fine settimana" },
+    { "parola": "souterrain", "traduzione": "sotterraneo" },
+    { "parola": "s'habituer", "traduzione": "abituarsi" },
+    { "parola": "le sirop d'érable", "traduzione": "lo sciroppo d'acero" },
+    { "parola": "se moquer de", "traduzione": "prendere in giro" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "Inès a longtemps hésité avant d'accepter l'offre.", "risposta": "F", "perche": "«elle n'a pas hésité longtemps»." },
+    { "tipo": "scelta", "testo": "Pourquoi avait-elle du mal avec ses collègues ?", "opzioni": ["Ils parlaient anglais", "Ils parlaient vite, avec un accent et des mots nouveaux", "Ils n'étaient pas sympathiques"], "risposta": "Ils parlaient vite, avec un accent et des mots nouveaux", "perche": "Secondo paragrafo: parlano veloce, con un accento diverso e parole nuove." },
+    { "tipo": "scelta", "testo": "Que veut dire « un char » au Québec ?", "opzioni": ["Une voiture", "Un magasin", "Un week-end"], "risposta": "Une voiture", "perche": "«un char» pour une voiture." },
+    { "tipo": "vf", "testo": "À Montréal, on peut traverser une partie du centre-ville sans sortir dehors.", "risposta": "V", "perche": "Grazie alla «ville souterraine», la città sotterranea." },
+    { "tipo": "scelta", "testo": "Où Geneviève invite-t-elle Inès ?", "opzioni": ["À un club de randonnée", "À une cabane à sucre", "Chez sa famille"], "risposta": "À une cabane à sucre", "perche": "«l'a invitée à une cabane à sucre au printemps»." },
+    { "tipo": "aperta", "testo": "Pourquoi sa famille se moque-t-elle d'elle quand elle rentre en France ?", "risposta": "Parce qu'elle a pris l'accent et les expressions du Québec.", "perche": "Dice «bonjour» andando via e «c'est correct»: il fratello le dice che ha l'accento." }
+  ]
+}

@@ -402,3 +402,44 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 .dettagli-ia ul { padding-left: 1.1rem; display: grid; gap: .2rem; }
 /* I riquadri "Come funziona" dentro una scheda (backup) non hanno una seconda cornice. */
 .scheda .come-funziona { box-shadow: none; background: var(--sfondo); margin-bottom: 1rem; }
+
+/* ---------- Lettura ---------- */
+.briciole { margin: 0 0 .3rem; font-size: .88rem; }
+.elenco-letture .lettura-voce { display: block; color: inherit; text-decoration: none; height: 100%; }
+.elenco-letture li:hover { border-color: var(--primario); }
+.elenco-letture .meta { flex-wrap: wrap; }
+.elenco-letture .autore { font-style: italic; margin-bottom: .2rem; }
+.titolo-lettura h1 { margin-bottom: .3rem; }
+.titolo-lettura .meta { display: flex; gap: .3rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.barra-lettura { position: sticky; top: .5rem; z-index: 5; display: flex; gap: .4rem; flex-wrap: wrap; align-items: center;
+  padding: .5rem; margin: .6rem 0; border: 1px solid var(--bordo); border-radius: 12px; background: var(--scheda); }
+.testo-lettura { font-size: 1.12rem; line-height: 1.75; }
+.paragrafo-lettura { display: flex; gap: .6rem; align-items: flex-start; padding: .35rem .4rem; border-radius: 8px; }
+.paragrafo-lettura + .paragrafo-lettura { margin-top: .3rem; }
+.paragrafo-lettura p { flex: 1; margin: 0; }
+.paragrafo-lettura.registrando { background: color-mix(in srgb, var(--v0) 8%, transparent); }
+.controlli-paragrafo { display: flex; flex-direction: column; gap: .2rem; align-items: center; opacity: .55; transition: opacity .15s; }
+.paragrafo-lettura:hover .controlli-paragrafo, .paragrafo-lettura.registrando .controlli-paragrafo { opacity: 1; }
+.frase-attuale { background: color-mix(in srgb, var(--accento) 30%, transparent); border-radius: 4px; }
+mark.non-sentita { background: none; color: inherit; text-decoration: underline wavy var(--v0); text-underline-offset: 3px; }
+.glossario ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: .3rem .8rem; }
+.glossario li { display: flex; justify-content: space-between; align-items: center; gap: .4rem; font-size: .92rem; }
+.nuova-da-testo h3 { margin-top: 0; }
+.domande-lettura .domanda { padding: .7rem .8rem; border: 1px solid var(--bordo); border-radius: 10px; margin-bottom: .6rem; }
+.domande-lettura .domanda.giusta { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 7%, transparent); }
+.domande-lettura .domanda.sbagliata { border-color: var(--v0); background: color-mix(in srgb, var(--v0) 7%, transparent); }
+.testo-domanda { margin: 0 0 .5rem; }
+.opzioni-domanda { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.opzioni-domanda.colonna { flex-direction: column; align-items: stretch; }
+.opzioni-domanda.colonna .pulsante { text-align: left; }
+.opzioni-domanda .pulsante.giusta { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.opzioni-domanda .pulsante:disabled { cursor: default; opacity: 1; }
+.domande-lettura textarea { width: 100%; }
+.autovalutazione { margin-top: .4rem; }
+.azioni-domande { align-items: center; gap: .8rem; }
+.suggerimenti-temi { display: flex; gap: .3rem; flex-wrap: wrap; }
+.anteprima-testo { font-style: italic; border-left: 3px solid var(--bordo); padding-left: .8rem; }
+@media (max-width: 600px) {
+  .paragrafo-lettura { flex-direction: column; }
+  .controlli-paragrafo { flex-direction: row; opacity: 1; }
+}

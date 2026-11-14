@@ -1,0 +1,34 @@
+{
+  "id": "fr-b1-recette-grand-mere",
+  "lingua": "fr",
+  "livello": "B1",
+  "titolo": "La recette de grand-mère",
+  "descrizione": "Un nipote vuole imparare la ricetta segreta della nonna prima che vada perduta. Imperativo, passé composé e lessico della cucina.",
+  "paragrafi": [
+    "Depuis que je suis tout petit, chaque fois que je rends visite à ma grand-mère, il y a la même odeur dans la maison : celle de son bœuf bourguignon. Personne dans la famille ne sait le préparer comme elle, et elle n'a jamais écrit la recette.",
+    "L'année dernière, je me suis dit qu'il était temps. J'ai pris un week-end, je suis allé chez elle avec un carnet et je lui ai demandé de m'apprendre. Elle a ri : « Un carnet ? Moi, je n'ai jamais rien mesuré de ma vie ! »",
+    "Elle avait raison. Quand je lui demandais « combien de vin ? », elle répondait « assez ». « Combien de temps ? » « Jusqu'à ce que ce soit bon. » J'ai donc décidé de tout observer et de tout noter moi-même : la viande coupée en gros morceaux, les oignons dorés doucement, le vin rouge, les carottes, le thym, et surtout la patience.",
+    "Le secret, je l'ai découvert à la fin. Le plat doit cuire très lentement, pendant au moins trois heures, et il est encore meilleur le lendemain. « La cuisine, ce n'est pas de la chimie, m'a-t-elle expliqué. C'est de l'attention. Il faut goûter, sentir, regarder. »",
+    "Aujourd'hui, la recette est dans mon carnet, avec ses petites phrases à côté des quantités. Quand je la prépare pour mes amis, ils me disent que c'est délicieux. Moi, je sais que ce n'est pas encore tout à fait pareil. Mais chaque fois, la maison sent un peu comme chez elle."
+  ],
+  "glossario": [
+    { "parola": "rendre visite à", "traduzione": "far visita a" },
+    { "parola": "l'odeur", "traduzione": "l'odore (femminile in francese)" },
+    { "parola": "le carnet", "traduzione": "il taccuino" },
+    { "parola": "mesurer", "traduzione": "misurare" },
+    { "parola": "jusqu'à ce que", "traduzione": "finché (+ congiuntivo)" },
+    { "parola": "doré", "traduzione": "dorato, rosolato" },
+    { "parola": "cuire", "traduzione": "cuocere" },
+    { "parola": "le lendemain", "traduzione": "il giorno dopo" },
+    { "parola": "goûter, sentir", "traduzione": "assaggiare, annusare" },
+    { "parola": "pareil", "traduzione": "uguale" }
+  ],
+  "domande": [
+    { "tipo": "vf", "testo": "La grand-mère a une recette écrite depuis longtemps.", "risposta": "F", "perche": "«elle n'a jamais écrit la recette»." },
+    { "tipo": "scelta", "testo": "Pourquoi la grand-mère rit-elle quand elle voit le carnet ?", "opzioni": ["Parce qu'elle ne mesure jamais rien", "Parce qu'elle n'a pas envie d'enseigner", "Parce que le carnet est trop petit"], "risposta": "Parce qu'elle ne mesure jamais rien", "perche": "«je n'ai jamais rien mesuré de ma vie !»" },
+    { "tipo": "scelta", "testo": "Comment le narrateur a-t-il finalement écrit la recette ?", "opzioni": ["Sa grand-mère l'a dictée", "Il a observé et tout noté lui-même", "Il l'a trouvée dans un livre"], "risposta": "Il a observé et tout noté lui-même", "perche": "Terzo paragrafo: «J'ai donc décidé de tout observer et de tout noter moi-même»." },
+    { "tipo": "scelta", "testo": "Quel est le secret du plat ?", "opzioni": ["Beaucoup de vin rouge", "Une cuisson très lente", "Des carottes sucrées"], "risposta": "Une cuisson très lente", "perche": "«Le plat doit cuire très lentement, pendant au moins trois heures»." },
+    { "tipo": "vf", "testo": "Le narrateur pense que son plat est exactement comme celui de sa grand-mère.", "risposta": "F", "perche": "«ce n'est pas encore tout à fait pareil»." },
+    { "tipo": "aperta", "testo": "Pour la grand-mère, qu'est-ce que la cuisine ?", "risposta": "Ce n'est pas de la chimie, c'est de l'attention : il faut goûter, sentir, regarder.", "perche": "Quarto paragrafo, le parole della nonna." }
+  ]
+}

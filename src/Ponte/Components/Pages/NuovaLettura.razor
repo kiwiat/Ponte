@@ -1,0 +1,320 @@
+@page "/lettura/nuovo"
+@inject StudioService Studio
+@inject Letture Letture
+@inject EserciziInCorso Esercizi
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>Porta il tuo testo · Ponte</PageTitle>
+
+<p class="briciole"><a href="lettura">← Tutti i testi</a></p>
+<h1>✍️ Porta il tuo testo</h1>
+<p class="tenue">Un articolo, un racconto, una pagina di un libro che hai, oppure un testo nuovo scritto dall'IA sul tema che vuoi.
+    Le domande le prepara <strong>Claude</strong> (o la tua IA) con il copia e incolla, senza costi in più.</p>
+
+<ComeFunziona Chiave="lettura-nuova" Titolo="Come funziona, passo per passo">
+    <div>
+        <h3>1. Scegli il testo</h3>
+        <p><strong>Ho un testo</strong>: incollalo qui (fino a @(Letture.MassimoCaratteri / 1000).000 caratteri). Siti adatti: notizie in lingua facile, blog, racconti. <strong>Scrivimelo tu</strong>: scrivi solo il tema, e l'IA scrive un testo del livello che scegli.</p>
+    </div>
+    <div>
+        <h3>2. Copia il prompt</h3>
+        <p>Ponte prepara le istruzioni per l'IA: il tuo livello, il testo e il formato esatto del quiz. Tu lo incolli in una chat nuova.</p>
+    </div>
+    <div>
+        <h3>3. Incolla la risposta</h3>
+        <p>L'IA risponde con un blocco <code>=== PONTE QUIZ ===</code>: glossario e domande (e il testo, se l'ha scritto lei). Ponte lo legge, ti mostra un'anteprima e lo salva tra i tuoi testi.</p>
+    </div>
+    <div>
+        <h3>Da sapere</h3>
+        <ul>
+            <li>Il testo resta solo nel tuo database (ed è nei backup): non finisce nel repository.</li>
+            <li>Il testo va all'IA che usi, come ogni chat.</li>
+            <li>Se l'IA sbaglia il formato, Ponte salta solo le righe che non capisce e te lo dice.</li>
+        </ul>
+    </div>
+</ComeFunziona>
+
+@if (caricato)
+{
+    @switch (fase)
+    {
+        case Fase.Prepara:
+            <section class="scheda">
+                <h2>1. Che testo?</h2>
+                <div class="modulo">
+                    <div class="scelte-ia">
+                        <button class="scelta-ia @(modo == ModoLetturaIA.MioTesto ? "attiva" : "")" @onclick="() => modo = ModoLetturaIA.MioTesto">
+                            <strong>📋 Ho un testo</strong>
+                            <small>Lo incolli tu; l'IA prepara glossario e domande.</small>
+                        </button>
+                        <button class="scelta-ia @(modo == ModoLetturaIA.Scrivimelo ? "attiva" : "")" @onclick="() => modo = ModoLetturaIA.Scrivimelo">
+                            <strong>✨ Scrivimelo tu</strong>
+                            <small>Dai un tema e un livello; l'IA scrive il testo e le domande.</small>
+                        </button>
+                    </div>
+                    <div class="riga">
+                        <label>Lingua
+                            <select @bind="lingua" @bind:after="CambiaLingua">
+                                @foreach (var l in Lingue.Tutte)
+                                {
+                                    <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+                                }
+                            </select>
+                        </label>
+                        @if (modo == ModoLetturaIA.Scrivimelo)
+                        {
+                            <label>Livello
+                                <select @bind="livello">
+                                    @foreach (var lv in Contenuti.Livelli)
+                                    {
+                                        <option value="@lv">@lv@(lv == stimato ? " (il tuo)" : "")</option>
+                                    }
+                                </select>
+                            </label>
+                        }
+                    </div>
+                    @if (modo == ModoLetturaIA.MioTesto)
+                    {
+                        <label>Il testo
+                            <textarea rows="10" lang="@lingua" @bind="testo" @bind:event="oninput" maxlength="@Letture.MassimoCaratteri" placeholder="Incolla qui l'articolo o il brano…"></textarea>
+                        </label>
+                        <p class="tenue piccolo">@((testo ?? "").Length) / @Letture.MassimoCaratteri caratteri. Le righe vuote separano i paragrafi.</p>
+                        <label>Da dove viene <small class="tenue">(facoltativo: un link o un nome)</small>
+                            <input @bind="fonte" placeholder="Es. https://www.nachrichtenleicht.de/… o «Il Piccolo Principe, cap. 2»" />
+                        </label>
+                    }
+                    else
+                    {
+                        <label>Tema
+                            <input @bind="tema" @bind:event="oninput" placeholder="Es. una cena in famiglia per il compleanno della nonna" />
+                        </label>
+                        <div class="suggerimenti-temi">
+                            @foreach (var t in Temi)
+                            {
+                                var scelto = t;
+                                <button class="pulsante piccolo fantasma" @onclick="() => tema = scelto">@scelto</button>
+                            }
+                        </div>
+                    }
+                    @if (errore is not null)
+                    {
+                        <p class="avviso">@errore</p>
+                    }
+                    <button class="pulsante primario grande" @onclick="Prepara">Prepara il prompt</button>
+                </div>
+            </section>
+            break;
+
+        case Fase.Incolla:
+            <section class="scheda">
+                <h2>2. Copia il prompt e mandalo all'IA</h2>
+                <p class="tenue piccolo">@Lingue.Da(stato!.Lingua).Bandiera @(stato.Modo == ModoLetturaIA.MioTesto ? $"Il tuo testo · {(stato.Testo ?? "").Length} caratteri" : $"Testo nuovo · {stato.Livello} · {stato.Tema}")</p>
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Copia">📋 @(copiato ? "Copiato ✓" : "Copia il prompt")</button>
+                    <a class="pulsante" href="https://claude.ai/new" target="_blank" rel="noopener">Apri Claude ↗</a>
+                    <button class="pulsante fantasma piccolo" @onclick="() => mostraPrompt = !mostraPrompt">@(mostraPrompt ? "Nascondi" : "Mostra") il prompt</button>
+                </div>
+                @if (mostraPrompt)
+                {
+                    <textarea class="prompt" readonly rows="14">@stato.Prompt</textarea>
+                }
+                <ol class="passi-ia">
+                    <li>Incolla il prompt in una <strong>nuova chat</strong> di Claude (o della tua IA).</li>
+                    <li>Copia tutta la risposta, da <code>=== PONTE QUIZ ===</code> a <code>=== FINE QUIZ ===</code>, e incollala qui sotto.</li>
+                </ol>
+            </section>
+
+            <section class="scheda">
+                <h2>3. Incolla il quiz</h2>
+                <textarea class="resoconto" rows="10" @bind="incollato" @bind:event="oninput" placeholder="=== PONTE QUIZ ===&#10;LINGUA: @stato.Lingua&#10;TITOLO: …&#10;GLOSSARIO:&#10;- … = …&#10;DOMANDE:&#10;V/F: … => V | perché: …&#10;…"></textarea>
+                @if (errore is not null)
+                {
+                    <p class="avviso">@errore</p>
+                }
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Leggi" disabled="@string.IsNullOrWhiteSpace(incollato)">Leggi il quiz</button>
+                    <button class="pulsante fantasma" @onclick="Annulla">Annulla</button>
+                </div>
+                <p class="tenue piccolo">Finché non incolli il quiz resta tutto in sospeso: puoi chiudere Ponte e tornare qui dopo.</p>
+            </section>
+            break;
+
+        case Fase.Rivedi:
+            <section class="scheda">
+                <h2>Anteprima</h2>
+                <div class="modulo">
+                    <div class="riga">
+                        <label>Titolo
+                            <input @bind="titolo" lang="@stato!.Lingua" />
+                        </label>
+                        <label>Livello
+                            <select @bind="livello">
+                                @foreach (var lv in Contenuti.Livelli)
+                                {
+                                    <option value="@lv">@lv</option>
+                                }
+                            </select>
+                        </label>
+                    </div>
+                </div>
+                <p class="anteprima-testo" lang="@stato!.Lingua">@paragrafi.First()@(paragrafi.Count > 1 ? " …" : "")</p>
+                <ul class="tenue piccolo">
+                    <li>@paragrafi.Count @(paragrafi.Count == 1 ? "paragrafo" : "paragrafi"), circa @paragrafi.Sum(p => p.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length) parole</li>
+                    <li>@quiz!.Domande.Count domande: @Conta(Domanda.VeroFalso) vero/falso, @Conta(Domanda.Scelta) a scelta, @Conta(Domanda.Aperta) @(Conta(Domanda.Aperta) == 1 ? "aperta" : "aperte") (le risposte le vedi solo dopo, nel quiz)</li>
+                    <li>@quiz.Glossario.Count voci di glossario@(quiz.Glossario.Count > 0 ? ": " + string.Join(", ", quiz.Glossario.Take(6).Select(g => g.Parola)) + (quiz.Glossario.Count > 6 ? "…" : "") : "")</li>
+                </ul>
+                @if (quiz.Scartate > 0)
+                {
+                    <p class="avviso">@quiz.Scartate @(quiz.Scartate == 1 ? "domanda non era" : "domande non erano") nel formato giusto e @(quiz.Scartate == 1 ? "è stata saltata" : "sono state saltate").</p>
+                }
+                @if (errore is not null)
+                {
+                    <p class="avviso">@errore</p>
+                }
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Salva" disabled="@string.IsNullOrWhiteSpace(titolo)">Salva e leggi</button>
+                    <button class="pulsante fantasma" @onclick="() => { errore = null; fase = Fase.Incolla; }">← Modifica il testo incollato</button>
+                </div>
+            </section>
+            break;
+    }
+}
+
+@code {
+    private enum Fase { Prepara, Incolla, Rivedi }
+
+    private static readonly string[] Temi =
+    [
+        "una giornata tipo al lavoro",
+        "un viaggio in treno che va storto",
+        "una cena in famiglia",
+        "cercare casa in una città nuova",
+        "una ricetta tradizionale",
+        "un ricordo d'infanzia",
+        "una notizia curiosa",
+    ];
+
+    private Fase fase = Fase.Prepara;
+    private bool caricato, copiato, mostraPrompt;
+    private ModoLetturaIA modo = ModoLetturaIA.MioTesto;
+    private string lingua = "de", livello = "A2", stimato = "A2";
+    private string? testo, fonte, tema, incollato, titolo, errore;
+    private StatoLetturaIA? stato;
+    private QuizLetto? quiz;
+    private List<string> paragrafi = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        lingua = (await Studio.ImpostazioniAsync()).LinguaAttiva;
+        stato = await Esercizi.LeggiAsync<StatoLetturaIA>(EserciziInCorso.LetturaIA);
+        if (stato is not null)
+        {
+            lingua = stato.Lingua;
+            livello = stato.Livello;
+            fase = Fase.Incolla;
+        }
+        else
+        {
+            await CambiaLingua();
+        }
+        caricato = true;
+    }
+
+    private async Task CambiaLingua()
+    {
+        stimato = (await Studio.LivelloAsync(lingua)).Codice;
+        livello = stimato;
+    }
+
+    private async Task Prepara()
+    {
+        errore = null;
+        if (modo == ModoLetturaIA.MioTesto && (testo ?? "").Trim().Length < 80)
+        {
+            errore = "Incolla un testo di almeno qualche riga.";
+            return;
+        }
+        if (modo == ModoLetturaIA.Scrivimelo && string.IsNullOrWhiteSpace(tema))
+        {
+            errore = "Scrivi il tema del testo, o scegline uno dai suggerimenti.";
+            return;
+        }
+
+        var s = new StatoLetturaIA(modo, lingua, modo == ModoLetturaIA.MioTesto ? stimato : livello,
+            modo == ModoLetturaIA.MioTesto ? testo!.Trim() : null, null,
+            string.IsNullOrWhiteSpace(fonte) ? null : fonte.Trim(),
+            modo == ModoLetturaIA.Scrivimelo ? tema!.Trim() : null, "");
+        stato = s with { Prompt = Letture.Prompt(s) };
+        await Esercizi.SalvaAsync(EserciziInCorso.LetturaIA, stato);
+        copiato = false;
+        fase = Fase.Incolla;
+        await Copia();
+    }
+
+    private async Task Copia()
+    {
+        await using var modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+        copiato = await modulo.InvokeAsync<bool>("copia", stato!.Prompt);
+        if (!copiato) mostraPrompt = true;
+    }
+
+    private void Leggi()
+    {
+        errore = null;
+        quiz = Letture.LeggiQuiz(incollato ?? "");
+        if (!quiz.Trovato)
+        {
+            errore = "Non trovo il quiz. Incolla tutta la risposta dell'IA, da === PONTE QUIZ === a === FINE QUIZ ===.";
+            return;
+        }
+        // Il testo che ho incollato io vale più di una copia fatta dall'IA.
+        paragrafi = stato!.Modo == ModoLetturaIA.MioTesto && stato.Testo is not null
+            ? Letture.Paragrafi(stato.Testo)
+            : quiz.Paragrafi;
+        if (paragrafi.Count == 0)
+        {
+            errore = "Nella risposta manca il testo (la sezione TESTO:). Chiedi all'IA di riscrivere tutto nel formato richiesto.";
+            return;
+        }
+        if (quiz.Domande.Count == 0)
+        {
+            errore = quiz.Scartate > 0
+                ? $"Ho trovato {quiz.Scartate} domande ma nessuna nel formato giusto. Chiedi all'IA di rispettare esattamente il formato."
+                : "Non ci sono domande. Chiedi all'IA di aggiungerle nel formato richiesto.";
+            return;
+        }
+        if (quiz.Lingua is { } l && l != stato.Lingua)
+            errore = $"Attenzione: il quiz dice lingua \"{l}\", ma avevi scelto il {Lingue.Da(stato.Lingua).Nome.ToLower()}.";
+
+        titolo = quiz.Titolo ?? stato.Titolo ?? (stato.Tema is { } t ? char.ToUpper(t[0]) + t[1..] : "Il mio testo");
+        livello = quiz.Livello ?? stato.Livello;
+        fase = Fase.Rivedi;
+    }
+
+    private int Conta(string tipo) => quiz!.Domande.Count(d => d.Tipo == tipo);
+
+    private async Task Salva()
+    {
+        var s = stato!;
+        var descrizione = s.Modo == ModoLetturaIA.Scrivimelo
+            ? $"Scritto dall'IA sul tema: {s.Tema}."
+            : s.Fonte is { } f && !f.StartsWith("http") ? f : "Un testo che hai portato tu.";
+        var lettura = new Lettura("", s.Lingua, livello, titolo!.Trim(), descrizione, paragrafi, quiz!.Glossario, quiz.Domande,
+            Fonte: s.Fonte is { } link && link.StartsWith("http") ? link : null);
+        var id = await Letture.SalvaTuoAsync(lettura);
+        await Esercizi.ChiudiAsync(EserciziInCorso.LetturaIA);
+        Nav.NavigateTo($"lettura/{id}");
+    }
+
+    private async Task Annulla()
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Annulli? Il prompt preparato si perde.")) return;
+        await Esercizi.ChiudiAsync(EserciziInCorso.LetturaIA);
+        stato = null;
+        quiz = null;
+        incollato = null;
+        errore = null;
+        fase = Fase.Prepara;
+    }
+}

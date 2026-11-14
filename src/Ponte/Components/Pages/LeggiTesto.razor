@@ -1,0 +1,564 @@
+@page "/lettura/{Id}"
+@using System.Text.RegularExpressions
+@implements IAsyncDisposable
+@inject StudioService Studio
+@inject Letture Letture
+@inject EserciziInCorso Esercizi
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+
+<PageTitle>@(lettura?.Titolo ?? "Lettura") · Ponte</PageTitle>
+
+<NavigationLock OnBeforeInternalNavigation="ConfermaUscita" ConfirmExternalNavigation="@InCorso" />
+
+<p class="briciole"><a href="lettura">← Tutti i testi</a></p>
+
+@if (caricato && lettura is null)
+{
+    <p>Questo testo non c'è più. <a href="lettura">Torna all'elenco</a>.</p>
+}
+else if (lettura is null || imp is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    <header class="titolo-lettura">
+        <h1 lang="@lettura.Lingua">@Lingue.Da(lettura.Lingua).Bandiera @lettura.Titolo</h1>
+        <div class="meta">
+            <span class="etichetta">@lettura.Livello</span>
+            <span class="etichetta">@PaginaLettura.Origine(lettura.Origine)</span>
+            <span class="etichetta">@lettura.Parole parole · ~@lettura.Minuti min</span>
+            @if (esito is not null)
+            {
+                <span class="etichetta">Letto @esito.Volte @(esito.Volte == 1 ? "volta" : "volte") · migliore @esito.Giuste/@esito.Domande</span>
+            }
+        </div>
+        @if (lettura.Autore is not null || lettura.Fonte is not null)
+        {
+            <p class="tenue piccolo">@lettura.Autore@(lettura.Autore is not null && lettura.Fonte is not null ? " · " : "")@if (lettura.Fonte is { } f && f.StartsWith("http")) { <a href="@f" target="_blank" rel="noopener">fonte ↗</a> } else { @lettura.Fonte }</p>
+        }
+    </header>
+
+    @if (ripresa)
+    {
+        <p class="ripresa">↩︎ Ripreso da dove eri: @risposte.Count @(risposte.Count == 1 ? "risposta già data" : "risposte già date")@(corretta ? ", già corrette" : "").</p>
+    }
+    @if (altraInCorso is not null)
+    {
+        <p class="avviso">Hai un'altra lettura a metà («@altraInCorso»): se rispondi alle domande di questo testo, quella si chiude.</p>
+    }
+
+    <div class="barra-lettura">
+        @if (ascoltando)
+        {
+            <button class="pulsante" @onclick="Ferma">⏹ Ferma</button>
+        }
+        else
+        {
+            <button class="pulsante primario" @onclick="() => Ascolta(0, false)">▶ Ascolta tutto</button>
+        }
+        <button class="pulsante fantasma" title="Velocità della voce" @onclick="() => lenta = !lenta">@(lenta ? "🐢 Lenta" : "🐇 Normale")</button>
+        <button class="pulsante" @onclick="AggiungiSelezione" title="Seleziona una parola o una frase nel testo, poi premi qui">➕ Selezione → carta</button>
+        @if (lettura.Glossario.Count > 0)
+        {
+            <button class="pulsante fantasma" @onclick="() => mostraGlossario = !mostraGlossario">📒 Glossario (@lettura.Glossario.Count)</button>
+        }
+    </div>
+
+    @if (messaggio is not null)
+    {
+        <p class="@(messaggioOk ? "ok" : "avviso")">@messaggio</p>
+    }
+    @if (errore is not null)
+    {
+        <p class="avviso">@errore</p>
+    }
+
+    @if (nuovaCarta)
+    {
+        <section class="scheda modulo nuova-da-testo">
+            <h3>Nuova carta dal testo</h3>
+            <div class="riga">
+                <label>@Lingue.Da(lettura.Lingua).Nome
+                    <input @bind="nuovaTesto" lang="@lettura.Lingua" />
+                </label>
+                <label>Italiano
+                    <input id="traduzione-nuova" @bind="nuovaTraduzione" placeholder="Cosa vuol dire?" />
+                </label>
+            </div>
+            <div class="riga">
+                <button class="pulsante primario" @onclick="SalvaCarta" disabled="@(string.IsNullOrWhiteSpace(nuovaTesto) || string.IsNullOrWhiteSpace(nuovaTraduzione))">Aggiungi alle carte</button>
+                <button class="pulsante fantasma" @onclick="() => nuovaCarta = false">Annulla</button>
+            </div>
+        </section>
+    }
+
+    @if (mostraGlossario && lettura.Glossario.Count > 0)
+    {
+        <section class="scheda glossario">
+            <h3>📒 Glossario</h3>
+            <ul>
+                @foreach (var g in lettura.Glossario)
+                {
+                    var voce = g;
+                    <li>
+                        <span><strong lang="@lettura.Lingua">@voce.Parola</strong> = @voce.Traduzione@(voce.Ponte is not null ? $" · {voce.Ponte}" : "")</span>
+                        @if (esistenti.Contains(voce.Parola))
+                        {
+                            <span class="etichetta consolidata" title="È già tra le tue carte">✓</span>
+                        }
+                        else
+                        {
+                            <button class="pulsante piccolo fantasma" title="Aggiungi alle carte" @onclick="() => AggiungiGlossario(voce)">➕</button>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="scheda testo-lettura" lang="@lettura.Lingua">
+        @for (var p = 0; p < frasi.Count; p++)
+        {
+            var ip = p;
+            <div class="paragrafo-lettura @(registrando == ip ? "registrando" : "")">
+                <p>@for (var f = 0; f < frasi[ip].Count; f++)
+                    {
+                        var iff = f;
+                        <span class="@(attuale == (ip, iff) ? "frase-attuale" : null)">@Frase(ip, frasi[ip][iff])</span>@if (iff < frasi[ip].Count - 1) { @if (lettura.Versi) { <br /> } else { @(" ") } }
+                    }</p>
+                <div class="controlli-paragrafo">
+                    <button class="pulsante piccolo fantasma" title="Ascolta questo paragrafo" disabled="@(registrando is not null)" @onclick="() => Ascolta(ip, true)">▶</button>
+                    @if (registrando == ip)
+                    {
+                        <button class="pulsante piccolo registrando" @onclick="() => Registra(ip)">⏹ Fine</button>
+                    }
+                    else
+                    {
+                        <button class="pulsante piccolo fantasma" title="Leggilo a voce alta e registrati" disabled="@(registrando is not null || ascoltando)" @onclick="() => Registra(ip)">🎙</button>
+                    }
+                    @if (ultimaRegistrata == ip && registrando is null)
+                    {
+                        <button class="pulsante piccolo fantasma" title="Senti l'originale e poi te" @onclick="() => Confronta(ip)">↔</button>
+                    }
+                    @if (percentuali.TryGetValue(ip, out var perc))
+                    {
+                        <span class="etichetta @(perc >= 80 ? "consolidata" : "")" title="Parole riconosciute">@perc%</span>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+    @if (percentuali.Count > 0)
+    {
+        <p class="tenue piccolo">Le parole <mark class="non-sentita">segnate</mark> sono quelle che il riconoscimento non ha sentito: riascolta quel pezzo e riprova. Non è un voto, a volte è il microfono.</p>
+    }
+    else if (!imp.RiconoscimentoVocale)
+    {
+        <p class="tenue piccolo">🎙 Registrandoti puoi confrontare la tua lettura con la voce. Se attivi il riconoscimento vocale nelle <a href="impostazioni">Impostazioni</a>, Ponte ti segna anche le parole che non ha sentito.</p>
+    }
+
+    @if (lettura.Domande.Count > 0)
+    {
+        <section class="scheda domande-lettura">
+            <h2>Hai capito?</h2>
+            @if (finita)
+            {
+                <div class="fine">
+                    <div class="grande-emoji">@(giuste == lettura.Domande.Count ? "🏆" : giuste * 2 >= lettura.Domande.Count ? "🎉" : "💪")</div>
+                    <h3>@giuste di @lettura.Domande.Count</h3>
+                    <p>@Commento()</p>
+                    <div class="azioni-fine">
+                        <a class="pulsante primario" href="lettura">Un altro testo</a>
+                        <button class="pulsante" @onclick="Rifai">Rifai le domande</button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @for (var i = 0; i < lettura.Domande.Count; i++)
+                {
+                    var d = lettura.Domande[i];
+                    var ii = i;
+                    risposte.TryGetValue(ii, out var data);
+                    var esitoDomanda = corretta ? Esito(ii) : (bool?)null;
+                    <div class="domanda @(esitoDomanda switch { true => "giusta", false => "sbagliata", _ => "" })">
+                        <p class="testo-domanda"><strong>@(ii + 1).</strong> <span lang="@lettura.Lingua">@d.Testo</span>@if (d.Tipo == Domanda.VeroFalso) { <small class="tenue"> · vero o falso?</small> }</p>
+                        @switch (d.Tipo)
+                        {
+                            case Domanda.VeroFalso:
+                                <div class="opzioni-domanda">
+                                    <button class="pulsante @(data == "V" ? "primario" : "")" disabled="@corretta" @onclick='() => Rispondi(ii, "V")'>Vero</button>
+                                    <button class="pulsante @(data == "F" ? "primario" : "")" disabled="@corretta" @onclick='() => Rispondi(ii, "F")'>Falso</button>
+                                </div>
+                                break;
+                            case Domanda.Scelta:
+                                <div class="opzioni-domanda colonna">
+                                    @foreach (var o in d.Opzioni ?? [])
+                                    {
+                                        var opzione = o;
+                                        <button class="pulsante @(data == opzione ? "primario" : "") @(corretta && opzione == d.Risposta ? "giusta" : "")" lang="@lettura.Lingua" disabled="@corretta" @onclick="() => Rispondi(ii, opzione)">@opzione</button>
+                                    }
+                                </div>
+                                break;
+                            default:
+                                <textarea rows="2" lang="@lettura.Lingua" disabled="@corretta" placeholder="Rispondi con parole tue…" value="@data" @onchange='e => Rispondi(ii, e.Value?.ToString() ?? "")'></textarea>
+                                break;
+                        }
+                        @if (corretta)
+                        {
+                            @if (d.Tipo == Domanda.VeroFalso && esitoDomanda == false)
+                            {
+                                <p class="piccolo">Era <strong>@(d.Risposta == "V" ? "vero" : "falso")</strong>.</p>
+                            }
+                            @if (d.Tipo == Domanda.Aperta)
+                            {
+                                <p class="piccolo">Risposta modello: <strong lang="@lettura.Lingua">@d.Risposta</strong></p>
+                                <div class="opzioni-domanda autovalutazione">
+                                    <span class="piccolo">Ci eri?</span>
+                                    <button class="pulsante piccolo @(esitoDomanda == true ? "primario" : "")" @onclick="() => Autovaluta(ii, true)">✓ Sì</button>
+                                    <button class="pulsante piccolo @(esitoDomanda == false ? "primario" : "")" @onclick="() => Autovaluta(ii, false)">✗ No</button>
+                                </div>
+                            }
+                            @if (d.Perche is not null)
+                            {
+                                <p class="regola-breve">💡 @d.Perche</p>
+                            }
+                        }
+                    </div>
+                }
+
+                <div class="riga azioni-domande">
+                    @if (!corretta)
+                    {
+                        <button class="pulsante primario" @onclick="Correggi" disabled="@(risposte.Count == 0)">Correggi</button>
+                        <span class="tenue piccolo">@risposte.Count di @lettura.Domande.Count risposte</span>
+                    }
+                    else
+                    {
+                        <strong>@Giuste() di @lettura.Domande.Count giuste</strong>
+                        <button class="pulsante primario" @onclick="Finisci">Fine, salva il risultato</button>
+                    }
+                </div>
+            }
+        </section>
+    }
+
+    @if (lettura.Origine == "tuo")
+    {
+        <p class="tenue piccolo"><button class="pulsante piccolo fantasma" @onclick="Elimina">🗑 Elimina questo testo</button> È solo nel tuo database: eliminandolo sparisce anche dai backup futuri.</p>
+    }
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private Lettura? lettura;
+    private Impostazioni? imp;
+    private EsitoLettura? esito;
+    private bool caricato, ripresa;
+    private string? altraInCorso;
+    private List<List<string>> frasi = [];
+    private IJSObjectReference? modulo;
+
+    // Voce e registrazione
+    private bool lenta;
+    private double velocita => lenta ? 0.7 : imp?.VelocitaVoce ?? 0.9;
+    private bool ascoltando;
+    private (int, int)? attuale;
+    private CancellationTokenSource? annullaAscolto;
+    private int? registrando, ultimaRegistrata;
+    private readonly Dictionary<int, HashSet<string>> nonSentite = [];
+    private readonly Dictionary<int, int> percentuali = [];
+
+    // Carte dal testo
+    private HashSet<string> esistenti = [];
+    private bool mostraGlossario, nuovaCarta, messaggioOk;
+    private string? messaggio, errore, nuovaTesto, nuovaTraduzione;
+
+    // Domande
+    private Dictionary<int, string> risposte = [];
+    private Dictionary<int, bool> autovalutate = [];
+    private bool corretta, finita;
+    private int giuste, secondiPrima;
+    private readonly DateTime aperta = DateTime.UtcNow;
+
+    /// <summary>In corso: ho iniziato a rispondere ma non ho salvato il risultato.</summary>
+    private bool InCorso => risposte.Count > 0 && !finita;
+
+    private int Secondi => secondiPrima + (int)Math.Min(45 * 60, (DateTime.UtcNow - aperta).TotalSeconds);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        imp = await Studio.ImpostazioniAsync();
+        lettura = await Letture.TrovaAsync(Id);
+        caricato = true;
+        if (lettura is null) return;
+
+        frasi = lettura.Paragrafi.Select(p => Letture.Frasi(p, lettura.Versi)).ToList();
+        esito = (await Letture.EsitiAsync()).GetValueOrDefault(lettura!.Id);
+        await AggiornaEsistenti();
+
+        var salvato = await Esercizi.LeggiAsync<StatoLettura>(EserciziInCorso.Lettura);
+        if (salvato?.TestoId == lettura.Id)
+        {
+            risposte = salvato.Risposte;
+            autovalutate = salvato.Autovalutate;
+            corretta = salvato.Corretta;
+            secondiPrima = salvato.Secondi;
+            ripresa = risposte.Count > 0;
+        }
+        else if (salvato is not null)
+        {
+            altraInCorso = (await Letture.TrovaAsync(salvato.TestoId))?.Titolo;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (primaVolta) modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+    }
+
+    private async Task AggiornaEsistenti()
+    {
+        var trovate = new HashSet<string>();
+        foreach (var g in lettura!.Glossario)
+            if (await Studio.EsisteTestoAsync(lettura.Lingua, g.Parola)) trovate.Add(g.Parola);
+        esistenti = trovate;
+    }
+
+    // ---------- Frasi, con le parole non sentite segnate ----------
+
+    private RenderFragment Frase(int paragrafo, string frase) => b =>
+    {
+        if (!nonSentite.TryGetValue(paragrafo, out var mancanti) || mancanti.Count == 0)
+        {
+            b.AddContent(0, frase);
+            return;
+        }
+        foreach (var pezzo in Regex.Split(frase, @"(\s+)"))
+        {
+            var parola = Letture.Parole(pezzo).FirstOrDefault();
+            if (parola is not null && mancanti.Contains(parola))
+            {
+                b.OpenElement(1, "mark");
+                b.AddAttribute(2, "class", "non-sentita");
+                b.AddContent(3, pezzo);
+                b.CloseElement();
+            }
+            else
+            {
+                b.AddContent(4, pezzo);
+            }
+        }
+    };
+
+    // ---------- Ascolto ----------
+
+    private async Task Ascolta(int daParagrafo, bool soloQuello)
+    {
+        Ferma();
+        if (modulo is null) return;
+        annullaAscolto = new CancellationTokenSource();
+        var ct = annullaAscolto.Token;
+        ascoltando = true;
+        try
+        {
+            var fino = soloQuello ? daParagrafo + 1 : frasi.Count;
+            for (var p = daParagrafo; p < fino && !ct.IsCancellationRequested; p++)
+                for (var f = 0; f < frasi[p].Count && !ct.IsCancellationRequested; f++)
+                {
+                    attuale = (p, f);
+                    StateHasChanged();
+                    await modulo.InvokeVoidAsync("parla", frasi[p][f], lettura!.Lingua, velocita);
+                }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+        finally
+        {
+            ascoltando = false;
+            attuale = null;
+        }
+    }
+
+    private void Ferma()
+    {
+        annullaAscolto?.Cancel();
+        if (ascoltando) _ = modulo?.InvokeVoidAsync("zitto").AsTask();
+    }
+
+    // ---------- A voce alta ----------
+
+    private async Task Registra(int paragrafo)
+    {
+        if (modulo is null) return;
+        errore = null;
+        if (registrando == paragrafo)
+        {
+            var testo = await modulo.InvokeAsync<string>("fermaRegistrazione");
+            registrando = null;
+            ultimaRegistrata = await modulo.InvokeAsync<bool>("haRegistrazione") ? paragrafo : null;
+            if (imp!.RiconoscimentoVocale && await modulo.InvokeAsync<bool>("riconoscimentoDisponibile") && !string.IsNullOrWhiteSpace(testo))
+            {
+                var originale = lettura!.Paragrafi[paragrafo];
+                nonSentite[paragrafo] = Letture.NonSentite(originale, testo);
+                percentuali[paragrafo] = Completamento.Somiglianza(testo, originale);
+            }
+            return;
+        }
+        Ferma();
+        errore = await modulo.InvokeAsync<string?>("iniziaRegistrazione", lettura!.Lingua, imp!.RiconoscimentoVocale);
+        if (errore is null) registrando = paragrafo;
+    }
+
+    private async Task Confronta(int paragrafo)
+    {
+        if (modulo is null) return;
+        await Ascolta(paragrafo, true);
+        await Task.Delay(300);
+        await modulo.InvokeVoidAsync("ascoltaRegistrazione");
+    }
+
+    // ---------- Carte dal testo ----------
+
+    private async Task AggiungiSelezione()
+    {
+        messaggio = null;
+        var scelto = modulo is null ? "" : await modulo.InvokeAsync<string>("selezione");
+        if (string.IsNullOrWhiteSpace(scelto))
+        {
+            messaggio = "Seleziona prima con il mouse una parola o una frase nel testo, poi premi «➕ Selezione → carta».";
+            messaggioOk = false;
+            return;
+        }
+        nuovaTesto = scelto.Trim().Trim(',', ';', ':', '«', '»', '"', '„', '“');
+        var norma = Completamento.Normalizza(nuovaTesto);
+        nuovaTraduzione = lettura!.Glossario.FirstOrDefault(g =>
+            Completamento.Normalizza(g.Parola) == norma || Completamento.Normalizza(g.Parola).EndsWith(" " + norma))?.Traduzione;
+        nuovaCarta = true;
+        if (modulo is not null) await modulo.InvokeVoidAsync("focalizza", "traduzione-nuova");
+    }
+
+    private async Task SalvaCarta()
+    {
+        var testo = nuovaTesto!.Trim();
+        await Aggiungi(new NuovaCartaDati(lettura!.Lingua, testo, nuovaTraduzione!.Trim(),
+            testo.Contains(' ') && testo.Split(' ').Length > 2 ? TipoCarta.Frase : TipoCarta.Parola, null, $"Dal testo «{lettura.Titolo}»"));
+        nuovaCarta = false;
+    }
+
+    private Task AggiungiGlossario(VoceGlossario g) =>
+        Aggiungi(new NuovaCartaDati(lettura!.Lingua, g.Parola, g.Traduzione, g.Parola.Split(' ').Length > 2 ? TipoCarta.Frase : TipoCarta.Parola, g.Ponte, $"Dal testo «{lettura.Titolo}»"));
+
+    private async Task Aggiungi(NuovaCartaDati carta)
+    {
+        if (await Studio.EsisteTestoAsync(carta.Lingua, carta.Testo))
+        {
+            messaggio = $"«{carta.Testo}» è già tra le tue carte.";
+            messaggioOk = false;
+        }
+        else
+        {
+            await Studio.AggiungiCartaAsync(carta);
+            messaggio = $"✓ «{carta.Testo}» aggiunta alle tue carte: arriva tra le nuove.";
+            messaggioOk = true;
+        }
+        await AggiornaEsistenti();
+    }
+
+    // ---------- Domande ----------
+
+    private bool Esito(int i) => Letture.Giusta(lettura!.Domande[i], risposte.GetValueOrDefault(i),
+        autovalutate.TryGetValue(i, out var a) ? a : null);
+
+    private int Giuste() => Enumerable.Range(0, lettura!.Domande.Count).Count(Esito);
+
+    private async Task Rispondi(int i, string risposta)
+    {
+        if (corretta) return;
+        if (string.IsNullOrWhiteSpace(risposta)) risposte.Remove(i);
+        else risposte[i] = risposta;
+        altraInCorso = null;
+        await SalvaStato();
+    }
+
+    private async Task Correggi()
+    {
+        Ferma();
+        corretta = true;
+        await SalvaStato();
+    }
+
+    private async Task Autovaluta(int i, bool giusta)
+    {
+        autovalutate[i] = giusta;
+        await SalvaStato();
+    }
+
+    private async Task SalvaStato()
+    {
+        if (risposte.Count == 0) await Esercizi.ChiudiAsync(EserciziInCorso.Lettura);
+        else await Esercizi.SalvaAsync(EserciziInCorso.Lettura, new StatoLettura(lettura!.Id, risposte, autovalutate, corretta, Secondi));
+    }
+
+    private async Task Finisci()
+    {
+        giuste = Giuste();
+        await Letture.RegistraAsync(lettura!, giuste, Secondi);
+        await Esercizi.ChiudiAsync(EserciziInCorso.Lettura);
+        esito = (await Letture.EsitiAsync()).GetValueOrDefault(lettura!.Id);
+        finita = true;
+        ripresa = false;
+    }
+
+    private async Task Rifai()
+    {
+        risposte = [];
+        autovalutate = [];
+        corretta = finita = false;
+        await Esercizi.ChiudiAsync(EserciziInCorso.Lettura);
+    }
+
+    private string Commento()
+    {
+        var n = lettura!.Domande.Count;
+        if (giuste == n) return "Tutto giusto! Se l'hai letto senza fatica, prova un testo del livello sopra.";
+        if (giuste * 2 >= n) return "Bene. Rileggi i pezzi indicati nei «perché»: è lì che si impara di più.";
+        return "Forse il testo è un po' difficile adesso: riascoltalo con la voce lenta, usa il glossario, oppure scegline uno del livello sotto.";
+    }
+
+    private async Task ConfermaUscita(LocationChangingContext contesto)
+    {
+        if (!InCorso) return;
+        var esci = await JS.InvokeAsync<bool>("confirm",
+            "Hai iniziato le domande di questo testo. Puoi uscire: le risposte restano salvate e riprendi da qui. Uscire?");
+        if (!esci) contesto.PreventNavigation();
+    }
+
+    private async Task Elimina()
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"Elimini «{lettura!.Titolo}»? Testo e domande spariscono (le carte che hai aggiunto restano).")) return;
+        await Esercizi.ChiudiAsync(EserciziInCorso.Lettura);
+        risposte = [];
+        await Letture.EliminaTuoAsync(lettura.Id);
+        Nav.NavigateTo("lettura");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        annullaAscolto?.Cancel();
+        try
+        {
+            if (registrando is not null && modulo is not null) await modulo.InvokeAsync<string>("fermaRegistrazione");
+            if (modulo is not null) await modulo.InvokeVoidAsync("zitto");
+            if (InCorso && lettura is not null) await SalvaStato();
+            if (modulo is not null) await modulo.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+}

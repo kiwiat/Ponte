@@ -21,6 +21,7 @@ builder.Services.AddSingleton<BackupService>();
 builder.Services.AddSingleton<Contenuti>();
 builder.Services.AddSingleton<EserciziInCorso>();
 builder.Services.AddSingleton<SessioniIA>();
+builder.Services.AddSingleton<Letture>();
 builder.Services.AddHostedService<BackupAutomatico>();
 
 builder.Services.AddRazorComponents()
