@@ -1,0 +1,87 @@
+﻿@page "/"
+@inject StudioService Studio
+
+<PageTitle>Oggi · Ponte</PageTitle>
+
+@if (piano is null || imp is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    var attiva = Lingue.Da(piano.LinguaAttiva);
+    var altra = Lingue.Da(Lingue.Altra(piano.LinguaAttiva));
+    var consiglio = Consigli.DelGiorno(Studio.Oggi);
+
+    <section class="intestazione">
+        <div>
+            <h1>Oggi</h1>
+            <p class="tenue">@Studio.Oggi.ToString("dddd d MMMM")</p>
+        </div>
+        <div class="serie" title="Giorni consecutivi con la sessione completata">
+            <span class="fiamma">🔥</span>
+            <strong>@piano.Serie</strong>
+            <span>@(piano.Serie == 1 ? "giorno" : "giorni") di fila</span>
+        </div>
+    </section>
+
+    <section class="scheda">
+        <h2>Lingua in focus</h2>
+        <div class="lingue">
+            @foreach (var l in Lingue.Tutte)
+            {
+                var selezionata = l.Codice == piano.LinguaAttiva;
+                <button class="lingua @(selezionata ? "attiva" : "")" @onclick="() => Scegli(l.Codice)">
+                    <span class="bandiera">@l.Bandiera</span>
+                    <strong>@l.Nome</strong>
+                    <small>@(selezionata ? "nuove carte + ripasso" : "solo ripasso leggero")</small>
+                </button>
+            }
+        </div>
+    </section>
+
+    <section class="scheda">
+        <h2>Sessione del giorno</h2>
+        @if (piano.Totale == 0)
+        {
+            <p>Niente da fare per oggi: hai ripassato tutto e finito le carte nuove previste. 🎉</p>
+            <p class="tenue">Puoi aumentare le carte nuove al giorno nelle <a href="impostazioni">Impostazioni</a>.</p>
+        }
+        else
+        {
+            <ul class="piano">
+                <li><strong>@piano.Ripassi</strong><span>ripassi @attiva.Nome.ToLower()</span></li>
+                <li><strong>@piano.Nuove</strong><span>carte nuove</span></li>
+                <li><strong>@piano.Manutenzione</strong><span>ripasso leggero @altra.Nome.ToLower()</span></li>
+            </ul>
+            @if (piano.Completato)
+            {
+                <p class="ok">✅ Sessione di oggi già completata. Se vuoi, puoi fare anche queste.</p>
+            }
+            <a class="pulsante primario grande" href="sessione">Inizia · circa @piano.Minuti min</a>
+        }
+    </section>
+
+    <section class="scheda consiglio">
+        <h2>💡 @consiglio.Titolo</h2>
+        <p>@consiglio.Testo</p>
+    </section>
+}
+
+@code {
+    private PianoGiorno? piano;
+    private Impostazioni? imp;
+
+    protected override async Task OnInitializedAsync()
+    {
+        imp = await Studio.ImpostazioniAsync();
+        piano = await Studio.PianoAsync();
+    }
+
+    private async Task Scegli(string codice)
+    {
+        imp!.LinguaAttiva = codice;
+        await Studio.SalvaImpostazioniAsync(imp);
+        piano = await Studio.PianoAsync();
+    }
+}

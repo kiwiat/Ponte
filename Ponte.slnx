@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ponte/Ponte.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ponte.Tests/Ponte.Tests.csproj" />
+  </Folder>
+</Solution>

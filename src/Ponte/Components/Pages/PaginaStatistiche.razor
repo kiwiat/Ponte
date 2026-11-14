@@ -1,0 +1,56 @@
+@page "/statistiche"
+@inject StudioService Studio
+
+<PageTitle>Statistiche · Ponte</PageTitle>
+
+<h1>Statistiche</h1>
+
+@if (stat is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    <section class="numeri">
+        <div class="scheda numero"><strong>🔥 @stat.Serie</strong><span>giorni di fila</span></div>
+        <div class="scheda numero"><strong>🏆 @stat.SerieMigliore</strong><span>serie migliore</span></div>
+        <div class="scheda numero"><strong>@stat.RipassiTotali</strong><span>risposte date</span></div>
+    </section>
+
+    @foreach (var l in stat.Lingue)
+    {
+        var viste = l.Totale - l.MaiViste;
+        <section class="scheda">
+            <h2>@l.Lingua.Bandiera @l.Lingua.Nome</h2>
+            <div class="barra-mazzo" title="Consolidate / in apprendimento / mai viste">
+                <div class="consolidata" style="width:@Perc(l.Consolidate, l.Totale)%"></div>
+                <div class="in-corso" style="width:@Perc(l.InApprendimento, l.Totale)%"></div>
+            </div>
+            <ul class="legenda">
+                <li><i class="consolidata"></i>@l.Consolidate consolidate <span class="tenue">(intervallo ≥ 3 settimane)</span></li>
+                <li><i class="in-corso"></i>@l.InApprendimento in apprendimento</li>
+                <li><i></i>@l.MaiViste mai viste</li>
+                <li>📅 @l.DaRipassare da ripassare oggi · @viste di @l.Totale iniziate</li>
+            </ul>
+        </section>
+    }
+
+    <section class="scheda">
+        <h2>Ultimi 14 giorni</h2>
+        <Grafico Giorni="stat.UltimiGiorni" MostraCompletati="true" />
+    </section>
+
+    <section class="scheda">
+        <h2>Ripassi previsti nei prossimi 7 giorni</h2>
+        <Grafico Giorni="stat.Previsione" />
+    </section>
+}
+
+@code {
+    private Statistiche? stat;
+
+    protected override async Task OnInitializedAsync() => stat = await Studio.StatisticheAsync();
+
+    private static string Perc(int n, int totale) =>
+        (totale == 0 ? 0 : n * 100.0 / totale).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}

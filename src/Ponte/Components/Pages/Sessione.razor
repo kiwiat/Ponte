@@ -1,0 +1,199 @@
+@page "/sessione"
+@implements IAsyncDisposable
+@inject StudioService Studio
+@inject IJSRuntime JS
+
+<PageTitle>Sessione · Ponte</PageTitle>
+
+@if (coda is null || imp is null)
+{
+    <p class="tenue">Preparo la sessione…</p>
+}
+else if (Corrente is null)
+{
+    <section class="scheda fine">
+        <div class="grande-emoji">🎉</div>
+        <h1>Sessione completata</h1>
+        <p>@fatte @(fatte == 1 ? "carta ripassata" : "carte ripassate"), di cui @nuove nuove.</p>
+        <p class="serie-fine">🔥 <strong>@serie</strong> @(serie == 1 ? "giorno" : "giorni") di fila</p>
+        <a class="pulsante primario" href="">Torna a Oggi</a>
+    </section>
+}
+else
+{
+    var carta = Corrente;
+    var leggero = carta.Lingua != imp.LinguaAttiva;
+
+    <div class="avanzamento" aria-label="Avanzamento"><div style="width:@(Percentuale)%"></div></div>
+    <p class="tenue piccolo riga-stato">
+        <span>@coda.Count da fare</span>
+        @if (leggero)
+        {
+            <span class="etichetta leggero">ripasso leggero · @Lingue.Da(carta.Lingua).Nome</span>
+        }
+    </p>
+
+    <section class="scheda flash" @key="carta.Id">
+        <div class="meta">
+            <span class="etichetta">@Lingue.Da(carta.Lingua).Bandiera @(carta.Tipo == TipoCarta.Frase ? "Frase" : "Parola")</span>
+            @if (carta.Stato is null)
+            {
+                <span class="etichetta nuova">Nuova</span>
+            }
+            else if (carta.Stato.Ripetizioni == 0)
+            {
+                <span class="etichetta errore">Da riprendere</span>
+            }
+        </div>
+
+        <div class="fronte" lang="@carta.Lingua">
+            <TestoCarta Carta="carta" />
+        </div>
+
+        <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+
+        @if (!rivelata)
+        {
+            <p class="suggerimento">Leggila ad alta voce, prova a tradurla, poi gira la carta.</p>
+            <button class="pulsante primario grande" @onclick="Rivela">Mostra risposta <kbd>spazio</kbd></button>
+        }
+        else
+        {
+            <div class="retro">
+                <p class="traduzione">@carta.Traduzione</p>
+                @if (carta.Ponte is not null)
+                {
+                    <p class="ponte"><span>🌉 Ponte con l'@Lingue.Da(carta.Lingua).LinguaPonte</span>@carta.Ponte</p>
+                }
+                @if (carta.Note is not null)
+                {
+                    <p class="nota">@carta.Note</p>
+                }
+            </div>
+
+            <p class="tenue piccolo">Quanto te la ricordavi?</p>
+            <div class="voti">
+                @foreach (var v in Enum.GetValues<Voto>())
+                {
+                    var voto = v;
+                    <button class="pulsante voto voto-@((int)voto)" @onclick="() => Valuta(voto)">
+                        <strong>@Srs.Etichetta(voto)</strong>
+                        <small>@(voto == Voto.DiNuovo ? "tra poco" : Srs.FormattaIntervallo(Srs.Pianifica(carta.Stato, voto).Intervallo))</small>
+                        <kbd>@((int)voto + 1)</kbd>
+                    </button>
+                }
+            </div>
+        }
+    </section>
+}
+
+@code {
+    private List<Carta>? coda;
+    private Impostazioni? imp;
+    private bool rivelata;
+    private bool daLeggere = true;
+    private int fatte, nuove, serie;
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<Sessione>? riferimento;
+
+    private Carta? Corrente => coda is { Count: > 0 } ? coda[0] : null;
+
+    private int Percentuale => fatte + (coda?.Count ?? 0) == 0 ? 100 : fatte * 100 / (fatte + coda!.Count);
+
+    protected override async Task OnInitializedAsync()
+    {
+        imp = await Studio.ImpostazioniAsync();
+        coda = await Studio.CostruisciSessioneAsync();
+        if (coda.Count == 0) await Finisci();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (primaVolta)
+        {
+            modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+            riferimento = DotNetObjectReference.Create(this);
+            await modulo.InvokeVoidAsync("attivaScorciatoie", riferimento);
+        }
+
+        if (daLeggere && modulo is not null && Corrente is not null && imp is not null)
+        {
+            daLeggere = false;
+            if (imp.LetturaAutomatica) await Ascolta();
+        }
+    }
+
+    private async Task Ascolta()
+    {
+        if (modulo is not null && Corrente is not null)
+            await modulo.InvokeVoidAsync("parla", Corrente.Testo, Corrente.Lingua, imp!.VelocitaVoce);
+    }
+
+    private void Rivela() => rivelata = true;
+
+    private async Task Valuta(Voto voto)
+    {
+        var carta = Corrente!;
+        var eraNuova = carta.Stato is null;
+
+        carta.Stato = await Studio.ValutaAsync(carta.Id, voto);
+        coda!.RemoveAt(0);
+
+        if (voto == Voto.DiNuovo)
+            coda.Insert(Math.Min(coda.Count, 3), carta); // torna tra qualche carta
+        else
+            fatte++;
+
+        if (eraNuova) nuove++;
+        rivelata = false;
+        daLeggere = true;
+
+        if (coda.Count == 0) await Finisci();
+    }
+
+    private async Task Finisci()
+    {
+        await Studio.CompletaGiornoAsync();
+        serie = await Studio.SerieAsync();
+    }
+
+    [JSInvokable]
+    public async Task Tasto(string tasto)
+    {
+        if (Corrente is null) return;
+
+        switch (tasto)
+        {
+            case " " or "Enter" when !rivelata:
+                Rivela();
+                break;
+            case "1" or "2" or "3" or "4" when rivelata:
+                await Valuta((Voto)(tasto[0] - '1'));
+                break;
+            case "a" or "A":
+                await Ascolta();
+                return;
+            default:
+                return;
+        }
+
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (modulo is not null)
+        {
+            try
+            {
+                await modulo.InvokeVoidAsync("disattivaScorciatoie");
+                await modulo.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // Il browser è già stato chiuso.
+            }
+        }
+        riferimento?.Dispose();
+    }
+}

@@ -1,0 +1,21 @@
+@* Grafico a barre semplice, in CSS. *@
+<div class="grafico">
+    @foreach (var g in Giorni)
+    {
+        var altezza = massimo == 0 ? 0 : Math.Max(g.Ripassi > 0 ? 4 : 0, g.Ripassi * 100 / massimo);
+        <div class="colonna" title="@g.Data.ToString("ddd d MMM"): @g.Ripassi">
+            <span class="valore">@(g.Ripassi > 0 ? g.Ripassi : "")</span>
+            <div class="barra @(MostraCompletati && g.Completato ? "completato" : "")" style="height:@(altezza)%"></div>
+            <span class="giorno">@g.Data.ToString("ddd")[..2]</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<GiornoGrafico> Giorni { get; set; } = [];
+    [Parameter] public bool MostraCompletati { get; set; }
+
+    private int massimo;
+
+    protected override void OnParametersSet() => massimo = Giorni.Count == 0 ? 0 : Giorni.Max(g => g.Ripassi);
+}

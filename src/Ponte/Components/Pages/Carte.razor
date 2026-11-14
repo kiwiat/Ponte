@@ -1,0 +1,155 @@
+@page "/carte"
+@using System.ComponentModel.DataAnnotations
+@inject StudioService Studio
+
+<PageTitle>Carte · Ponte</PageTitle>
+
+<h1>Carte</h1>
+
+<section class="scheda">
+    <h2>Aggiungi una carta</h2>
+    <p class="tenue piccolo">Una frase sentita in un film, una parola che ti serve al lavoro: le carte tue arrivano prima delle altre nuove.</p>
+    <EditForm Model="nuova" OnValidSubmit="Aggiungi" FormName="nuova-carta" class="modulo">
+        <DataAnnotationsValidator />
+        <div class="riga">
+            <label>Lingua
+                <InputSelect @bind-Value="nuova.Lingua">
+                    @foreach (var l in Lingue.Tutte)
+                    {
+                        <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+                    }
+                </InputSelect>
+            </label>
+            <label>Tipo
+                <InputSelect @bind-Value="nuova.Tipo">
+                    <option value="@TipoCarta.Frase">Frase</option>
+                    <option value="@TipoCarta.Parola">Parola</option>
+                </InputSelect>
+            </label>
+        </div>
+        <label>Testo <span class="tenue">(nella lingua che studi; per i nomi tedeschi metti l'articolo)</span>
+            <InputText @bind-Value="nuova.Testo" placeholder="Ich hätte gern ein Wasser." />
+            <ValidationMessage For="() => nuova.Testo" />
+        </label>
+        <label>Traduzione in italiano
+            <InputText @bind-Value="nuova.Traduzione" placeholder="Vorrei un'acqua." />
+            <ValidationMessage For="() => nuova.Traduzione" />
+        </label>
+        <label>Ponte linguistico <span class="tenue">(facoltativo)</span>
+            <InputText @bind-Value="nuova.Ponte" placeholder="Wasser ≈ water" />
+        </label>
+        <label>Note <span class="tenue">(facoltative)</span>
+            <InputText @bind-Value="nuova.Note" />
+        </label>
+        <button type="submit" class="pulsante primario">Aggiungi</button>
+        @if (messaggio is not null)
+        {
+            <span class="ok">@messaggio</span>
+        }
+    </EditForm>
+</section>
+
+<section class="scheda">
+    <h2>Tutte le carte</h2>
+    <div class="filtri">
+        <select @bind="filtroLingua" @bind:after="Cerca">
+            <option value="">Tutte le lingue</option>
+            @foreach (var l in Lingue.Tutte)
+            {
+                <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+            }
+        </select>
+        <input type="search" placeholder="Cerca…" @bind="filtroTesto" @bind:event="oninput" @bind:after="Cerca" />
+        <label class="spunta"><input type="checkbox" @bind="soloMie" @bind:after="Cerca" /> Solo le mie</label>
+    </div>
+
+    @if (carte is null)
+    {
+        <p class="tenue">Carico…</p>
+    }
+    else if (carte.Count == 0)
+    {
+        <p class="tenue">Nessuna carta trovata.</p>
+    }
+    else
+    {
+        <ul class="elenco-carte">
+            @foreach (var c in carte)
+            {
+                <li>
+                    <div>
+                        <strong lang="@c.Lingua">@Lingue.Da(c.Lingua).Bandiera <TestoCarta Carta="c" /></strong>
+                        <span class="tenue">@c.Traduzione</span>
+                    </div>
+                    <div class="azioni">
+                        <span class="etichetta @StatoClasse(c)">@StatoTesto(c)</span>
+                        @if (c.DaUtente)
+                        {
+                            <button class="pulsante fantasma piccolo" @onclick="() => Elimina(c)" title="Elimina">🗑</button>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+        @if (carte.Count == 200)
+        {
+            <p class="tenue piccolo">Mostro le prime 200: usa la ricerca per trovare le altre.</p>
+        }
+    }
+</section>
+
+@code {
+    private ModuloCarta nuova = new();
+    private string? messaggio;
+    private List<Carta>? carte;
+    private string filtroLingua = "";
+    private string filtroTesto = "";
+    private bool soloMie;
+
+    protected override async Task OnInitializedAsync()
+    {
+        nuova.Lingua = (await Studio.ImpostazioniAsync()).LinguaAttiva;
+        await Cerca();
+    }
+
+    private async Task Cerca() => carte = await Studio.CercaCarteAsync(filtroLingua, filtroTesto, soloMie);
+
+    private async Task Aggiungi()
+    {
+        var c = await Studio.AggiungiCartaAsync(new NuovaCartaDati(nuova.Lingua, nuova.Testo, nuova.Traduzione, nuova.Tipo, nuova.Ponte, nuova.Note));
+        messaggio = $"Aggiunta: {c.Testo}";
+        nuova = new ModuloCarta { Lingua = nuova.Lingua, Tipo = nuova.Tipo };
+        await Cerca();
+    }
+
+    private async Task Elimina(Carta c)
+    {
+        await Studio.EliminaCartaAsync(c.Id);
+        await Cerca();
+    }
+
+    private string StatoTesto(Carta c) => c.Stato switch
+    {
+        null => "nuova",
+        { Intervallo: >= StudioService.GiorniConsolidata } => "consolidata",
+        var s when s.Scadenza <= Studio.Oggi => "da ripassare",
+        var s => $"tra {s.Scadenza.DayNumber - Studio.Oggi.DayNumber} g",
+    };
+
+    private static string StatoClasse(Carta c) => c.Stato switch
+    {
+        null => "",
+        { Intervallo: >= StudioService.GiorniConsolidata } => "consolidata",
+        _ => "in-corso",
+    };
+
+    private class ModuloCarta
+    {
+        public string Lingua { get; set; } = "de";
+        public TipoCarta Tipo { get; set; } = TipoCarta.Frase;
+        [Required(ErrorMessage = "Scrivi il testo.")] public string Testo { get; set; } = "";
+        [Required(ErrorMessage = "Scrivi la traduzione.")] public string Traduzione { get; set; } = "";
+        public string? Ponte { get; set; }
+        public string? Note { get; set; }
+    }
+}

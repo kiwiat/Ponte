@@ -1,0 +1,42 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using Ponte.Components;
+using Ponte.Data;
+using Ponte.Services;
+
+var italiano = new CultureInfo("it-IT");
+CultureInfo.DefaultThreadCurrentCulture = italiano;
+CultureInfo.DefaultThreadCurrentUICulture = italiano;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var percorsi = new Percorsi(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(percorsi);
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddDbContextFactory<PonteDb>(o => o.UseSqlite($"Data Source={percorsi.Database}"));
+builder.Services.AddSingleton<ImportMazzi>();
+builder.Services.AddSingleton<StudioService>();
+builder.Services.AddSingleton<BackupService>();
+builder.Services.AddHostedService<BackupAutomatico>();
+
+builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents();
+
+var app = builder.Build();
+
+// Database aggiornato all'ultima versione e mazzi riletti dai file JSON a ogni avvio.
+await using (var db = await app.Services.GetRequiredService<IDbContextFactory<PonteDb>>().CreateDbContextAsync())
+    await db.Database.MigrateAsync();
+await app.Services.GetRequiredService<ImportMazzi>().EseguiAsync(percorsi.CartellaMazzi);
+
+if (!app.Environment.IsDevelopment())
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
+
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
+app.UseAntiforgery();
+
+app.MapStaticAssets();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode();
+
+app.Run();
