@@ -3,13 +3,18 @@
 
 <PageTitle>Grammatica · Ponte</PageTitle>
 
+<div class="schede-grammatica">
+    <a class="pulsante piccolo primario" href="grammatica">📏 Articoli</a>
+    <a class="pulsante piccolo" href="verbi">🔁 Verbi</a>
+</div>
+
 <h1>📏 Articoli tedeschi</h1>
 <p class="tenue">der, die, das, den, dem, des… sembra un caos, ma bastano tre domande: <strong>che genere ha il nome?</strong>
     <strong>che funzione ha nella frase?</strong> <strong>c'è una preposizione che decide il caso?</strong></p>
 
 <div class="azioni-grammatica">
-    <a class="pulsante primario" href="sessione?modo=grammatica">🎯 Allenati con le carte@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
-    <span class="tenue piccolo">@nuove carte nuove ancora da vedere · ogni giorno ne entrano @nuovePerGiorno anche nella sessione del giorno</span>
+    <a class="pulsante primario" href="sessione?modo=grammatica&tema=articoli">🎯 Allenati con le carte degli articoli@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+    <span class="tenue piccolo">Ogni giorno @nuovePerGiorno carte di grammatica (articoli e verbi) entrano anche nella sessione del giorno.</span>
 </div>
 
 <section class="scheda">
@@ -136,14 +141,12 @@
 </section>
 
 @code {
-    private int daRipassare, nuove, nuovePerGiorno;
+    private int daRipassare, nuovePerGiorno;
 
     protected override async Task OnInitializedAsync()
     {
         nuovePerGiorno = (await Studio.ImpostazioniAsync()).NuoveGrammaticaPerGiorno;
-        var stat = await Studio.StatisticheAsync();
-        var de = stat.Lingue.First(l => l.Lingua.Codice == "de");
-        nuove = de.Grammatica - de.GrammaticaIniziate;
-        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count(e => e.Stato is not null);
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Articolo, TipoCarta.Genere]))
+            .Count(e => e.Stato is not null);
     }
 }

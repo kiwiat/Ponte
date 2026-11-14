@@ -131,13 +131,16 @@ public class StudioServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Le_frasi_passano_dal_completamento_alla_produzione()
+    public async Task Le_frasi_passano_da_completamento_e_ascolto_alla_produzione()
     {
         var frase = new Carta { Id = "f", Lingua = "de", Testo = "Ich hätte gern einen Kaffee.", Traduzione = "", Tipo = TipoCarta.Frase };
         frase.Stati.Add(new StatoCarta { CartaId = "f", Direzione = Direzione.Riconoscimento, Intervallo = 10 });
         Assert.Equal(Direzione.Completamento, StudioService.ProssimaDirezioneAttiva(frase, 7));
 
         frase.Stati.Add(new StatoCarta { CartaId = "f", Direzione = Direzione.Completamento, Intervallo = 1 });
+        Assert.Equal(Direzione.Ascolto, StudioService.ProssimaDirezioneAttiva(frase, 7));
+
+        frase.Stati.Add(new StatoCarta { CartaId = "f", Direzione = Direzione.Ascolto, Intervallo = 1 });
         Assert.Null(StudioService.ProssimaDirezioneAttiva(frase, 7));
 
         frase.Stati[1].Intervallo = 4;

@@ -31,18 +31,29 @@ public class GrammaticaTests
     {
         var carte = ImportMazzi.Leggi(Path.Combine(Cartelle.Progetto(), "Mazzi"))
             .SelectMany(m => m.Contenuto.Carte)
-            .Where(c => c.Tipo is "articolo" or "genere")
+            .Where(c => c.Tipo is "articolo" or "genere" or "verbo")
             .ToList();
 
-        Assert.True(carte.Count >= 100);
+        Assert.True(carte.Count >= 150);
         foreach (var c in carte)
         {
-            var tipo = c.Tipo == "genere" ? TipoCarta.Genere : TipoCarta.Articolo;
+            var tipo = c.Tipo switch { "genere" => TipoCarta.Genere, "verbo" => TipoCarta.Verbo, _ => TipoCarta.Articolo };
             var risposta = c.Cloze ?? c.Testo.Split(' ')[0];
-            var opzioni = Grammatica.Opzioni(tipo, risposta);
+            var carta = new Carta { Id = c.Id, Lingua = "de", Testo = c.Testo, Traduzione = c.Traduzione, Tipo = tipo,
+                Cloze = c.Cloze ?? (tipo == TipoCarta.Genere ? risposta : null), Opzioni = c.Opzioni is null ? null : string.Join("|", c.Opzioni) };
+            Assert.Equal(risposta, Completamento.Buca(carta).Nascosta);
+            var opzioni = Grammatica.Opzioni(carta, risposta);
             Assert.True(opzioni.Count >= 3, $"{c.Id}: «{risposta}» non è un articolo riconosciuto");
             Assert.Contains(risposta, opzioni);
             Assert.False(string.IsNullOrWhiteSpace(c.Note), $"{c.Id}: manca la regola");
         }
+    }
+
+    [Fact]
+    public void Le_opzioni_dei_verbi_sono_quelle_del_mazzo_in_ordine_alfabetico()
+    {
+        var carta = new Carta { Id = "v", Lingua = "de", Testo = "Du sprichst gut.", Traduzione = "", Tipo = TipoCarta.Verbo,
+            Cloze = "sprichst", Opzioni = "spricht|sprichst|sprechen|sprechst" };
+        Assert.Equal(["sprechen", "sprechst", "sprichst", "spricht"], Grammatica.Opzioni(carta, "sprichst"));
     }
 }

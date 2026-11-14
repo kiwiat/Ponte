@@ -27,7 +27,7 @@ else
         </div>
     </section>
 
-    @if (sessioneInCorso is not null || shadowingInCorso || conversazioneInCorso)
+    @if (sessioneInCorso is not null || shadowingInCorso || conversazioneInCorso || iaInCorso)
     {
         <section class="scheda in-corso-box">
             <h2>⏳ Hai iniziato e non hai finito</h2>
@@ -44,6 +44,10 @@ else
                 @if (conversazioneInCorso)
                 {
                     <a class="pulsante primario" href="conversazione">Riprendi il dialogo</a>
+                }
+                @if (iaInCorso)
+                {
+                    <a class="pulsante primario" href="ia">Incolla il resoconto dell'IA</a>
                 }
             </div>
         </section>
@@ -75,8 +79,8 @@ else
                 <div><strong>Shadowing</strong> <span class="tenue">@minutiShadowing di @imp.MinutiShadowing min</span></div>
             </li>
             <li class="@(piano.SecondiConversazione > 0 ? "fatto" : "")">
-                <span>@(conversazioneInCorso ? "⏳" : piano.SecondiConversazione > 0 ? "✅" : "▫️")</span>
-                <div><strong>Conversazione</strong> <span class="tenue">facoltativa · @(piano.SecondiConversazione / 60) min</span></div>
+                <span>@(conversazioneInCorso || iaInCorso ? "⏳" : piano.SecondiConversazione > 0 ? "✅" : "▫️")</span>
+                <div><strong>Conversazione</strong> <span class="tenue">facoltativa, dialoghi o IA · @(piano.SecondiConversazione / 60) min</span></div>
             </li>
         </ul>
 
@@ -113,10 +117,20 @@ else
                 <strong>Produzione</strong>
                 <span class="tenue">@(attive == 0 ? $"Si sblocca quando una carta arriva a {imp.GiorniPerProduzione} giorni di intervallo." : $"{attive} carte: dall'italiano a {attiva.Nome.ToLower()} e frasi da completare.")</span>
             </a>
+            <a class="scheda attivita-voce" href="ia">
+                <span class="icona">🤖</span>
+                <strong>Sessione con l'IA</strong>
+                <span class="tenue">Conversa con Claude o la tua IA: Ponte prepara il prompt con i tuoi progressi e trasforma il resoconto in carte.</span>
+            </a>
             <a class="scheda attivita-voce" href="grammatica">
                 <span class="icona">📏</span>
                 <strong>Articoli tedeschi</strong>
-                <span class="tenue">der/die/das/den/dem: tabelle, trucchi e carte per allenare casi e genere.@(grammatica > 0 ? $" {grammatica} da ripassare." : "")</span>
+                <span class="tenue">der/die/das/den/dem: tabelle, trucchi e carte su casi e genere.@(grammatica > 0 ? $" {grammatica} da ripassare." : "")</span>
+            </a>
+            <a class="scheda attivita-voce" href="verbi">
+                <span class="icona">🔁</span>
+                <strong>Verbi tedeschi</strong>
+                <span class="tenue">Coniugazioni, verbi separabili, passato con haben o sein, posizione del verbo.</span>
             </a>
             <a class="scheda attivita-voce" href="shadowing">
                 <span class="icona">🎧</span>
@@ -148,7 +162,7 @@ else
     private Livello? livello;
     private int daRipassare, attive, grammatica;
     private StatoSessione? sessioneInCorso;
-    private bool shadowingInCorso, conversazioneInCorso;
+    private bool shadowingInCorso, conversazioneInCorso, iaInCorso;
     private (string Titolo, string Perche, string Azione, string Link) suggerimento;
 
     protected override async Task OnInitializedAsync() => await Carica();
@@ -160,11 +174,12 @@ else
         livello = await Studio.LivelloAsync(imp.LinguaAttiva);
         daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Ripasso)).Count;
         attive = (await Studio.CostruisciSessioneAsync(ModoSessione.Attive)).Count;
-        grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count(e => e.Stato is not null);
+        grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Articolo, TipoCarta.Genere])).Count(e => e.Stato is not null);
         sessioneInCorso = await Esercizi.LeggiAsync<StatoSessione>(EserciziInCorso.Sessione) is { Coda.Count: > 0 } s ? s : null;
         var tipi = await Esercizi.TipiAsync();
         shadowingInCorso = tipi.Contains(EserciziInCorso.Shadowing);
         conversazioneInCorso = tipi.Contains(EserciziInCorso.Conversazione);
+        iaInCorso = tipi.Contains(EserciziInCorso.SessioneIA);
         suggerimento = Suggerisci();
     }
 
@@ -180,6 +195,10 @@ else
             return ("Finisci lo shadowing",
                 "L'hai iniziato: completa i minuti di oggi, ripartendo dalla stessa frase.",
                 "Riprendi", "shadowing");
+        if (iaInCorso)
+            return ("Chiudi la sessione con l'IA",
+                "Hai preparato il prompt: quando hai finito di conversare, incolla il resoconto per salvare errori e frasi nuove.",
+                "Riprendi", "ia");
         if (conversazioneInCorso)
             return ("Finisci il dialogo",
                 "Sei a metà di un dialogo: riprendilo dalla stessa battuta.",
@@ -193,9 +212,9 @@ else
                 "Le carte sono fatte: qualche minuto ad alta voce trasforma le frasi che riconosci in frasi che sai dire.",
                 "Shadowing", "shadowing");
         if (p.SecondiConversazione == 0)
-            return ("Prova un dialogo",
-                "Hai finito la routine! Un dialogo ti fa usare le frasi in un contesto, come in una vera conversazione.",
-                "Conversazione", "conversazione");
+            return ("Ora conversa",
+                "Hai finito la routine! Un dialogo guidato, o una sessione con l'IA, ti fa usare le frasi in una conversazione vera.",
+                "Sessione con l'IA", "ia");
         return ("Routine completata, bravo!",
             "Se hai ancora voglia, ascolta qualcosa al tuo livello: l'input comprensibile è il carburante della lingua.",
             "Risorse", "risorse");

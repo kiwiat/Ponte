@@ -1,0 +1,412 @@
+@page "/ia"
+@inject StudioService Studio
+@inject SessioniIA Sessioni
+@inject EserciziInCorso Esercizi
+@inject IJSRuntime JS
+
+<PageTitle>Sessione con l'IA · Ponte</PageTitle>
+
+<h1>🤖 Sessione con l'IA</h1>
+<p class="tenue">Conversa con <strong>Claude</strong> (o con la tua IA preferita) usando il tuo abbonamento, senza costi in più.
+    Ponte prepara un prompt su misura con i tuoi progressi; tu parli o scrivi; alla fine incolli qui il resoconto e Ponte trasforma errori e frasi nuove in carte.</p>
+
+@if (profilo is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    <section class="scheda profilo-ia">
+        <div class="titolo-lingua">
+            <h2>@profilo.Lingua.Bandiera I tuoi progressi in @profilo.Lingua.Nome.ToLower()</h2>
+            <span class="livello">Livello stimato <strong>@profilo.Livello.Codice</strong> · @profilo.Livello.Descrizione</span>
+        </div>
+        <div class="numeri-ia">
+            <div><strong>@profilo.ParoleSicure</strong><span>parole e frasi sicure</span></div>
+            <div><strong>@profilo.CarteViste</strong><span>carte viste</span></div>
+            <div><strong>@(profilo.Ritenzione is { } r ? $"{r}%" : "—")</strong><span>ritenzione 30 giorni</span></div>
+            @if (profilo.Lingua.Codice == "de")
+            {
+                <div><strong>@(profilo.PrecisioneArticoli is { } a ? $"{a}%" : "—")</strong><span>articoli giusti</span></div>
+                <div><strong>@(profilo.PrecisioneVerbi is { } v ? $"{v}%" : "—")</strong><span>verbi giusti</span></div>
+            }
+            <div><strong>@profilo.SessioniFatte</strong><span>sessioni con l'IA</span></div>
+        </div>
+        <p class="tenue piccolo">Tutto questo finisce nel prompt: l'IA parlerà al tuo livello, userà le @profilo.InStudio.Count parole che stai imparando e terrà d'occhio le @profilo.Difficili.Count più difficili@(profilo.ErroriUltimaSessione.Count > 0 ? " e gli errori dell'ultima volta" : "").</p>
+    </section>
+
+    @switch (fase)
+    {
+        case Fase.Prepara:
+            <section class="scheda">
+                <h2>1. Che sessione vuoi fare?</h2>
+                <div class="modulo">
+                    <label>Lingua
+                        <select @bind="lingua" @bind:after="CambiaLingua">
+                            @foreach (var l in Lingue.Tutte)
+                            {
+                                <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+                            }
+                        </select>
+                    </label>
+                    <div class="scelte-ia">
+                        @foreach (var t in Enum.GetValues<TipoSessioneIA>())
+                        {
+                            var tipoScelto = t;
+                            <button class="scelta-ia @(tipo == tipoScelto ? "attiva" : "")" @onclick="() => tipo = tipoScelto">
+                                <strong>@Icona(tipoScelto) @SessioniIA.Etichetta(tipoScelto)</strong>
+                                <small>@Spiegazione(tipoScelto)</small>
+                            </button>
+                        }
+                    </div>
+                    @if (tipo == TipoSessioneIA.GiocoDiRuolo)
+                    {
+                        <label>Scena
+                            <select @bind="scena">
+                                @foreach (var s in SessioniIA.GiochiDiRuolo)
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                                <option value="">Un'altra scena…</option>
+                            </select>
+                        </label>
+                        @if (string.IsNullOrEmpty(scena))
+                        {
+                            <label>Descrivi la scena
+                                <input @bind="temaLibero" placeholder="Es. compro un biglietto del treno ma ho perso la coincidenza" />
+                            </label>
+                        }
+                    }
+                    @if (tipo == TipoSessioneIA.Discussione)
+                    {
+                        <label>Tema
+                            <input @bind="temaLibero" placeholder="Es. lavorare da casa: pro e contro" />
+                        </label>
+                    }
+                    <div class="riga">
+                        <label>Durata
+                            <select @bind="minuti">
+                                <option value="10">10 minuti</option>
+                                <option value="15">15 minuti</option>
+                                <option value="20">20 minuti</option>
+                                <option value="30">30 minuti</option>
+                            </select>
+                        </label>
+                        <label>Come
+                            <select @bind="aVoce">
+                                <option value="true">🎙 A voce (modalità vocale)</option>
+                                <option value="false">⌨️ Scrivendo</option>
+                            </select>
+                        </label>
+                    </div>
+                    @if (errore is not null)
+                    {
+                        <p class="avviso">@errore</p>
+                    }
+                    <button class="pulsante primario grande" @onclick="Prepara">Prepara il prompt</button>
+                </div>
+            </section>
+            break;
+
+        case Fase.Conversa:
+            <section class="scheda">
+                <h2>2. Copia il prompt e conversa</h2>
+                <p class="tenue piccolo">@SessioniIA.Etichetta(stato!.Opzioni.Tipo)@(stato.Opzioni.Tema is { } tm ? $" · {tm}" : "") · @stato.Opzioni.Minuti minuti · @(stato.Opzioni.AVoce ? "a voce" : "scrivendo")</p>
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Copia">📋 @(copiato ? "Copiato ✓" : "Copia il prompt")</button>
+                    <a class="pulsante" href="https://claude.ai/new" target="_blank" rel="noopener">Apri Claude ↗</a>
+                    <button class="pulsante fantasma piccolo" @onclick="() => mostraPrompt = !mostraPrompt">@(mostraPrompt ? "Nascondi" : "Mostra") il prompt</button>
+                </div>
+                @if (mostraPrompt)
+                {
+                    <textarea class="prompt" readonly rows="14">@stato.Prompt</textarea>
+                }
+                <ol class="passi-ia">
+                    <li>Incolla il prompt in una <strong>nuova chat</strong> di Claude (o della tua IA).</li>
+                    @if (stato.Opzioni.AVoce)
+                    {
+                        <li>Poi attiva la <strong>modalità vocale</strong> dell'app (l'icona della voce accanto al campo di testo) e parla.</li>
+                    }
+                    <li>Bloccato? Di' o scrivi <strong>"aiuto"</strong>. Per chiudere: <strong>"FINE"</strong>, e l'IA scrive il resoconto.</li>
+                    <li>Copia il resoconto (tutto il testo tra <code>=== PONTE REPORT ===</code> e <code>=== FINE REPORT ===</code>) e incollalo qui sotto.</li>
+                </ol>
+            </section>
+
+            <section class="scheda">
+                <h2>3. Incolla il resoconto</h2>
+                <textarea class="resoconto" rows="10" @bind="resoconto" @bind:event="oninput" placeholder="=== PONTE REPORT ===&#10;LINGUA: de&#10;ERRORI:&#10;- detto: … | corretto: … | traduzione: … | regola: …&#10;…"></textarea>
+                @if (errore is not null)
+                {
+                    <p class="avviso">@errore</p>
+                }
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Leggi" disabled="@string.IsNullOrWhiteSpace(resoconto)">Leggi il resoconto</button>
+                    <button class="pulsante fantasma" @onclick="Annulla">Annulla la sessione</button>
+                </div>
+                <p class="tenue piccolo">Finché non incolli il resoconto la sessione resta in corso: puoi chiudere Ponte e tornare qui dopo.</p>
+            </section>
+            break;
+
+        case Fase.Rivedi:
+            <section class="scheda">
+                <h2>Il resoconto</h2>
+                @if (letto!.Errori.Count > 0)
+                {
+                    <h3>❌ Errori (@letto.Errori.Count)</h3>
+                    <ul class="voci-ia">
+                        @for (var i = 0; i < letto.Errori.Count; i++)
+                        {
+                            var e = letto.Errori[i];
+                            var indice = i;
+                            <li>
+                                <label class="spunta"><input type="checkbox" checked="@sceltiErrori[indice]" @onchange="ev => sceltiErrori[indice] = (bool)ev.Value!" /></label>
+                                <div>
+                                    <p><s class="tenue">@e.Detto</s> → <strong>@e.Corretto</strong></p>
+                                    @if (e.Traduzione is not null)
+                                    {
+                                        <p class="tenue piccolo">@e.Traduzione</p>
+                                    }
+                                    @if (e.Regola is not null)
+                                    {
+                                        <p class="regola-breve">📏 @e.Regola</p>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (letto.Frasi.Count > 0)
+                {
+                    <h3>💬 Frasi utili (@letto.Frasi.Count)</h3>
+                    <ul class="voci-ia">
+                        @for (var i = 0; i < letto.Frasi.Count; i++)
+                        {
+                            var f = letto.Frasi[i];
+                            var indice = i;
+                            <li>
+                                <label class="spunta"><input type="checkbox" checked="@sceltiFrasi[indice]" @onchange="ev => sceltiFrasi[indice] = (bool)ev.Value!" /></label>
+                                <div><strong>@f.Testo</strong> <span class="tenue">@f.Traduzione</span></div>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (letto.Parole.Count > 0)
+                {
+                    <h3>🔤 Parole (@letto.Parole.Count)</h3>
+                    <ul class="voci-ia">
+                        @for (var i = 0; i < letto.Parole.Count; i++)
+                        {
+                            var w = letto.Parole[i];
+                            var indice = i;
+                            <li>
+                                <label class="spunta"><input type="checkbox" checked="@sceltiParole[indice]" @onchange="ev => sceltiParole[indice] = (bool)ev.Value!" /></label>
+                                <div><strong>@w.Testo</strong> <span class="tenue">@w.Traduzione</span></div>
+                            </li>
+                        }
+                    </ul>
+                }
+                @if (letto.DaMigliorare.Count > 0)
+                {
+                    <h3>🎯 Da migliorare</h3>
+                    <ul class="consigli-ia">
+                        @foreach (var c in letto.DaMigliorare)
+                        {
+                            <li>@c</li>
+                        }
+                    </ul>
+                }
+                <div class="riga">
+                    <label>Quanto è durata? (minuti)
+                        <input type="number" min="1" max="180" @bind="minutiEffettivi" />
+                    </label>
+                </div>
+                <p class="tenue piccolo">Le voci spuntate diventano carte tue: entrano prima delle altre nuove, gli errori con la regola come nota. Quelle che hai già vengono saltate.</p>
+                <div class="riga">
+                    <button class="pulsante primario" @onclick="Salva">Salva e aggiungi @Selezionate carte</button>
+                    <button class="pulsante fantasma" @onclick="() => fase = Fase.Conversa">← Modifica il testo incollato</button>
+                </div>
+            </section>
+            break;
+
+        case Fase.Fatto:
+            <section class="scheda fine">
+                <div class="grande-emoji">🎉</div>
+                <h2>Sessione salvata</h2>
+                <p>@aggiunte @(aggiunte == 1 ? "carta aggiunta" : "carte aggiunte"): le trovi tra le nuove già dalla prossima sessione. Il tempo conta come conversazione di oggi.</p>
+                <div class="azioni-fine">
+                    <button class="pulsante primario" @onclick="Nuova">Un'altra sessione</button>
+                    <a class="pulsante" href="">Torna a Oggi</a>
+                </div>
+            </section>
+            break;
+    }
+
+    @if (storico.Count > 0)
+    {
+        <section class="scheda">
+            <h2>Le tue sessioni</h2>
+            <ul class="elenco-carte">
+                @foreach (var s in storico)
+                {
+                    <li>
+                        <div>
+                            <strong>@Lingue.Da(s.Lingua).Bandiera @s.Tipo</strong>
+                            <span class="tenue">@s.Data.ToString("ddd d MMM, HH:mm")@(s.Tema is not null ? $" · {s.Tema}" : "")</span>
+                        </div>
+                        <div class="azioni">
+                            <span class="etichetta">@s.Minuti min</span>
+                            <span class="etichetta @(s.Errori == 0 ? "consolidata" : "errore")">@s.Errori errori</span>
+                            <span class="etichetta">+@s.CarteAggiunte carte</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}
+
+@code {
+    private enum Fase { Prepara, Conversa, Rivedi, Fatto }
+
+    private Fase fase = Fase.Prepara;
+    private ProfiloStudio? profilo;
+    private string lingua = "de";
+    private TipoSessioneIA tipo = TipoSessioneIA.Libera;
+    private string scena = SessioniIA.GiochiDiRuolo[0];
+    private string temaLibero = "";
+    private int minuti = 15, minutiEffettivi = 15, aggiunte;
+    private bool aVoce = true, copiato, mostraPrompt;
+    private string? errore, resoconto;
+    private StatoSessioneIA? stato;
+    private ResocontoIA? letto;
+    private bool[] sceltiErrori = [], sceltiFrasi = [], sceltiParole = [];
+    private List<SessioneIA> storico = [];
+
+    private int Selezionate => sceltiErrori.Count(x => x) + sceltiFrasi.Count(x => x) + sceltiParole.Count(x => x);
+
+    protected override async Task OnInitializedAsync()
+    {
+        lingua = (await Studio.ImpostazioniAsync()).LinguaAttiva;
+
+        // Una sessione preparata e non chiusa si riprende dal passo 2.
+        stato = await Esercizi.LeggiAsync<StatoSessioneIA>(EserciziInCorso.SessioneIA);
+        if (stato is not null)
+        {
+            lingua = stato.Opzioni.Lingua;
+            minutiEffettivi = stato.Opzioni.Minuti;
+            fase = Fase.Conversa;
+        }
+
+        profilo = await Sessioni.ProfiloAsync(lingua);
+        storico = await Sessioni.StoricoAsync();
+    }
+
+    private async Task CambiaLingua() => profilo = await Sessioni.ProfiloAsync(lingua);
+
+    private async Task Prepara()
+    {
+        errore = null;
+        string? tema = tipo switch
+        {
+            TipoSessioneIA.GiocoDiRuolo => string.IsNullOrWhiteSpace(scena) ? temaLibero.Trim() : scena,
+            TipoSessioneIA.Discussione => temaLibero.Trim(),
+            _ => null,
+        };
+        if (tipo is TipoSessioneIA.GiocoDiRuolo or TipoSessioneIA.Discussione && string.IsNullOrWhiteSpace(tema))
+        {
+            errore = tipo == TipoSessioneIA.Discussione ? "Scrivi il tema della discussione." : "Descrivi la scena.";
+            return;
+        }
+
+        var opzioni = new OpzioniSessioneIA(lingua, tipo, tema, minuti, aVoce);
+        profilo = await Sessioni.ProfiloAsync(lingua);
+        stato = new StatoSessioneIA(opzioni, SessioniIA.Prompt(profilo, opzioni));
+        await Esercizi.SalvaAsync(EserciziInCorso.SessioneIA, stato);
+        minutiEffettivi = minuti;
+        copiato = false;
+        fase = Fase.Conversa;
+        await Copia();
+    }
+
+    private async Task Copia()
+    {
+        await using var modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+        copiato = await modulo.InvokeAsync<bool>("copia", stato!.Prompt);
+        if (!copiato) mostraPrompt = true; // il browser non ha permesso la copia: si seleziona a mano
+    }
+
+    private void Leggi()
+    {
+        errore = null;
+        letto = SessioniIA.LeggiResoconto(resoconto ?? "");
+        if (!letto.Trovato || letto.Vuoto)
+        {
+            errore = letto.Trovato
+                ? "Il resoconto è vuoto: forse l'IA non ha seguito il formato. Chiedile di riscriverlo \"esattamente nel formato richiesto\"."
+                : "Non trovo il resoconto. Incolla il testo tra === PONTE REPORT === e === FINE REPORT === (se manca, scrivi FINE all'IA).";
+            return;
+        }
+        if (letto.Lingua is { } l && l != stato!.Opzioni.Lingua)
+            errore = $"Attenzione: il resoconto dice lingua \"{l}\", la sessione era in {Lingue.Da(stato.Opzioni.Lingua).Nome.ToLower()}.";
+
+        sceltiErrori = letto.Errori.Select(_ => true).ToArray();
+        sceltiFrasi = letto.Frasi.Select(_ => true).ToArray();
+        sceltiParole = letto.Parole.Select(_ => true).ToArray();
+        fase = Fase.Rivedi;
+    }
+
+    private async Task Salva()
+    {
+        var l = stato!.Opzioni.Lingua;
+        var carte = new List<NuovaCartaDati>();
+        for (var i = 0; i < letto!.Errori.Count; i++)
+        {
+            if (!sceltiErrori[i]) continue;
+            var e = letto.Errori[i];
+            var nota = $"Il tuo errore in conversazione: «{e.Detto}».{(e.Regola is null ? "" : $" {e.Regola}")}";
+            carte.Add(new NuovaCartaDati(l, e.Corretto, e.Traduzione ?? e.Corretto, TipoCarta.Frase, null, nota));
+        }
+        for (var i = 0; i < letto.Frasi.Count; i++)
+            if (sceltiFrasi[i]) carte.Add(new NuovaCartaDati(l, letto.Frasi[i].Testo, letto.Frasi[i].Traduzione, TipoCarta.Frase, null, "Dalla sessione con l'IA"));
+        for (var i = 0; i < letto.Parole.Count; i++)
+            if (sceltiParole[i]) carte.Add(new NuovaCartaDati(l, letto.Parole[i].Testo, letto.Parole[i].Traduzione, TipoCarta.Parola, null, "Dalla sessione con l'IA"));
+
+        aggiunte = await Sessioni.SalvaAsync(stato.Opzioni, resoconto!, letto, minutiEffettivi, carte);
+        await Esercizi.ChiudiAsync(EserciziInCorso.SessioneIA);
+        storico = await Sessioni.StoricoAsync();
+        profilo = await Sessioni.ProfiloAsync(l);
+        fase = Fase.Fatto;
+    }
+
+    private async Task Annulla()
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", "Annulli questa sessione con l'IA? Non risulterà fatta.")) return;
+        await Esercizi.ChiudiAsync(EserciziInCorso.SessioneIA);
+        Nuova();
+    }
+
+    private void Nuova()
+    {
+        stato = null;
+        letto = null;
+        resoconto = null;
+        errore = null;
+        fase = Fase.Prepara;
+    }
+
+    private static string Icona(TipoSessioneIA t) => t switch
+    {
+        TipoSessioneIA.Giornata => "📅",
+        TipoSessioneIA.GiocoDiRuolo => "🎭",
+        TipoSessioneIA.Discussione => "⚖️",
+        _ => "☕",
+    };
+
+    private static string Spiegazione(TipoSessioneIA t) => t switch
+    {
+        TipoSessioneIA.Giornata => "Racconta cosa hai fatto e cosa farai: il lessico di tutti i giorni.",
+        TipoSessioneIA.GiocoDiRuolo => "Una situazione reale: l'IA fa l'altra persona.",
+        TipoSessioneIA.Discussione => "Dai la tua opinione su un tema: per allenare frasi più lunghe.",
+        _ => "L'IA sceglie un argomento e ti fa domande.",
+    };
+}

@@ -24,6 +24,7 @@ public class EserciziInCorso(IDbContextFactory<PonteDb> fabbrica, TimeProvider o
     public const string Sessione = "sessione";
     public const string Shadowing = "shadowing";
     public const string Conversazione = "conversazione";
+    public const string SessioneIA = "ia";
 
     private DateOnly Oggi => DateOnly.FromDateTime(orologio.GetLocalNow().DateTime);
 

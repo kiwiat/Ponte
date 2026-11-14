@@ -167,3 +167,15 @@ export function disattivaScorciatoie() {
   if (gestore) document.removeEventListener('keydown', gestore);
   gestore = null;
 }
+
+// ---------- Appunti ----------
+
+/** Copia il testo negli appunti; restituisce false se il browser non lo permette. */
+export async function copia(testo) {
+  try {
+    await navigator.clipboard.writeText(testo);
+    return true;
+  } catch {
+    return false;
+  }
+}

@@ -134,11 +134,12 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             giorno?.SecondiStudio ?? 0, giorno?.SecondiShadowing ?? 0, giorno?.SecondiConversazione ?? 0);
     }
 
-    public async Task<List<ElementoSessione>> CostruisciSessioneAsync(ModoSessione modo = ModoSessione.Giorno)
+    /// <param name="tipiGrammatica">Nella modalità grammatica, solo questi tipi di carta (es. solo i verbi).</param>
+    public async Task<List<ElementoSessione>> CostruisciSessioneAsync(ModoSessione modo = ModoSessione.Giorno, TipoCarta[]? tipiGrammatica = null)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
         var imp = await LeggiImpostazioni(db);
-        var c = await Componi(db, imp, modo);
+        var c = await Componi(db, imp, modo, tipiGrammatica);
 
         // Le carte nuove in mezzo ai ripassi (una ogni tre), poi produzione, poi l'altra lingua.
         var sessione = new List<ElementoSessione>();
@@ -162,7 +163,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         List<ElementoSessione> NuoveGrammatica,
         List<ElementoSessione> Manutenzione);
 
-    private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo)
+    private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo, TipoCarta[]? tipiGrammatica = null)
     {
         var oggi = Oggi;
         // La grammatica esiste solo per il tedesco: si allena anche quando il focus è sul francese.
@@ -179,8 +180,9 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             .ToList();
 
         var ripassi = InScadenza(attiva);
-        if (modo == ModoSessione.Attive) ripassi = ripassi.Where(e => e.Direzione is Direzione.Produzione or Direzione.Completamento).ToList();
-        if (modo == ModoSessione.Grammatica) ripassi = ripassi.Where(e => e.Direzione == Direzione.Grammatica).ToList();
+        if (modo == ModoSessione.Attive) ripassi = ripassi.Where(e => e.Direzione is Direzione.Produzione or Direzione.Completamento or Direzione.Ascolto).ToList();
+        if (modo == ModoSessione.Grammatica)
+            ripassi = ripassi.Where(e => e.Direzione == Direzione.Grammatica && (tipiGrammatica is null || tipiGrammatica.Contains(e.Carta.Tipo))).ToList();
         if (modo == ModoSessione.Nuove) ripassi = [];
 
         var nuove = new List<ElementoSessione>();
@@ -199,7 +201,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         var nuoveAttive = new List<ElementoSessione>();
         if (modo is ModoSessione.Giorno or ModoSessione.Attive)
         {
-            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione is Direzione.Produzione or Direzione.Completamento);
+            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione is Direzione.Produzione or Direzione.Completamento or Direzione.Ascolto);
             var quante = modo == ModoSessione.Attive ? imp.NuoveAttivePerGiorno : Math.Max(0, imp.NuoveAttivePerGiorno - giaFatte);
             nuoveAttive = carte
                 .Where(c => c.Lingua == attiva)
@@ -218,7 +220,8 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
                 ? Math.Max(10, imp.NuoveGrammaticaPerGiorno)
                 : Math.Max(0, imp.NuoveGrammaticaPerGiorno - giaFatte);
             nuoveGrammatica = carte
-                .Where(c => c.Lingua == attiva && c.DiGrammatica && c.StatoDi(Direzione.Grammatica) is null)
+                .Where(c => c.Lingua == attiva && c.DiGrammatica && c.StatoDi(Direzione.Grammatica) is null
+                            && (tipiGrammatica is null || tipiGrammatica.Contains(c.Tipo)))
                 .OrderBy(c => c.Ordine).ThenBy(c => c.Mazzo)
                 .Take(quante)
                 .Select(c => new ElementoSessione(c, Direzione.Grammatica))
@@ -247,8 +250,11 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
 
         if (carta.Tipo == TipoCarta.Frase)
         {
+            // Frasi: prima completare (scrivere la parola mancante), poi capirle solo ascoltando,
+            // e quando il completamento è solido dirle partendo dall'italiano.
             var completamento = carta.StatoDi(Direzione.Completamento);
             if (completamento is null) return Direzione.Completamento;
+            if (carta.StatoDi(Direzione.Ascolto) is null) return Direzione.Ascolto;
             if (completamento.Intervallo < GiorniCompletamentoPerProduzione) return null;
         }
 

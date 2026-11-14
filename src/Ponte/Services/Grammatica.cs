@@ -14,6 +14,15 @@ public static class Grammatica
     private static readonly string[] Generi = ["der", "die", "das"];
 
     /// <summary>
+    /// Le alternative per una carta: quelle scritte nel mazzo (verbi) in ordine alfabetico,
+    /// altrimenti quelle della famiglia di articoli della risposta.
+    /// </summary>
+    public static IReadOnlyList<string> Opzioni(Carta carta, string risposta) =>
+        carta.Opzioni is { Length: > 0 } scritte
+            ? scritte.Split('|').Distinct().Order(StringComparer.Create(new System.Globalization.CultureInfo("de-DE"), true)).ToList()
+            : Opzioni(carta.Tipo, risposta);
+
+    /// <summary>
     /// Le alternative tra cui scegliere, della stessa famiglia della risposta giusta,
     /// con la maiuscola se la risposta è a inizio frase.
     /// </summary>

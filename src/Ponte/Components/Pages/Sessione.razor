@@ -87,6 +87,23 @@ else
                 <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
                 break;
 
+            case Direzione.Ascolto:
+                @if (!rivelata)
+                {
+                    <div class="fronte ascolto">🎧</div>
+                    <div class="controlli">
+                        <button class="pulsante primario" @onclick="Ascolta" title="Riascolta (tasto A)">🔊 Riascolta</button>
+                        <button class="pulsante" @onclick="AscoltaLento">🐢 Lento</button>
+                    </div>
+                    <p class="suggerimento">Solo con le orecchie: cosa dice? Prova a ripeterlo e a tradurlo, poi gira la carta.</p>
+                }
+                else
+                {
+                    <div class="fronte" lang="@carta.Lingua"><TestoCarta Carta="carta" /></div>
+                    <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+                }
+                break;
+
             case Direzione.Produzione:
                 <div class="fronte italiano">@carta.Traduzione</div>
                 @if (!rivelata)
@@ -123,7 +140,12 @@ else
                             <button class="pulsante opzione" @onclick="() => Scegli(opzione)">@opzione <kbd>@(i + 1)</kbd></button>
                         }
                     </div>
-                    <p class="suggerimento">@(carta.Tipo == TipoCarta.Genere ? "Che genere ha? Guarda la desinenza." : "Quale articolo ci va? Pensa al caso: chi fa, cosa, a chi, di chi.")</p>
+                    <p class="suggerimento">@(carta.Tipo switch
+                    {
+                        TipoCarta.Genere => "Che genere ha? Guarda la desinenza.",
+                        TipoCarta.Verbo => "Quale forma ci va? Pensa a chi fa l'azione e a dove sta il verbo.",
+                        _ => "Quale articolo ci va? Pensa al caso: chi fa, cosa, a chi, di chi.",
+                    })</p>
                 }
                 else
                 {
@@ -186,7 +208,7 @@ else
         else
         {
             <div class="retro">
-                @if (e.Direzione == Direzione.Riconoscimento)
+                @if (e.Direzione is Direzione.Riconoscimento or Direzione.Ascolto)
                 {
                     <p class="traduzione">@carta.Traduzione</p>
                 }
@@ -226,6 +248,16 @@ else
 @code {
     [SupplyParameterFromQuery(Name = "modo")] public string? ModoTesto { get; set; }
 
+    /// <summary>Nella modalità grammatica: "articoli" o "verbi" per allenarne solo una parte.</summary>
+    [SupplyParameterFromQuery(Name = "tema")] public string? Tema { get; set; }
+
+    private TipoCarta[]? TipiTema => Tema?.ToLowerInvariant() switch
+    {
+        "verbi" => [TipoCarta.Verbo],
+        "articoli" => [TipoCarta.Articolo, TipoCarta.Genere],
+        _ => null,
+    };
+
     private ModoSessione modo;
     private ModoSessione? modoRichiesto;
     private StatoSessione? altraInCorso;
@@ -259,7 +291,7 @@ else
         ModoSessione.Ripasso => "Solo ripasso",
         ModoSessione.Nuove => "Carte nuove",
         ModoSessione.Attive => "Produzione",
-        ModoSessione.Grammatica => "Articoli tedeschi",
+        ModoSessione.Grammatica => "Grammatica tedesca",
         _ => "Sessione del giorno",
     };
 
@@ -268,12 +300,14 @@ else
         TipoCarta.Frase => "Frase",
         TipoCarta.Articolo => "Articoli e casi",
         TipoCarta.Genere => "Genere",
+        TipoCarta.Verbo => "Verbi",
         _ => "Parola",
     };
 
     private static string NomeDirezione(Direzione d) => d switch
     {
         Direzione.Grammatica => "Grammatica",
+        Direzione.Ascolto => "Solo ascolto",
         Direzione.Produzione => "Italiano → lingua",
         Direzione.Completamento => "Completa",
         _ => "Lingua → italiano",
@@ -301,7 +335,7 @@ else
     private async Task Inizia(ModoSessione nuovo)
     {
         modo = nuovo;
-        coda = await Studio.CostruisciSessioneAsync(modo);
+        coda = await Studio.CostruisciSessioneAsync(modo, TipiTema);
         PreparaCarta();
         if (coda.Count == 0) await Finisci();
         else await SalvaProgresso();
@@ -362,7 +396,8 @@ else
         if (daLeggere)
         {
             daLeggere = false;
-            if (imp.LetturaAutomatica) await Ascolta();
+            // Nelle carte di solo ascolto l'audio è l'esercizio: parte sempre.
+            if (imp.LetturaAutomatica || Corrente.Direzione == Direzione.Ascolto) await Ascolta();
         }
     }
 
@@ -377,10 +412,10 @@ else
 
         anteprima = Pianificatore.Anteprima(e.Stato, Studio.Oggi, imp!);
         buca = e.Direzione is Direzione.Completamento or Direzione.Grammatica ? Completamento.Buca(e.Carta) : null;
-        opzioni = e.Direzione == Direzione.Grammatica ? Grammatica.Opzioni(e.Carta.Tipo, buca!.Nascosta) : [];
+        opzioni = e.Direzione == Direzione.Grammatica ? Grammatica.Opzioni(e.Carta, buca!.Nascosta) : [];
         scelta = null;
-        // Nel riconoscimento si ascolta subito; in produzione e completamento solo dopo aver risposto.
-        daLeggere = e.Direzione == Direzione.Riconoscimento;
+        // Nel riconoscimento e nell'ascolto si sente subito; in produzione e completamento solo dopo aver risposto.
+        daLeggere = e.Direzione is Direzione.Riconoscimento or Direzione.Ascolto;
         daFocalizzare = e.Direzione == Direzione.Completamento;
     }
 
@@ -388,6 +423,12 @@ else
     {
         if (modulo is not null && Corrente is not null)
             await modulo.InvokeVoidAsync("parla", Corrente.Carta.Testo, Corrente.Carta.Lingua, imp!.VelocitaVoce);
+    }
+
+    private async Task AscoltaLento()
+    {
+        if (modulo is not null && Corrente is not null)
+            await modulo.InvokeVoidAsync("parla", Corrente.Carta.Testo, Corrente.Carta.Lingua, 0.7);
     }
 
     private void Rivela()
@@ -467,7 +508,7 @@ else
                             && int.TryParse(t, out var n) && n >= 1 && n <= opzioni.Count:
                 Scegli(opzioni[n - 1]);
                 break;
-            case " " or "Enter" when !rivelata && Corrente.Direzione is Direzione.Riconoscimento or Direzione.Produzione:
+            case " " or "Enter" when !rivelata && Corrente.Direzione is Direzione.Riconoscimento or Direzione.Produzione or Direzione.Ascolto:
                 Rivela();
                 break;
             case "Enter" when !rivelata:

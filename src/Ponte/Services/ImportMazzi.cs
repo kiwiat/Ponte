@@ -6,7 +6,7 @@ namespace Ponte.Services;
 
 public record FileMazzo(string Lingua, string Nome, List<CartaMazzo> Carte);
 
-public record CartaMazzo(string Id, string Testo, string Traduzione, string? Tipo, string? Ponte, string? Note, string? Cloze);
+public record CartaMazzo(string Id, string Testo, string Traduzione, string? Tipo, string? Ponte, string? Note, string? Cloze, List<string>? Opzioni = null);
 
 /// <summary>
 /// Legge i mazzi JSON (Mazzi/*.json) e aggiorna le carte nel database.
@@ -42,6 +42,9 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
             {
                 if (string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Testo) || string.IsNullOrWhiteSpace(c.Traduzione))
                     throw new InvalidDataException($"{nome}.json: ogni carta deve avere id, testo e traduzione ({c.Id}).");
+                if (c.Tipo?.ToLowerInvariant() == "verbo"
+                    && (string.IsNullOrWhiteSpace(c.Cloze) || c.Opzioni is not { Count: >= 2 } || !c.Opzioni.Contains(c.Cloze)))
+                    throw new InvalidDataException($"{nome}.json: la carta {c.Id} è di tipo verbo: servono \"cloze\" e almeno due \"opzioni\" che lo contengano.");
                 if (c.Tipo?.ToLowerInvariant() == "articolo" && string.IsNullOrWhiteSpace(c.Cloze))
                     throw new InvalidDataException($"{nome}.json: la carta {c.Id} è di tipo articolo ma non dice quale parola nascondere (\"cloze\").");
                 if (!visti.TryAdd(c.Id, nome))
@@ -93,11 +96,13 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
                     "frase" => TipoCarta.Frase,
                     "articolo" => TipoCarta.Articolo,
                     "genere" => TipoCarta.Genere,
+                    "verbo" => TipoCarta.Verbo,
                     _ => TipoCarta.Parola,
                 };
                 carta.Ponte = string.IsNullOrWhiteSpace(c.Ponte) ? null : c.Ponte.Trim();
                 carta.Note = string.IsNullOrWhiteSpace(c.Note) ? null : c.Note.Trim();
                 carta.Cloze = string.IsNullOrWhiteSpace(c.Cloze) ? null : c.Cloze.Trim();
+                carta.Opzioni = c.Opzioni is { Count: > 0 } o ? string.Join("|", o.Select(x => x.Trim())) : null;
                 // Nelle carte di genere la parola da indovinare è l'articolo: "die Zeitung" → "die".
                 if (carta.Tipo == TipoCarta.Genere) carta.Cloze ??= carta.Testo.Split(' ')[0];
                 carta.Mazzo = nome;

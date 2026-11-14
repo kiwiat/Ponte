@@ -10,6 +10,7 @@ public class PonteDb(DbContextOptions<PonteDb> options) : DbContext(options)
     public DbSet<GiornoStudio> Giorni => Set<GiornoStudio>();
     public DbSet<Impostazioni> Impostazioni => Set<Impostazioni>();
     public DbSet<EsercizioInCorso> EserciziInCorso => Set<EsercizioInCorso>();
+    public DbSet<SessioneIA> SessioniIA => Set<SessioneIA>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

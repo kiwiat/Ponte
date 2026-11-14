@@ -293,3 +293,25 @@ th.g-der { color: var(--der); } th.g-die { color: var(--die); } th.g-das { color
 .in-corso-box { border-color: color-mix(in srgb, var(--accento) 60%, var(--bordo)); background: color-mix(in srgb, var(--accento) 10%, var(--scheda)); }
 .in-corso-box h2 { margin-bottom: .2rem; }
 .ripresa { font-size: .88rem; color: var(--v3); margin: .2rem 0 .4rem; }
+
+/* ---------- Sessione con l'IA ---------- */
+.numeri-ia { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; margin-bottom: .6rem; }
+.numeri-ia div { background: var(--sfondo); border-radius: 10px; padding: .6rem; display: grid; text-align: center; }
+.numeri-ia strong { font-size: 1.3rem; }
+.numeri-ia span { font-size: .75rem; color: var(--tenue); }
+.scelte-ia { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .5rem; }
+.scelta-ia { display: grid; gap: .2rem; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  background: var(--sfondo); border: 2px solid var(--bordo); border-radius: 12px; padding: .7rem .9rem; }
+.scelta-ia.attiva { border-color: var(--primario); background: color-mix(in srgb, var(--primario) 10%, var(--scheda)); }
+.scelta-ia small { color: var(--tenue); }
+textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--testo);
+  background: var(--sfondo); border: 1px solid var(--bordo); border-radius: 8px; padding: .6rem .7rem; margin: .6rem 0; resize: vertical; }
+.passi-ia { margin: .8rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: .92rem; }
+.voci-ia { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .4rem; }
+.voci-ia li { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; background: var(--sfondo); border-radius: 10px; padding: .55rem .7rem; }
+.voci-ia p { margin: 0; }
+.regola-breve { font-size: .85rem; margin-top: .2rem !important; }
+.consigli-ia { margin: 0 0 1rem; padding-left: 1.2rem; }
+.schede-grammatica { display: flex; gap: .4rem; margin-bottom: .6rem; }
+.fronte.ascolto { font-size: 3.2rem; margin: 1rem 0 .2rem; }
+.etichetta.direzione-4 { color: var(--t-conversazione); border-color: currentColor; }

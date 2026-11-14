@@ -10,6 +10,9 @@ public enum TipoCarta
 
     /// <summary>Grammatica: nome di cui indovinare il genere (der/die/das).</summary>
     Genere,
+
+    /// <summary>Grammatica: forma del verbo da scegliere tra le opzioni date nel mazzo.</summary>
+    Verbo,
 }
 
 /// <summary>
@@ -26,8 +29,11 @@ public enum Direzione
     /// <summary>Frase con una parola nascosta da scrivere.</summary>
     Completamento = 2,
 
-    /// <summary>Carte di grammatica: scegliere l'articolo giusto.</summary>
+    /// <summary>Carte di grammatica: scegliere l'articolo o la forma giusta.</summary>
     Grammatica = 3,
+
+    /// <summary>Solo ascolto: sento la frase senza vederla e devo capirla.</summary>
+    Ascolto = 4,
 }
 
 /// <summary>
@@ -50,6 +56,9 @@ public class Carta
     /// <summary>Parola da nascondere nel completamento; se manca la sceglie l'app.</summary>
     public string? Cloze { get; set; }
 
+    /// <summary>Carte a scelta (verbi): le alternative separate da "|", risposta giusta compresa.</summary>
+    public string? Opzioni { get; set; }
+
     public bool DaUtente { get; set; }
 
     /// <summary>Nome del file del mazzo, senza estensione.</summary>
@@ -62,7 +71,7 @@ public class Carta
 
     public StatoCarta? StatoDi(Direzione d) => Stati.FirstOrDefault(s => s.Direzione == d);
 
-    public bool DiGrammatica => Tipo is TipoCarta.Articolo or TipoCarta.Genere;
+    public bool DiGrammatica => Tipo is TipoCarta.Articolo or TipoCarta.Genere or TipoCarta.Verbo;
 
     /// <summary>La direzione con cui la carta si studia per prima.</summary>
     public Direzione DirezionePrincipale => DiGrammatica ? Direzione.Grammatica : Direzione.Riconoscimento;
@@ -117,6 +126,22 @@ public class GiornoStudio
     public int SecondiStudio { get; set; }
     public int SecondiShadowing { get; set; }
     public int SecondiConversazione { get; set; }
+}
+
+/// <summary>
+/// Una conversazione fatta con un'IA esterna (Claude o altre): il resoconto incollato in Ponte.
+/// </summary>
+public class SessioneIA
+{
+    public int Id { get; set; }
+    public DateTime Data { get; set; }
+    public required string Lingua { get; set; }
+    public required string Tipo { get; set; }
+    public string? Tema { get; set; }
+    public int Minuti { get; set; }
+    public int Errori { get; set; }
+    public int CarteAggiunte { get; set; }
+    public required string Resoconto { get; set; }
 }
 
 /// <summary>

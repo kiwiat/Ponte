@@ -1,0 +1,125 @@
+@page "/verbi"
+@inject StudioService Studio
+
+<PageTitle>Verbi · Ponte</PageTitle>
+
+<div class="schede-grammatica">
+    <a class="pulsante piccolo" href="grammatica">📏 Articoli</a>
+    <a class="pulsante piccolo primario" href="verbi">🔁 Verbi</a>
+</div>
+
+<h1>🔁 Verbi tedeschi</h1>
+<p class="tenue">Quattro cose da sapere: <strong>come si coniuga</strong>, <strong>dove va</strong> nella frase, <strong>quali si spezzano</strong> in due e <strong>come si fa il passato</strong>.</p>
+
+<div class="azioni-grammatica">
+    <a class="pulsante primario" href="sessione?modo=grammatica&tema=verbi">🎯 Allenati con le carte dei verbi@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+</div>
+
+<section class="scheda">
+    <h2>1. Il presente</h2>
+    <div class="tabelle">
+        <div>
+            <h3>Regolari: radice + desinenza</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th>wohnen</th><th>arbeiten</th></tr></thead>
+                <tbody>
+                    <tr><th>ich</th><td>wohn<b>e</b></td><td>arbeit<b>e</b></td></tr>
+                    <tr><th>du</th><td>wohn<b>st</b></td><td>arbeit<b>est</b></td></tr>
+                    <tr><th>er/sie/es</th><td>wohn<b>t</b></td><td>arbeit<b>et</b></td></tr>
+                    <tr><th>wir</th><td>wohn<b>en</b></td><td>arbeit<b>en</b></td></tr>
+                    <tr><th>ihr</th><td>wohn<b>t</b></td><td>arbeit<b>et</b></td></tr>
+                    <tr><th>sie/Sie</th><td>wohn<b>en</b></td><td>arbeit<b>en</b></td></tr>
+                </tbody>
+            </table>
+            <p class="tenue piccolo">Radice in -t o -d: si aggiunge una -e- (du arbeit<b>e</b>st). wir e sie/Sie sono sempre uguali all'infinito.</p>
+        </div>
+        <div>
+            <h3>I tre irregolari da sapere a memoria</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th>sein</th><th>haben</th><th>werden</th></tr></thead>
+                <tbody>
+                    <tr><th>ich</th><td>bin</td><td>habe</td><td>werde</td></tr>
+                    <tr><th>du</th><td>bist</td><td class="cambia">hast</td><td class="cambia">wirst</td></tr>
+                    <tr><th>er/sie/es</th><td>ist</td><td class="cambia">hat</td><td class="cambia">wird</td></tr>
+                    <tr><th>wir</th><td>sind</td><td>haben</td><td>werden</td></tr>
+                    <tr><th>ihr</th><td class="cambia">seid</td><td>habt</td><td>werdet</td></tr>
+                    <tr><th>sie/Sie</th><td>sind</td><td>haben</td><td>werden</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="scheda trucchi">
+    <h2>2. I trucchi del presente</h2>
+    <ol>
+        <li><strong>Il cambio vocalico tocca solo du ed er/sie/es.</strong> e → i (sprechen: du spr<b>i</b>chst, er spr<b>i</b>cht), e → ie (lesen: du l<b>ie</b>st), a → ä (fahren: du f<b>ä</b>hrst). Con ich, wir, ihr, sie la vocale non cambia.</li>
+        <li><strong>I verbi modali</strong> (können, müssen, dürfen, wollen, sollen, mögen) hanno <b>ich = er</b> senza desinenza: ich kann, er kann; ich muss, er muss. L'altro verbo va <b>in fondo all'infinito</b>: Ich <b>kann</b> heute nicht <b>kommen</b>.</li>
+        <li><strong>"möchte"</strong> (vorrei) è la forma cortese da usare sempre per chiedere: Ich möchte einen Tee.</li>
+    </ol>
+</section>
+
+<section class="scheda">
+    <h2>3. Dove va il verbo</h2>
+    <div class="preposizioni">
+        <div class="prep due">
+            <h3>Secondo posto</h3>
+            <p>Nella frase principale il verbo coniugato sta <b>sempre al 2° posto</b>, qualunque cosa ci sia al primo.</p>
+            <p>Ich gehe heute ins Kino.<br /><b>Heute gehe ich</b> ins Kino.</p>
+        </div>
+        <div class="prep dat">
+            <h3>In fondo</h3>
+            <p>Dopo <b>weil, dass, wenn, ob</b> (e nelle domande indirette) il verbo coniugato va <b>alla fine</b>.</p>
+            <p>…, weil ich müde <b>bin</b>.<br />…, dass er recht <b>hat</b>.</p>
+        </div>
+        <div class="prep acc">
+            <h3>La "parentesi"</h3>
+            <p>Con modali e passato il verbo si divide: uno al 2° posto, l'altro in fondo.</p>
+            <p>Ich <b>muss</b> heute <b>arbeiten</b>.<br />Ich <b>habe</b> Pizza <b>gegessen</b>.</p>
+        </div>
+    </div>
+    <p class="tenue piccolo">Se la frase comincia con una secondaria (Wenn ich Zeit habe, …), la principale comincia con il verbo: …, <b>koche</b> ich.</p>
+</section>
+
+<section class="scheda">
+    <h2>4. I verbi separabili</h2>
+    <p>Molti verbi hanno un prefisso che nel presente <strong>si stacca e va in fondo</strong>:
+        auf|stehen → Ich <b>stehe</b> um 7 <b>auf</b>. an|rufen → Ich <b>rufe</b> dich <b>an</b>. mit|kommen → <b>Kommst</b> du <b>mit</b>?</p>
+    <p class="tenue piccolo">Prefissi separabili frequenti: <b>an, auf, aus, ein, mit, zu, ab, vor, zurück, weg</b>. Restano uniti quando il verbo è all'infinito (Ich muss früh <b>aufstehen</b>) o in fondo dopo weil/dass (…, weil ich früh <b>aufstehe</b>).<br />
+        I prefissi <b>be-, ver-, er-, ent-, zer-, emp-, miss-</b> invece non si staccano mai (verstehen → ich verstehe).</p>
+</section>
+
+<section class="scheda">
+    <h2>5. Il passato prossimo (Perfekt)</h2>
+    <p>Nel parlato il passato si fa quasi sempre così: <b>haben</b> o <b>sein</b> coniugato al 2° posto + <b>participio</b> in fondo.</p>
+    <div class="preposizioni">
+        <div class="prep acc">
+            <h3>haben (la maggioranza)</h3>
+            <p>Ich <b>habe</b> Pizza gegessen.<br />Wir <b>haben</b> gut geschlafen.</p>
+        </div>
+        <div class="prep dat">
+            <h3>sein</h3>
+            <p><b>movimento</b> da un posto a un altro (gehen, fahren, fliegen, kommen), <b>cambiamento di stato</b> (aufstehen, einschlafen) e <b>sein, bleiben, werden, passieren</b>.</p>
+            <p>Ich <b>bin</b> nach Berlin gefahren.</p>
+        </div>
+    </div>
+    <h3>Come si forma il participio</h3>
+    <table class="tabella-casi">
+        <thead><tr><th>Tipo</th><th>Regola</th><th>Esempio</th></tr></thead>
+        <tbody>
+            <tr><td>Regolari</td><td><b>ge-</b> + radice + <b>-t</b></td><td>kaufen → <b>ge</b>kauf<b>t</b>, machen → gemacht</td></tr>
+            <tr><td>Forti (irregolari)</td><td><b>ge-</b> + radice, spesso cambiata, + <b>-en</b></td><td>trinken → <b>ge</b>trunk<b>en</b>, sehen → gesehen</td></tr>
+            <tr><td>In -ieren</td><td>senza ge-, finisce in <b>-t</b></td><td>studieren → studiert</td></tr>
+            <tr><td>Prefisso inseparabile</td><td>senza ge-</td><td>vergessen → vergessen, verstehen → verstanden</td></tr>
+            <tr><td>Separabili</td><td>il <b>ge</b> va tra prefisso e radice</td><td>ankommen → an<b>ge</b>kommen, anrufen → angerufen</td></tr>
+        </tbody>
+    </table>
+    <p class="tenue piccolo">Il participio dei verbi forti va imparato con il verbo: quando aggiungi una carta di un verbo nuovo, mettilo nelle note (es. "trinken, getrunken").</p>
+</section>
+
+@code {
+    private int daRipassare;
+
+    protected override async Task OnInitializedAsync() =>
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica, [TipoCarta.Verbo])).Count(e => e.Stato is not null);
+}

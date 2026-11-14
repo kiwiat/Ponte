@@ -38,6 +38,9 @@ namespace Ponte.Data.Migrazioni
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Opzioni")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Ordine")
                         .HasColumnType("INTEGER");
 
@@ -188,6 +191,44 @@ namespace Ponte.Data.Migrazioni
                     b.HasIndex("Giorno");
 
                     b.ToTable("Ripassi");
+                });
+
+            modelBuilder.Entity("Ponte.Data.SessioneIA", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CarteAggiunte")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Errori")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lingua")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Minuti")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Resoconto")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tema")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SessioniIA");
                 });
 
             modelBuilder.Entity("Ponte.Data.StatoCarta", b =>
