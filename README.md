@@ -4,6 +4,13 @@ App personale per riattivare **tedesco** (lingua principale) e **francese** (in 
 
 Stack: **.NET 10 · Blazor Server · EF Core + SQLite**. I dati stanno in un unico file, con backup automatici su Google Drive (stesso schema di LifeCore).
 
+## Documentazione
+
+- [docs/ARCHITETTURA.md](docs/ARCHITETTURA.md): struttura del codice, modello dati, ciclo di studio, FSRS, temi, test.
+- [docs/CONTENUTI.md](docs/CONTENUTI.md): formato di mazzi, carte di grammatica, dialoghi e risorse; come aggiungere una lingua.
+- [docs/BACKUP.md](docs/BACKUP.md): destinazioni (Drive, rclone, cartella), sincronizzazione tra computer, ripristino.
+- [CONTRIBUTING.md](CONTRIBUTING.md): come lavorare sul progetto.
+
 ## Avvio
 
 Requisiti: [.NET 10 SDK](https://dotnet.microsoft.com/download).
@@ -130,6 +137,8 @@ Se non trova niente, la pagina spiega cosa installare e configurare per il siste
 Negli ultimi due casi la home avvisa e il backup automatico si ferma finché non scegli. Un computer appena installato propone da solo di ripristinare l'ultimo backup.
 
 **Backup automatico**: all'avvio e poi ogni ora. Uno al giorno di sicuro, più uno ogni ora se ci sono progressi nuovi, così l'altro computer trova sempre i dati aggiornati. Prima di ogni aggiornamento della struttura del database se ne fa uno di sicurezza in locale.
+
+Dettagli completi, con un esempio a due computer e i problemi frequenti, in [docs/BACKUP.md](docs/BACKUP.md).
 
 **Ripristino**: dall'elenco dei backup (locali o fuori dal computer) premi **Ripristina**. Ponte verifica il file, salva lo stato attuale in un backup di sicurezza (`…_prima-del-ripristino.db`), ripristina a caldo, aggiorna lo schema se il backup viene da una versione vecchia e ricarica la pagina.
 
