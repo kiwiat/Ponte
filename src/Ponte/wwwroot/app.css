@@ -357,4 +357,21 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 @media (prefers-reduced-motion: reduce) {
   .tema-pulsante, .palette-voce, .palette-menu { transition: none; animation: none; }
 }
-.comandi-tema { margin-left: auto; }
+
+/* I pulsanti del tema stanno nella stessa riga del menu, alti come le voci. */
+.barra nav { align-items: center; }
+.barra nav .comandi-tema { gap: .25rem; margin-left: .15rem; }
+.barra nav .tema-pulsante { width: 1.9rem; height: 1.9rem; font-size: .9rem; }
+/* La barra è più larga del contenuto: logo, menu e pulsanti del tema stanno in una riga sola. */
+.barra { padding-left: max(16px, calc((100% - 1040px) / 2)); padding-right: max(16px, calc((100% - 1040px) / 2)); flex-wrap: nowrap; }
+.barra nav { gap: .1rem; justify-content: flex-end; }
+.barra nav a { padding: .35rem .6rem; }
+@media (max-width: 900px) {
+  .barra { flex-wrap: wrap; }
+  .barra nav { justify-content: flex-start; }
+}
+@media (max-width: 900px) {
+  /* Su schermi stretti il menu delle palette si apre sotto la barra, allineato a destra, sempre dentro lo schermo. */
+  .palette-selettore { position: static; }
+  .palette-menu { top: calc(100% + .3rem); right: 16px; width: min(17rem, calc(100vw - 32px)); }
+}
