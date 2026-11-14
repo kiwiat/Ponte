@@ -83,10 +83,10 @@ Un array per file:
 
 | | Tedesco | Francese |
 |---|---|---|
-| Frasi | 201 | 172 |
-| Parole | 378 | 425 |
+| Frasi | 201 | 217 (di cui 45 «famiglia») |
+| Parole | 378 | 457 (di cui 32 «famiglia») |
 | Grammatica | 66 articoli, 50 generi, 54 verbi | 41 articoli, 50 generi, 44 verbi |
-| Dialoghi | 6 | 6 |
+| Dialoghi | 6 | 8 (con una telefonata e un pranzo di famiglia) |
 | Risorse | 12 | 12 |
 
 Le due lingue sono alla pari: il francese è "in manutenzione" solo come scelta di studio (lingua non in focus), non come contenuti.

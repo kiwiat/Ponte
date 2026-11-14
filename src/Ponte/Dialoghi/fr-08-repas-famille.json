@@ -1,0 +1,23 @@
+{
+  "id": "fr-repas-famille",
+  "lingua": "fr",
+  "titolo": "Le repas de famille",
+  "livello": "B1",
+  "descrizione": "Pranzo dalla nonna: a tavola, le novità, il dolce e la ricetta di famiglia.",
+  "battute": [
+    { "partner": "À table ! Tout le monde à table !", "traduzione": "A tavola! Tutti a tavola!" },
+    { "compito": "Di' che arrivi e chiedi cosa si mangia.", "risposta": "J'arrive ! Qu'est-ce qu'on mange ?", "traduzione": "Arrivo! Cosa si mangia?" },
+    { "partner": "J'ai fait un poulet rôti avec des pommes de terre.", "traduzione": "Ho fatto un pollo arrosto con le patate." },
+    { "compito": "Di' che ha un profumo buonissimo.", "risposta": "Ça sent très bon !", "traduzione": "Che profumo!" },
+    { "partner": "Sers-toi, ne sois pas timide.", "traduzione": "Serviti, non fare il timido." },
+    { "compito": "Ringrazia e chiedi di passarti il pane.", "risposta": "Merci. Tu peux me passer le pain, s'il te plaît ?", "traduzione": "Grazie. Mi passi il pane, per favore?" },
+    { "partner": "Tiens. Alors, raconte : quoi de neuf en Italie ?", "traduzione": "Tieni. Allora, racconta: che novità in Italia?" },
+    { "compito": "Racconta che studi francese tutti i giorni con un'app.", "risposta": "J'étudie le français tous les jours avec une application.", "traduzione": "Studio francese tutti i giorni con un'app." },
+    { "partner": "Bravo ! Ça se voit, tu fais des progrès.", "traduzione": "Bravo! Si vede, stai facendo progressi." },
+    { "compito": "Di' che il tuo francese è un po' arrugginito, ma che migliora.", "risposta": "Mon français est un peu rouillé, mais il s'améliore.", "traduzione": "Il mio francese è un po' arrugginito, ma migliora." },
+    { "partner": "Encore un peu de poulet ?", "traduzione": "Ancora un po' di pollo?" },
+    { "compito": "Di' di no grazie, hai mangiato troppo, ma assaggi volentieri il dolce.", "risposta": "Non merci, j'ai trop mangé… mais je veux bien goûter le dessert !", "traduzione": "No grazie, ho mangiato troppo… ma il dolce lo assaggio volentieri!" },
+    { "partner": "C'est une tarte aux pommes, la recette de ta grand-mère.", "traduzione": "È una torta di mele, la ricetta di tua nonna." },
+    { "compito": "Di' che è buonissima e chiedile se ti insegna la ricetta.", "risposta": "Elle est délicieuse ! Tu m'apprends la recette ?", "traduzione": "È buonissima! Mi insegni la ricetta?" }
+  ]
+}

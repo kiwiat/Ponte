@@ -1,0 +1,23 @@
+{
+  "id": "fr-appel-famille",
+  "lingua": "fr",
+  "titolo": "Un appel à la famille",
+  "livello": "A2",
+  "descrizione": "Chiami la zia dopo tanto tempo: come state, le novità, ci vediamo a Natale.",
+  "battute": [
+    { "partner": "Allô ?", "traduzione": "Pronto?" },
+    { "compito": "Saluta la zia e dille che sei tu.", "risposta": "Allô, ma tante ! C'est moi, Francesco.", "traduzione": "Pronto, zia! Sono io, Francesco.", "alternative": ["Coucou, c'est Francesco !"] },
+    { "partner": "Francesco ! Quelle surprise ! Ça fait plaisir de t'entendre ! Comment tu vas ?", "traduzione": "Francesco! Che sorpresa! Che bello sentirti! Come stai?" },
+    { "compito": "Di' che stai bene e chiedi come sta lei.", "risposta": "Je vais bien, merci. Et toi, comment tu vas ?", "traduzione": "Sto bene, grazie. E tu, come stai?", "alternative": ["Ça va bien, et toi ?"] },
+    { "partner": "Ça va, ça va. Un peu fatiguée, mais ça va. Et le travail ?", "traduzione": "Bene, bene. Un po' stanca, ma va. E il lavoro?" },
+    { "compito": "Di' che hai molto lavoro, ma che va bene.", "risposta": "J'ai beaucoup de travail, mais ça va bien.", "traduzione": "Ho molto lavoro, ma va bene." },
+    { "partner": "Dis donc, tu parles bien français !", "traduzione": "Però, parli bene francese!" },
+    { "compito": "Ringrazia e dille che stai reimparando il francese per parlare con loro.", "risposta": "Merci ! Je réapprends le français pour vous parler.", "traduzione": "Grazie! Sto reimparando il francese per parlare con voi." },
+    { "partner": "Oh, c'est gentil… ça me touche beaucoup. Quand est-ce que tu viens nous voir ?", "traduzione": "Oh, che pensiero… mi commuove molto. Quando vieni a trovarci?" },
+    { "compito": "Di' che speri di venire a Natale.", "risposta": "J'espère venir à Noël.", "traduzione": "Spero di venire a Natale.", "alternative": ["Je vais essayer de venir à Noël."] },
+    { "partner": "Super ! Toute la famille sera là.", "traduzione": "Fantastico! Ci sarà tutta la famiglia." },
+    { "compito": "Di' che non vedi l'ora, e chiedile di salutare tutti da parte tua.", "risposta": "J'ai hâte ! Embrasse tout le monde de ma part.", "traduzione": "Non vedo l'ora! Saluta tutti da parte mia." },
+    { "partner": "Promis. Je t'embrasse fort, mon grand.", "traduzione": "Promesso. Un abbraccio forte, tesoro." },
+    { "compito": "Salutala con affetto.", "risposta": "Moi aussi, je t'embrasse. À bientôt !", "traduzione": "Anch'io ti abbraccio. A presto!", "alternative": ["Gros bisous, à bientôt !"] }
+  ]
+}

@@ -98,7 +98,7 @@ I mazzi sono file JSON in `src/Ponte/Mazzi/` e si modificano a mano. A ogni avvi
 - Una serie si può dividere in più file numerati (`de-parole-1.json`, `de-parole-2.json`…): l'ordine continua da un file all'altro, e le carte nuove alternano le serie (una frase, una parola…).
 - Per aggiungere un mazzo basta creare un nuovo file `.json` nella cartella.
 
-Oggi ci sono 579 carte di vocabolario tedesco (201 frasi, 378 parole) e 597 di francese (172 frasi, 425 parole), più la grammatica: 170 carte per il tedesco (66 articoli, 50 generi, 54 verbi) e 135 per il francese (41 articoli, 50 generi, 44 verbi). Nelle carte `articolo` il campo `cloze` (l'articolo da scegliere) è obbligatorio e `note` contiene la regola; nelle carte `genere` il testo è il nome con l'articolo ("die Zeitung"); nelle carte `verbo` servono `cloze` e `opzioni` (le forme tra cui scegliere, risposta compresa).
+Oggi ci sono 579 carte di vocabolario tedesco (201 frasi, 378 parole) e 674 di francese (217 frasi, 457 parole, compreso il pacchetto «famiglia»: affetto, parenti, telefonate e pranzi in famiglia), più la grammatica: 170 carte per il tedesco (66 articoli, 50 generi, 54 verbi) e 135 per il francese (41 articoli, 50 generi, 44 verbi). Nelle carte `articolo` il campo `cloze` (l'articolo da scegliere) è obbligatorio e `note` contiene la regola; nelle carte `genere` il testo è il nome con l'articolo ("die Zeitung"); nelle carte `verbo` servono `cloze` e `opzioni` (le forme tra cui scegliere, risposta compresa).
 
 Anche **dialoghi** (`src/Ponte/Dialoghi/*.json`) e **risorse** (`src/Ponte/Risorse/*.json`) sono file JSON da modificare a mano.
 
