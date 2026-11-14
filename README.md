@@ -48,6 +48,7 @@ Altri dettagli:
 - **Statistiche**: livello stimato per lingua, ritenzione degli ultimi 30 giorni, calendario degli ultimi 4 mesi, tempo per attività, ripassi previsti, carte più difficili.
 - **Audio**: usa la sintesi vocale del sistema. Sul Mac conviene scaricare una voce tedesca e una francese "Migliorata" o "Premium" da *Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce → Voce di sistema → Gestisci voci*. Per registrarti il browser chiede il permesso del microfono.
 - **Genere dei nomi tedeschi**: der in blu, die in rosso, das in verde.
+- **Temi**, gli stessi di GestioneSpese: 🌙/☀️ per chiaro/scuro (di base segue il sistema) e 🎨 per la palette, *Classico*, *Vetro*, *Aurora* o *Sabbia*. La scelta resta nel browser; i colori sono in `wwwroot/app.css` (Classico) e `wwwroot/temi.css` (gli altri).
 
 ## Mazzi
 

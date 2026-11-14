@@ -1,0 +1,69 @@
+@* I due pulsanti del tema, come in LifeCore: chiaro/scuro e palette. La scelta resta nel browser. *@
+@inject IJSRuntime JS
+
+<div class="comandi-tema">
+    <div class="palette-selettore">
+        <button type="button" class="tema-pulsante" title="Cambia tema" aria-label="Cambia tema" aria-expanded="@aperto"
+                @onclick="() => aperto = !aperto">🎨</button>
+
+        @if (aperto)
+        {
+            @* Clic fuori dal menu: lo chiude. *@
+            <div class="palette-sfondo" @onclick="() => aperto = false"></div>
+
+            <div class="palette-menu" role="menu">
+                @foreach (var tema in Temi)
+                {
+                    <button type="button" role="menuitemradio" aria-checked="@(tema.Id == attivo)"
+                            class="palette-voce @(tema.Id == attivo ? "attiva" : "")" @onclick="() => Scegli(tema.Id)">
+                        <span class="palette-campione" style="background: @tema.Campione"></span>
+                        <span class="palette-testi">
+                            <span class="palette-nome">@tema.Nome</span>
+                            <span class="palette-descrizione">@tema.Descrizione</span>
+                        </span>
+                        @if (tema.Id == attivo)
+                        {
+                            <span>✓</span>
+                        }
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <button type="button" class="tema-pulsante" @onclick="CambiaChiaroScuro"
+            title="@(scuro ? "Passa al tema chiaro" : "Passa al tema scuro")"
+            aria-label="@(scuro ? "Passa al tema chiaro" : "Passa al tema scuro")">@(scuro ? "☀️" : "🌙")</button>
+</div>
+
+@code {
+    private record Tema(string Id, string Nome, string Descrizione, string Campione);
+
+    private static readonly Tema[] Temi =
+    [
+        new("classico", "Classico", "Quello di sempre", "linear-gradient(135deg, #0F766E, #172033)"),
+        new("vetro", "Vetro", "Liquid glass, chiaro e luminoso", "linear-gradient(135deg, #a5d8ff, #d0bfff 50%, #96f2d7)"),
+        new("aurora", "Aurora", "Vetro profondo, aurora boreale", "linear-gradient(135deg, #0b1026, #7c3aed 55%, #34d399)"),
+        new("sabbia", "Sabbia", "Caldo e calmo, toni naturali", "linear-gradient(135deg, #f6efe4, #e2a983 55%, #8a9a7b)"),
+    ];
+
+    private string attivo = "classico";
+    private bool scuro, aperto;
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (!primaVolta) return;
+        attivo = await JS.InvokeAsync<string>("pontePalette.get");
+        scuro = await JS.InvokeAsync<string>("ponteTema.get") == "dark";
+        StateHasChanged();
+    }
+
+    private async Task Scegli(string id)
+    {
+        attivo = await JS.InvokeAsync<string>("pontePalette.set", id);
+        aperto = false;
+    }
+
+    private async Task CambiaChiaroScuro() =>
+        scuro = await JS.InvokeAsync<string>("ponteTema.toggle") == "dark";
+}

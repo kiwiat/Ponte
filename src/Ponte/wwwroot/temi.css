@@ -1,0 +1,377 @@
+/* =====================================================================
+   Temi grafici di Ponte, gli stessi di LifeCore (GestioneSpese)
+   ---------------------------------------------------------------------
+   La palette è nell'attributo data-palette di <html> (vedi App.razor):
+   classico | vetro | aurora | sabbia. Si combina con data-bs-theme
+   (chiaro/scuro), quindi ogni tema ha due blocchi di variabili.
+
+   "classico" non è definito qui: è app.css così com'è.
+   Gli altri temi condividono le regole di vetro e animazione (sezioni 2-3),
+   pilotate dalle variabili --tema-*.
+   ===================================================================== */
+
+
+/* =====================================================================
+   1. Palette
+   ===================================================================== */
+
+/* --- Vetro: liquid glass chiaro e luminoso --------------------------- */
+
+:root[data-palette="vetro"] {
+    --primario: #0A6CFF;
+    --primario-testo: #FFFFFF;
+    --sfondo: rgba(255, 255, 255, 0.45);
+    --scheda: rgba(255, 255, 255, 0.62);
+    --testo: #0F172A;
+    --tenue: #475569;
+    --bordo: rgba(15, 23, 42, 0.10);
+    --accento: #F59E0B;
+
+    --tema-sfondo:
+        radial-gradient(40rem 30rem at 8% 12%, rgba(125, 190, 255, 0.55), transparent 70%),
+        radial-gradient(36rem 28rem at 92% 6%, rgba(196, 170, 255, 0.50), transparent 70%),
+        radial-gradient(42rem 32rem at 78% 92%, rgba(120, 230, 200, 0.45), transparent 70%),
+        radial-gradient(30rem 24rem at 18% 88%, rgba(255, 196, 222, 0.45), transparent 70%),
+        #EEF3FB;
+
+    --tema-vetro: rgba(255, 255, 255, 0.58);
+    --tema-vetro-forte: rgba(255, 255, 255, 0.82);
+    --tema-bordo-vetro: rgba(255, 255, 255, 0.75);
+    --tema-riflesso: rgba(255, 255, 255, 0.9);
+    --tema-ombra: 0 8px 32px rgba(31, 56, 135, 0.12);
+    --tema-ombra-hover: 0 18px 44px rgba(31, 56, 135, 0.20);
+    --tema-sfocatura: 22px;
+    --tema-pulsante: linear-gradient(135deg, #3B8BFF, #0A6CFF 55%, #5B4BFF);
+}
+
+:root[data-palette="vetro"][data-bs-theme="dark"] {
+    --primario: #5AA8FF;
+    --primario-testo: #04203F;
+    --sfondo: rgba(255, 255, 255, 0.05);
+    --scheda: rgba(22, 30, 52, 0.55);
+    --testo: #E8EEF9;
+    --tenue: #9AA9C2;
+    --bordo: rgba(255, 255, 255, 0.10);
+
+    --tema-sfondo:
+        radial-gradient(40rem 30rem at 8% 12%, rgba(37, 99, 235, 0.35), transparent 70%),
+        radial-gradient(36rem 28rem at 92% 6%, rgba(124, 58, 237, 0.32), transparent 70%),
+        radial-gradient(42rem 32rem at 78% 92%, rgba(13, 148, 136, 0.30), transparent 70%),
+        #0A0F1E;
+
+    --tema-vetro: rgba(22, 30, 52, 0.55);
+    --tema-vetro-forte: rgba(18, 25, 44, 0.85);
+    --tema-bordo-vetro: rgba(255, 255, 255, 0.10);
+    --tema-riflesso: rgba(255, 255, 255, 0.14);
+    --tema-ombra: 0 8px 32px rgba(0, 0, 0, 0.35);
+    --tema-ombra-hover: 0 18px 44px rgba(0, 0, 0, 0.5);
+    --tema-pulsante: linear-gradient(135deg, #7DBBFF, #5AA8FF 55%, #8E7DFF);
+}
+
+/* --- Aurora: vetro profondo, colori dell'aurora boreale -------------- */
+
+:root[data-palette="aurora"] {
+    --primario: #6D28D9;
+    --primario-testo: #FFFFFF;
+    --sfondo: rgba(255, 255, 255, 0.42);
+    --scheda: rgba(255, 255, 255, 0.55);
+    --testo: #1B1530;
+    --tenue: #5B5375;
+    --bordo: rgba(40, 20, 90, 0.12);
+    --accento: #EC4899;
+    --t-shadowing: #EC4899;
+
+    --tema-sfondo:
+        radial-gradient(44rem 30rem at 15% 0%, rgba(124, 58, 237, 0.38), transparent 70%),
+        radial-gradient(40rem 30rem at 100% 40%, rgba(52, 211, 153, 0.35), transparent 70%),
+        radial-gradient(36rem 28rem at 30% 100%, rgba(59, 130, 246, 0.30), transparent 70%),
+        #EEEAFB;
+
+    --tema-vetro: rgba(255, 255, 255, 0.55);
+    --tema-vetro-forte: rgba(255, 255, 255, 0.82);
+    --tema-bordo-vetro: rgba(255, 255, 255, 0.7);
+    --tema-riflesso: rgba(255, 255, 255, 0.85);
+    --tema-ombra: 0 8px 32px rgba(76, 29, 149, 0.14);
+    --tema-ombra-hover: 0 18px 44px rgba(76, 29, 149, 0.24);
+    --tema-sfocatura: 24px;
+    --tema-pulsante: linear-gradient(135deg, #8B5CF6, #6D28D9 55%, #0EA5A4);
+}
+
+:root[data-palette="aurora"][data-bs-theme="dark"] {
+    --primario: #34D399;
+    --primario-testo: #022C22;
+    --sfondo: rgba(255, 255, 255, 0.05);
+    --scheda: rgba(16, 20, 42, 0.5);
+    --testo: #ECEBFF;
+    --tenue: #A3A0C8;
+    --bordo: rgba(255, 255, 255, 0.09);
+    --accento: #F472B6;
+    --t-shadowing: #F472B6;
+
+    --tema-sfondo:
+        radial-gradient(46rem 26rem at 20% -5%, rgba(52, 211, 153, 0.30), transparent 70%),
+        radial-gradient(42rem 30rem at 95% 25%, rgba(139, 92, 246, 0.38), transparent 70%),
+        radial-gradient(40rem 30rem at 40% 105%, rgba(37, 99, 235, 0.30), transparent 70%),
+        radial-gradient(24rem 18rem at 70% 60%, rgba(236, 72, 153, 0.12), transparent 70%),
+        #060914;
+
+    --tema-vetro: rgba(16, 20, 42, 0.5);
+    --tema-vetro-forte: rgba(12, 15, 34, 0.86);
+    --tema-bordo-vetro: rgba(255, 255, 255, 0.09);
+    --tema-riflesso: rgba(255, 255, 255, 0.12);
+    --tema-ombra: 0 8px 32px rgba(0, 0, 0, 0.45);
+    --tema-ombra-hover: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(52, 211, 153, 0.15);
+    --tema-pulsante: linear-gradient(135deg, #6EE7B7, #34D399 50%, #22D3EE);
+}
+
+/* --- Sabbia: caldo e calmo, quasi niente trasparenze ----------------- */
+
+:root[data-palette="sabbia"] {
+    --primario: #C2410C;
+    --primario-testo: #FFFFFF;
+    --sfondo: rgba(246, 238, 226, 0.85);
+    --scheda: rgba(255, 252, 246, 0.92);
+    --testo: #2B2520;
+    --tenue: #75695E;
+    --bordo: rgba(80, 60, 40, 0.14);
+    --accento: #D97706;
+
+    --tema-sfondo:
+        radial-gradient(50rem 30rem at 100% 0%, rgba(226, 169, 131, 0.28), transparent 70%),
+        radial-gradient(40rem 30rem at 0% 100%, rgba(138, 154, 123, 0.22), transparent 70%),
+        #F6F1E9;
+
+    --tema-vetro: rgba(255, 252, 246, 0.9);
+    --tema-vetro-forte: rgba(255, 252, 246, 0.97);
+    --tema-bordo-vetro: rgba(80, 60, 40, 0.10);
+    --tema-riflesso: rgba(255, 255, 255, 0.6);
+    --tema-ombra: 0 6px 24px rgba(80, 55, 30, 0.08);
+    --tema-ombra-hover: 0 14px 36px rgba(80, 55, 30, 0.14);
+    --tema-sfocatura: 8px;
+    --tema-pulsante: linear-gradient(135deg, #D9622B, #C2410C);
+}
+
+:root[data-palette="sabbia"][data-bs-theme="dark"] {
+    --primario: #FB923C;
+    --primario-testo: #431407;
+    --sfondo: rgba(255, 240, 220, 0.05);
+    --scheda: rgba(41, 37, 36, 0.92);
+    --testo: #F5F0E8;
+    --tenue: #B5A99A;
+    --bordo: rgba(255, 240, 220, 0.10);
+    --accento: #FBBF24;
+
+    --tema-sfondo:
+        radial-gradient(50rem 30rem at 100% 0%, rgba(251, 146, 60, 0.10), transparent 70%),
+        radial-gradient(40rem 30rem at 0% 100%, rgba(138, 154, 123, 0.10), transparent 70%),
+        #1C1917;
+
+    --tema-vetro: rgba(41, 37, 36, 0.9);
+    --tema-vetro-forte: rgba(41, 37, 36, 0.97);
+    --tema-bordo-vetro: rgba(255, 240, 220, 0.08);
+    --tema-riflesso: rgba(255, 255, 255, 0.05);
+    --tema-ombra: 0 6px 24px rgba(0, 0, 0, 0.35);
+    --tema-ombra-hover: 0 14px 36px rgba(0, 0, 0, 0.5);
+    --tema-pulsante: linear-gradient(135deg, #FDBA74, #FB923C);
+}
+
+
+/* =====================================================================
+   2. Vetro: base comune dei temi diversi da "classico"
+   ===================================================================== */
+
+:root[data-palette]:not([data-palette="classico"]) {
+    --tema-raggio: 1.1rem;
+    --tema-molla: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --tema-morbido: cubic-bezier(0.22, 1, 0.36, 1);
+    --raggio: var(--tema-raggio);
+    --ombra: var(--tema-ombra);
+}
+
+/* Lo sfondo colorato è ciò che rende visibile il vetro: resta fermo mentre si scorre. */
+:root[data-palette]:not([data-palette="classico"]) body {
+    background: var(--tema-sfondo);
+    background-attachment: fixed;
+}
+
+:root[data-palette]:not([data-palette="classico"]) h1 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* Superfici in vetro: schede, menu, serie dei giorni, pulsanti del tema. */
+:root[data-palette]:not([data-palette="classico"]) .scheda,
+:root[data-palette]:not([data-palette="classico"]) .serie,
+:root[data-palette]:not([data-palette="classico"]) .palette-menu {
+    background: var(--tema-vetro);
+    border: 1px solid var(--tema-bordo-vetro);
+    border-radius: var(--tema-raggio);
+    box-shadow: var(--tema-ombra), inset 0 1px 0 var(--tema-riflesso);
+    backdrop-filter: blur(var(--tema-sfocatura, 20px)) saturate(170%);
+    -webkit-backdrop-filter: blur(var(--tema-sfocatura, 20px)) saturate(170%);
+}
+
+/* Barra in alto: vetro appiccicato in cima alla pagina. */
+:root[data-palette]:not([data-palette="classico"]) .barra {
+    background: var(--tema-vetro);
+    border-bottom: 1px solid var(--tema-bordo-vetro);
+    backdrop-filter: blur(var(--tema-sfocatura, 20px)) saturate(170%);
+    -webkit-backdrop-filter: blur(var(--tema-sfocatura, 20px)) saturate(170%);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .marchio {
+    letter-spacing: -0.01em;
+}
+
+/* Voce attiva del menu e pulsanti principali: pillole a gradiente. */
+:root[data-palette]:not([data-palette="classico"]) .barra nav a.active,
+:root[data-palette]:not([data-palette="classico"]) .pulsante.primario {
+    background: var(--tema-pulsante);
+    border-color: transparent;
+    color: var(--primario-testo);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--primario) 35%, transparent);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .pulsante {
+    border-radius: 0.75rem;
+}
+
+:root[data-palette]:not([data-palette="classico"]) .tema-pulsante {
+    background: var(--tema-vetro);
+    border-color: var(--tema-bordo-vetro);
+    box-shadow: inset 0 1px 0 var(--tema-riflesso);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Campi dei form: leggermente traslucidi, con alone colorato al focus. */
+:root[data-palette]:not([data-palette="classico"]) input,
+:root[data-palette]:not([data-palette="classico"]) select,
+:root[data-palette]:not([data-palette="classico"]) textarea {
+    background-color: var(--tema-vetro-forte);
+    border-color: var(--bordo);
+    border-radius: 0.7rem;
+    transition: border-color 0.2s ease, box-shadow 0.25s var(--tema-morbido);
+}
+
+:root[data-palette]:not([data-palette="classico"]) input:focus,
+:root[data-palette]:not([data-palette="classico"]) select:focus,
+:root[data-palette]:not([data-palette="classico"]) textarea:focus {
+    outline: none;
+    border-color: var(--primario);
+    box-shadow: 0 0 0 0.25rem color-mix(in srgb, var(--primario) 22%, transparent);
+}
+
+/* La frase da completare resta trasparente sul vetro. */
+:root[data-palette]:not([data-palette="classico"]) .campo-buca {
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+:root[data-palette]:not([data-palette="classico"]) .etichetta {
+    border-radius: 999px;
+    background: var(--sfondo);
+}
+
+
+/* =====================================================================
+   3. Animazioni "bouncy"
+   ===================================================================== */
+
+/* Ingresso delle pagine: i blocchi salgono uno dopo l'altro. */
+:root[data-palette]:not([data-palette="classico"]) .contenuto > * {
+    animation: tema-entra 0.55s var(--tema-morbido) both;
+}
+
+:root[data-palette]:not([data-palette="classico"]) .contenuto > *:nth-child(2) { animation-delay: 0.04s; }
+:root[data-palette]:not([data-palette="classico"]) .contenuto > *:nth-child(3) { animation-delay: 0.08s; }
+:root[data-palette]:not([data-palette="classico"]) .contenuto > *:nth-child(4) { animation-delay: 0.12s; }
+:root[data-palette]:not([data-palette="classico"]) .contenuto > *:nth-child(5) { animation-delay: 0.16s; }
+:root[data-palette]:not([data-palette="classico"]) .contenuto > *:nth-child(n+6) { animation-delay: 0.2s; }
+
+/* La carta di studio entra con un piccolo rimbalzo a ogni nuova carta. */
+:root[data-palette]:not([data-palette="classico"]) .flash {
+    animation: tema-pop 0.45s var(--tema-molla) both;
+}
+
+/* Schede cliccabili: si sollevano con un rimbalzo. */
+:root[data-palette]:not([data-palette="classico"]) .attivita-voce,
+:root[data-palette]:not([data-palette="classico"]) .lingua,
+:root[data-palette]:not([data-palette="classico"]) .scelta-ia,
+:root[data-palette]:not([data-palette="classico"]) .dialogo {
+    transition: transform 0.45s var(--tema-molla), box-shadow 0.35s ease, border-color 0.2s ease;
+}
+
+:root[data-palette]:not([data-palette="classico"]) .attivita-voce:hover,
+:root[data-palette]:not([data-palette="classico"]) .lingua:hover,
+:root[data-palette]:not([data-palette="classico"]) .scelta-ia:hover {
+    transform: translateY(-4px) scale(1.012);
+    box-shadow: var(--tema-ombra-hover), inset 0 1px 0 var(--tema-riflesso);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .dialogo:hover {
+    transform: translateX(4px);
+}
+
+/* Pulsanti: si gonfiano al passaggio e si schiacciano al clic. */
+:root[data-palette]:not([data-palette="classico"]) .pulsante,
+:root[data-palette]:not([data-palette="classico"]) .barra nav a {
+    transition: transform 0.35s var(--tema-molla), box-shadow 0.25s ease, filter 0.2s ease, background-color 0.2s ease;
+}
+
+:root[data-palette]:not([data-palette="classico"]) .pulsante:hover:not(:disabled),
+:root[data-palette]:not([data-palette="classico"]) .barra nav a:hover {
+    transform: translateY(-2px);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .pulsante.primario:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .pulsante:active:not(:disabled) {
+    transform: scale(0.94);
+    transition-duration: 0.08s;
+}
+
+/* Barre di avanzamento e grafici: crescono con una molla. */
+:root[data-palette]:not([data-palette="classico"]) .avanzamento div,
+:root[data-palette]:not([data-palette="classico"]) .barra-grafico,
+:root[data-palette]:not([data-palette="classico"]) .pila {
+    transition: width 0.6s var(--tema-molla), height 0.6s var(--tema-molla);
+}
+
+:root[data-palette]:not([data-palette="classico"]) .avanzamento div {
+    background: var(--tema-pulsante);
+}
+
+/* Righe di elenchi: entrano in sequenza. */
+:root[data-palette]:not([data-palette="classico"]) .elenco-carte > li,
+:root[data-palette]:not([data-palette="classico"]) .voci-ia > li,
+:root[data-palette]:not([data-palette="classico"]) .nuvola {
+    animation: tema-entra 0.4s var(--tema-morbido) both;
+}
+
+@keyframes tema-entra {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes tema-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.94) translateY(8px);
+    }
+}
+
+/* Chi ha chiesto al sistema meno animazioni non le vede. */
+@media (prefers-reduced-motion: reduce) {
+    :root[data-palette] *,
+    :root[data-palette] *::before,
+    :root[data-palette] *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

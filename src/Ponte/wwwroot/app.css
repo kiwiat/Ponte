@@ -1,36 +1,52 @@
-/* Ponte: stile semplice, chiaro e scuro automatici. */
+/* Ponte: palette "Classico", con gli stessi colori di LifeCore, chiara e scura.
+   Chiaro/scuro: attributo data-bs-theme su <html>; palette: data-palette (vedi App.razor).
+   Le altre palette (Vetro, Aurora, Sabbia) sono in temi.css. */
 :root {
-  --sfondo: #f6f4ef;
-  --scheda: #ffffff;
-  --testo: #1f2328;
-  --tenue: #6b7075;
-  --bordo: #e4e0d8;
-  --primario: #2f6f5e;
-  --primario-testo: #ffffff;
-  --accento: #f2b84b;
-  --ok: #2e7d4f;
-  --avviso: #b4541a;
-  --der: #2563eb;
-  --die: #dc2626;
-  --das: #16a34a;
-  --v0: #c2410c; --v1: #a16207; --v2: #2f6f5e; --v3: #1d4ed8;
-  --ombra: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
+  color-scheme: light;
+  --sfondo: #DCE2E8;
+  --scheda: #F1F4F6;
+  --testo: #1F2937;
+  --tenue: #64748B;
+  --bordo: #C5CED8;
+  --primario: #0F766E;
+  --primario-testo: #FFFFFF;
+  --accento: #F59E0B;
+  --ok: #15803D;
+  --avviso: #B45309;
+  --medio: #A16207;
+  --der: #2563EB;
+  --die: #DC2626;
+  --das: #16A34A;
+  --v0: #C2410C; --v1: #A16207; --v2: var(--primario); --v3: #1D4ED8;
+  --t-studio: var(--primario); --t-shadowing: #F59E0B; --t-conversazione: #6366F1;
+  --ombra: 0 1px 2px rgba(15, 23, 42, .05), 0 4px 16px rgba(15, 23, 42, .06);
   --raggio: 14px;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sfondo: #16181b; --scheda: #1f2226; --testo: #e8e6e3; --tenue: #9aa0a6; --bordo: #30343a;
-    --primario: #5fb39b; --primario-testo: #0f1a17; --ok: #6cc690; --avviso: #f0a36b;
-    --der: #6ea0ff; --die: #ff7b7b; --das: #5fd38a;
-    --v0: #f08a5d; --v1: #e0b44a; --v2: #5fb39b; --v3: #7aa2ff;
-    --ombra: none;
-  }
+:root[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --sfondo: #0F172A;
+  --scheda: #1E293B;
+  --testo: #E2E8F0;
+  --tenue: #94A3B8;
+  --bordo: #334155;
+  --primario: #2DD4BF;
+  --primario-testo: #042F2E;
+  --accento: #F59E0B;
+  --ok: #22C55E;
+  --avviso: #F59E0B;
+  --medio: #E0B44A;
+  --der: #6EA0FF;
+  --die: #FF7B7B;
+  --das: #5FD38A;
+  --v0: #F08A5D; --v1: #E0B44A; --v3: #7AA2FF;
+  --t-shadowing: #FBBF24; --t-conversazione: #818CF8;
+  --ombra: none;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--sfondo); color: var(--testo);
+  background: var(--sfondo); color: var(--testo); transition: background-color .25s ease, color .25s ease;
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
 }
 a { color: var(--primario); }
@@ -167,8 +183,6 @@ label.spunta { display: flex !important; align-items: center; gap: .5rem; font-w
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: .75rem; top: .5rem; }
 
 /* ---------- Tappe 2-5 ---------- */
-:root { --t-studio: #2f6f5e; --t-shadowing: #f2b84b; --t-conversazione: #6b8cff; --medio: #a16207; }
-@media (prefers-color-scheme: dark) { :root { --t-studio: #5fb39b; --t-conversazione: #8fa8ff; --medio: #e0b44a; } }
 .medio { color: var(--medio); }
 .titolo-sezione { margin: 1.4rem 0 .7rem; }
 
@@ -315,3 +329,32 @@ textarea.prompt, textarea.resoconto { width: 100%; font: .85rem/1.45 ui-monospac
 .schede-grammatica { display: flex; gap: .4rem; margin-bottom: .6rem; }
 .fronte.ascolto { font-size: 3.2rem; margin: 1rem 0 .2rem; }
 .etichetta.direzione-4 { color: var(--t-conversazione); border-color: currentColor; }
+
+
+/* ---------- Pulsanti del tema (☀️/🌙 e palette) ---------- */
+.comandi-tema { display: flex; gap: .4rem; align-items: center; }
+.tema-pulsante { width: 2.1rem; height: 2.1rem; padding: 0; border-radius: 50%; border: 1px solid var(--bordo); background: var(--scheda);
+  color: var(--testo); font-size: 1rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease; }
+.tema-pulsante:hover { transform: rotate(-12deg) scale(1.08); }
+.tema-pulsante:active { transform: scale(.92); }
+.palette-selettore { position: relative; }
+.palette-sfondo { position: fixed; inset: 0; z-index: 40; }
+.palette-menu { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 50; width: 17rem; padding: .4rem; border-radius: 1rem;
+  border: 1px solid var(--bordo); background: var(--scheda); box-shadow: 0 16px 40px rgba(15, 23, 42, .18);
+  transform-origin: top right; animation: palette-apri .32s cubic-bezier(.34, 1.56, .64, 1); }
+.palette-voce { width: 100%; display: flex; align-items: center; gap: .7rem; padding: .5rem .6rem; border: none; border-radius: .75rem;
+  background: transparent; color: var(--testo); text-align: left; font: inherit; cursor: pointer;
+  transition: background-color .15s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.palette-voce:hover { background: color-mix(in srgb, var(--primario) 10%, transparent); transform: translateX(3px); }
+.palette-voce.attiva { background: color-mix(in srgb, var(--primario) 15%, transparent); }
+.palette-campione { width: 2.1rem; height: 2.1rem; border-radius: .6rem; flex-shrink: 0;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .15); }
+.palette-testi { display: flex; flex-direction: column; flex-grow: 1; line-height: 1.25; }
+.palette-nome { font-weight: 600; }
+.palette-descrizione { font-size: .8rem; color: var(--tenue); }
+@keyframes palette-apri { from { opacity: 0; transform: scale(.85) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .tema-pulsante, .palette-voce, .palette-menu { transition: none; animation: none; }
+}
+.comandi-tema { margin-left: auto; }

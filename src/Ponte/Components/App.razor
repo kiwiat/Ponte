@@ -4,12 +4,63 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
     <base href="/" />
+    <script>
+        // Tema chiaro/scuro e palette, come in LifeCore. Si applicano prima che la pagina compaia: niente lampi.
+        window.ponteTema = {
+            get: function () {
+                try {
+                    const salvato = localStorage.getItem("ponte.tema");
+                    if (salvato === "light" || salvato === "dark") return salvato;
+                } catch { }
+                return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            },
+            apply: function (tema) {
+                document.documentElement.setAttribute("data-bs-theme", tema);
+            },
+            toggle: function () {
+                const prossimo = this.get() === "dark" ? "light" : "dark";
+                try { localStorage.setItem("ponte.tema", prossimo); } catch { }
+                this.apply(prossimo);
+                return prossimo;
+            }
+        };
+        window.ponteTema.apply(window.ponteTema.get());
+
+        // Palette grafica (vedi wwwroot/temi.css), indipendente da chiaro/scuro.
+        window.pontePalette = {
+            temi: ["classico", "vetro", "aurora", "sabbia"],
+            get: function () {
+                try {
+                    const salvata = localStorage.getItem("ponte.palette");
+                    if (this.temi.includes(salvata)) return salvata;
+                } catch { }
+                return "classico";
+            },
+            apply: function (palette) {
+                document.documentElement.setAttribute("data-palette", palette);
+            },
+            set: function (palette) {
+                try { localStorage.setItem("ponte.palette", palette); } catch { }
+                this.apply(palette);
+                return palette;
+            }
+        };
+        window.pontePalette.apply(window.pontePalette.get());
+
+        // Se non ho scelto io il tema, segue quello del sistema anche mentre l'app è aperta.
+        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+            let scelto = null;
+            try { scelto = localStorage.getItem("ponte.tema"); } catch { }
+            if (!scelto) window.ponteTema.apply(window.ponteTema.get());
+        });
+    </script>
     <ResourcePreloader />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌉</text></svg>" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["Ponte.styles.css"]" />
+    @* Dopo gli altri stili: i temi li sovrascrivono. *@
+    <link rel="stylesheet" href="@Assets["temi.css"]" />
     <ImportMap />
     <HeadOutlet @rendermode="Interattivo" />
 </head>
