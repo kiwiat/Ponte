@@ -1,5 +1,6 @@
 ﻿@page "/"
 @inject StudioService Studio
+@inject EserciziInCorso Esercizi
 
 <PageTitle>Oggi · Ponte</PageTitle>
 
@@ -26,6 +27,28 @@ else
         </div>
     </section>
 
+    @if (sessioneInCorso is not null || shadowingInCorso || conversazioneInCorso)
+    {
+        <section class="scheda in-corso-box">
+            <h2>⏳ Hai iniziato e non hai finito</h2>
+            <p class="tenue piccolo">Un esercizio cominciato resta qui finché non lo porti a termine: riprendilo da dove eri.</p>
+            <div class="riga">
+                @if (sessioneInCorso is not null)
+                {
+                    <a class="pulsante primario" href="sessione">Riprendi le carte · @sessioneInCorso.Coda.Count da fare</a>
+                }
+                @if (shadowingInCorso)
+                {
+                    <a class="pulsante primario" href="shadowing">Riprendi lo shadowing · @(piano.SecondiShadowing / 60):@((piano.SecondiShadowing % 60).ToString("00")) di @imp.MinutiShadowing min</a>
+                }
+                @if (conversazioneInCorso)
+                {
+                    <a class="pulsante primario" href="conversazione">Riprendi il dialogo</a>
+                }
+            </div>
+        </section>
+    }
+
     <section class="scheda">
         <div class="lingue">
             @foreach (var l in Lingue.Tutte)
@@ -43,16 +66,16 @@ else
     <section class="scheda">
         <h2>La routine di oggi</h2>
         <ul class="routine">
-            <li class="@(piano.Completato ? "fatto" : "")">
-                <span>@(piano.Completato ? "✅" : "⬜")</span>
-                <div><strong>Carte</strong> <span class="tenue">@(piano.Completato ? $"fatte · {piano.SecondiStudio / 60} min" : $"{piano.Totale} da fare · circa {piano.Minuti} min")</span></div>
+            <li class="@(piano.Completato && sessioneInCorso is null ? "fatto" : "")">
+                <span>@(sessioneInCorso is not null ? "⏳" : piano.Completato ? "✅" : "⬜")</span>
+                <div><strong>Carte</strong> <span class="tenue">@(sessioneInCorso is not null ? $"a metà · {sessioneInCorso.Coda.Count} da fare" : piano.Completato ? $"fatte · {piano.SecondiStudio / 60} min" : $"{piano.Totale} da fare · circa {piano.Minuti} min")</span></div>
             </li>
             <li class="@(minutiShadowing >= imp.MinutiShadowing ? "fatto" : "")">
-                <span>@(minutiShadowing >= imp.MinutiShadowing ? "✅" : "⬜")</span>
+                <span>@(shadowingInCorso ? "⏳" : minutiShadowing >= imp.MinutiShadowing ? "✅" : "⬜")</span>
                 <div><strong>Shadowing</strong> <span class="tenue">@minutiShadowing di @imp.MinutiShadowing min</span></div>
             </li>
             <li class="@(piano.SecondiConversazione > 0 ? "fatto" : "")">
-                <span>@(piano.SecondiConversazione > 0 ? "✅" : "▫️")</span>
+                <span>@(conversazioneInCorso ? "⏳" : piano.SecondiConversazione > 0 ? "✅" : "▫️")</span>
                 <div><strong>Conversazione</strong> <span class="tenue">facoltativa · @(piano.SecondiConversazione / 60) min</span></div>
             </li>
         </ul>
@@ -124,6 +147,8 @@ else
     private Impostazioni? imp;
     private Livello? livello;
     private int daRipassare, attive, grammatica;
+    private StatoSessione? sessioneInCorso;
+    private bool shadowingInCorso, conversazioneInCorso;
     private (string Titolo, string Perche, string Azione, string Link) suggerimento;
 
     protected override async Task OnInitializedAsync() => await Carica();
@@ -136,6 +161,10 @@ else
         daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Ripasso)).Count;
         attive = (await Studio.CostruisciSessioneAsync(ModoSessione.Attive)).Count;
         grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count(e => e.Stato is not null);
+        sessioneInCorso = await Esercizi.LeggiAsync<StatoSessione>(EserciziInCorso.Sessione) is { Coda.Count: > 0 } s ? s : null;
+        var tipi = await Esercizi.TipiAsync();
+        shadowingInCorso = tipi.Contains(EserciziInCorso.Shadowing);
+        conversazioneInCorso = tipi.Contains(EserciziInCorso.Conversazione);
         suggerimento = Suggerisci();
     }
 
@@ -143,6 +172,18 @@ else
     private (string, string, string, string) Suggerisci()
     {
         var p = piano!;
+        if (sessioneInCorso is not null)
+            return ("Prima finisci le carte che hai iniziato",
+                $"Ti mancano {sessioneInCorso.Coda.Count} carte: riprendi esattamente da dove eri.",
+                "Riprendi", "sessione");
+        if (shadowingInCorso)
+            return ("Finisci lo shadowing",
+                "L'hai iniziato: completa i minuti di oggi, ripartendo dalla stessa frase.",
+                "Riprendi", "shadowing");
+        if (conversazioneInCorso)
+            return ("Finisci il dialogo",
+                "Sei a metà di un dialogo: riprendilo dalla stessa battuta.",
+                "Riprendi", "conversazione");
         if (!p.Completato && p.Totale > 0)
             return ("Comincia dalla sessione del giorno",
                 $"{p.Totale} carte, circa {p.Minuti} minuti: i ripassi in scadenza sono la cosa più importante da non saltare.",

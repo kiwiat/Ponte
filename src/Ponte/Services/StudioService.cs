@@ -519,6 +519,16 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         await db.Carte.Where(c => c.Id == id && c.DaUtente).ExecuteDeleteAsync();
     }
 
+    /// <summary>Carte con i loro stati, nell'ordine degli id richiesti (quelle sparite si saltano).</summary>
+    public async Task<List<Carta>> CarteAsync(IEnumerable<string> ids)
+    {
+        var elenco = ids.ToList();
+        await using var db = await fabbrica.CreateDbContextAsync();
+        var trovate = await db.Carte.Include(c => c.Stati).AsNoTracking()
+            .Where(c => elenco.Contains(c.Id)).ToDictionaryAsync(c => c.Id);
+        return elenco.Where(trovate.ContainsKey).Select(id => trovate[id]).ToList();
+    }
+
     /// <summary>Frasi per lo shadowing: prima quelle che sto imparando, poi le altre, mescolate ogni giorno.</summary>
     public async Task<List<Carta>> FrasiShadowingAsync(string lingua, int quante = 40)
     {

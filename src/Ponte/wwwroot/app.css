@@ -288,3 +288,8 @@ th.g-der { color: var(--der); } th.g-die { color: var(--die); } th.g-das { color
 .genere.g-der { border-top-color: var(--der); } .genere.g-die { border-top-color: var(--die); } .genere.g-das { border-top-color: var(--das); }
 .genere ul { margin: 0; padding-left: 1rem; font-size: .9rem; display: grid; gap: .2rem; }
 .genere h3 .art { font-size: 1.3rem; }
+
+/* ---------- Esercizi in corso ---------- */
+.in-corso-box { border-color: color-mix(in srgb, var(--accento) 60%, var(--bordo)); background: color-mix(in srgb, var(--accento) 10%, var(--scheda)); }
+.in-corso-box h2 { margin-bottom: .2rem; }
+.ripresa { font-size: .88rem; color: var(--v3); margin: .2rem 0 .4rem; }

@@ -2,10 +2,25 @@
 @implements IAsyncDisposable
 @inject StudioService Studio
 @inject IJSRuntime JS
+@inject EserciziInCorso Esercizi
 
 <PageTitle>Sessione · Ponte</PageTitle>
 
-@if (coda is null || imp is null)
+<NavigationLock OnBeforeInternalNavigation="ConfermaUscita" ConfirmExternalNavigation="@InCorso" />
+
+@if (altraInCorso is not null)
+{
+    <section class="scheda fine">
+        <div class="grande-emoji">⏳</div>
+        <h1>Hai già una sessione a metà</h1>
+        <p>«@TitoloDi(altraInCorso.Modo)»: ti mancano <strong>@altraInCorso.Coda.Count</strong> carte. Un impegno preso si porta a termine: finisci quella, poi passi a questa.</p>
+        <div class="azioni-fine">
+            <a class="pulsante primario" href="sessione?modo=@altraInCorso.Modo.ToString().ToLower()">Riprendi «@TitoloDi(altraInCorso.Modo)»</a>
+            <button class="pulsante fantasma" @onclick="Abbandona">Abbandonala e inizia questa</button>
+        </div>
+    </section>
+}
+else if (coda is null || imp is null)
 {
     <p class="tenue">Preparo la sessione…</p>
 }
@@ -39,6 +54,10 @@ else
     var lingua = Lingue.Da(carta.Lingua);
 
     <div class="avanzamento" aria-label="Avanzamento"><div style="width:@(Percentuale)%"></div></div>
+    @if (ripresa)
+    {
+        <p class="ripresa">↩︎ Ripresa da dove eri rimasto: @fatte già fatte, @coda.Count da fare.</p>
+    }
     <p class="tenue piccolo riga-stato">
         <span>@Titolo · @coda.Count da fare</span>
         @if (leggero)
@@ -208,6 +227,9 @@ else
     [SupplyParameterFromQuery(Name = "modo")] public string? ModoTesto { get; set; }
 
     private ModoSessione modo;
+    private ModoSessione? modoRichiesto;
+    private StatoSessione? altraInCorso;
+    private bool ripresa;
     private List<ElementoSessione>? coda;
     private Impostazioni? imp;
     private bool rivelata, giornoCompletato;
@@ -227,7 +249,12 @@ else
 
     private int Percentuale => fatte + (coda?.Count ?? 0) == 0 ? 100 : fatte * 100 / (fatte + coda!.Count);
 
-    private string Titolo => modo switch
+    private string Titolo => TitoloDi(modo);
+
+    /// <summary>Una sessione è "in corso" finché ha ancora carte da fare.</summary>
+    private bool InCorso => coda is { Count: > 0 };
+
+    private static string TitoloDi(ModoSessione m) => m switch
     {
         ModoSessione.Ripasso => "Solo ripasso",
         ModoSessione.Nuove => "Carte nuove",
@@ -256,11 +283,63 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        modo = Enum.TryParse<ModoSessione>(ModoTesto, ignoreCase: true, out var m) ? m : ModoSessione.Giorno;
+        modoRichiesto = Enum.TryParse<ModoSessione>(ModoTesto, ignoreCase: true, out var m) ? m : null;
         imp = await Studio.ImpostazioniAsync();
+
+        // Una sessione iniziata si riprende da dove era rimasta; se ne chiedo un'altra, prima devo decidere.
+        var salvata = await Esercizi.LeggiAsync<StatoSessione>(EserciziInCorso.Sessione);
+        if (salvata is { Coda.Count: > 0 })
+        {
+            if (modoRichiesto is null || modoRichiesto == salvata.Modo) await Riprendi(salvata);
+            else altraInCorso = salvata;
+            return;
+        }
+
+        await Inizia(modoRichiesto ?? ModoSessione.Giorno);
+    }
+
+    private async Task Inizia(ModoSessione nuovo)
+    {
+        modo = nuovo;
         coda = await Studio.CostruisciSessioneAsync(modo);
         PreparaCarta();
         if (coda.Count == 0) await Finisci();
+        else await SalvaProgresso();
+    }
+
+    private async Task Riprendi(StatoSessione salvata)
+    {
+        modo = salvata.Modo;
+        var carte = (await Studio.CarteAsync(salvata.Coda.Select(v => v.CartaId).Distinct())).ToDictionary(c => c.Id);
+        coda = salvata.Coda
+            .Where(v => carte.ContainsKey(v.CartaId))
+            .Select(v => new ElementoSessione(carte[v.CartaId], v.Direzione))
+            .ToList();
+        (fatte, nuove, secondiTotali) = (salvata.Fatte, salvata.Nuove, salvata.Secondi);
+        ripresa = fatte > 0;
+        PreparaCarta();
+        if (coda.Count == 0) await Finisci();
+    }
+
+    private Task SalvaProgresso() => Esercizi.SalvaAsync(EserciziInCorso.Sessione,
+        new StatoSessione(modo, coda!.Select(e => new VoceCoda(e.Carta.Id, e.Direzione)).ToList(), fatte, nuove, secondiTotali));
+
+    private async Task Abbandona()
+    {
+        var conferma = await JS.InvokeAsync<bool>("confirm",
+            $"Abbandoni «{TitoloDi(altraInCorso!.Modo)}» con {altraInCorso.Coda.Count} carte da fare? Le risposte già date restano, ma la sessione non risulterà completata.");
+        if (!conferma) return;
+        await Esercizi.ChiudiAsync(EserciziInCorso.Sessione);
+        altraInCorso = null;
+        await Inizia(modoRichiesto ?? ModoSessione.Giorno);
+    }
+
+    private async Task ConfermaUscita(LocationChangingContext contesto)
+    {
+        if (!InCorso) return;
+        var esci = await JS.InvokeAsync<bool>("confirm",
+            $"Sei a metà: mancano {coda!.Count} carte. Puoi uscire, ma la sessione resta in corso e la ritrovi qui, esattamente da dove sei. Uscire?");
+        if (!esci) contesto.PreventNavigation();
     }
 
     protected override async Task OnAfterRenderAsync(bool primaVolta)
@@ -358,13 +437,16 @@ else
             fatte++;
 
         if (eraNuova) nuove++;
+        ripresa = false;
         PreparaCarta();
 
         if (coda.Count == 0) await Finisci();
+        else await SalvaProgresso();
     }
 
     private async Task Finisci()
     {
+        await Esercizi.ChiudiAsync(EserciziInCorso.Sessione);
         // La serie conta la sessione del giorno, o qualsiasi sessione che lasci a zero il piano di oggi.
         if (modo == ModoSessione.Giorno || (await Studio.PianoAsync()).Totale == 0)
         {

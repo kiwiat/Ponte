@@ -2,8 +2,11 @@
 @implements IAsyncDisposable
 @inject StudioService Studio
 @inject IJSRuntime JS
+@inject EserciziInCorso Esercizi
 
 <PageTitle>Shadowing · Ponte</PageTitle>
+
+<NavigationLock OnBeforeInternalNavigation="ConfermaUscita" ConfirmExternalNavigation="@InCorso" />
 
 <h1>🎧 Shadowing</h1>
 
@@ -29,6 +32,10 @@ else
         <div class="avanzamento"><div style="width:@(Math.Min(100, secondi * 100 / obiettivo))%"></div></div>
         <span>@Formatta(secondi) / @imp.MinutiShadowing min</span>
     </div>
+    @if (ripresa && secondi < obiettivo)
+    {
+        <p class="ripresa">↩︎ Ripreso da dove eri: frase @(indice + 1), @Formatta(secondi) già fatti.</p>
+    }
     @if (secondi >= obiettivo)
     {
         <p class="ok">✅ Fatto! @imp.MinutiShadowing minuti di shadowing per oggi. Puoi continuare o <a href="">tornare a Oggi</a>.</p>
@@ -117,12 +124,29 @@ else
     private CancellationTokenSource? annullaGuidata;
     private readonly CancellationTokenSource chiusura = new();
     private DateTime ultimaAttivita = DateTime.MinValue; // il cronometro parte alla prima azione
+    private bool ripresa;
+
+    private int Obiettivo => Math.Max(1, imp?.MinutiShadowing ?? 5) * 60;
+
+    /// <summary>In corso: iniziato oggi ma non ancora arrivato all'obiettivo.</summary>
+    private bool InCorso => secondi > 0 && secondi < Obiettivo;
 
     protected override async Task OnInitializedAsync()
     {
         imp = await Studio.ImpostazioniAsync();
-        frasi = await Studio.FrasiShadowingAsync(imp.LinguaAttiva);
         secondi = (await Studio.PianoAsync()).SecondiShadowing;
+
+        // Se l'avevo iniziato oggi, riprendo le stesse frasi dallo stesso punto.
+        var salvato = await Esercizi.LeggiAsync<StatoShadowing>(EserciziInCorso.Shadowing);
+        if (salvato is not null && (frasi = await Studio.CarteAsync(salvato.Frasi)).Count > 0)
+        {
+            indice = Math.Clamp(salvato.Indice, 0, frasi.Count - 1);
+            ripresa = true;
+        }
+        else
+        {
+            frasi = await Studio.FrasiShadowingAsync(imp.LinguaAttiva);
+        }
         _ = Cronometro();
     }
 
@@ -142,7 +166,7 @@ else
                 if (DateTime.UtcNow - ultimaAttivita > TimeSpan.FromMinutes(2) && !guidata) continue;
                 secondi++;
                 secondiDaSalvare++;
-                if (secondiDaSalvare >= 15) await Salva();
+                if (secondiDaSalvare >= 5 || secondi == Obiettivo) await Salva();
                 await InvokeAsync(StateHasChanged);
             }
         }
@@ -156,6 +180,23 @@ else
         var s = secondiDaSalvare;
         secondiDaSalvare = 0;
         await Studio.AggiungiTempoAsync(StudioService.Attivita.Shadowing, s);
+        await SalvaStato();
+    }
+
+    /// <summary>Finché non raggiungo l'obiettivo l'esercizio resta in corso, con la frase a cui sono arrivato.</summary>
+    private async Task SalvaStato()
+    {
+        if (frasi is null) return;
+        if (secondi >= Obiettivo) await Esercizi.ChiudiAsync(EserciziInCorso.Shadowing);
+        else if (secondi > 0) await Esercizi.SalvaAsync(EserciziInCorso.Shadowing, new StatoShadowing(frasi.Select(f => f.Id).ToList(), indice));
+    }
+
+    private async Task ConfermaUscita(LocationChangingContext contesto)
+    {
+        if (!InCorso) return;
+        var esci = await JS.InvokeAsync<bool>("confirm",
+            $"Hai fatto {Formatta(secondi)} di {imp!.MinutiShadowing} minuti. Puoi uscire, ma lo shadowing resta in corso e lo riprendi da qui, dalla stessa frase. Uscire?");
+        if (!esci) contesto.PreventNavigation();
     }
 
     private Carta Frase => frasi![indice];
@@ -194,11 +235,13 @@ else
         await modulo.InvokeVoidAsync("ascoltaRegistrazione");
     }
 
-    private void Avanti()
+    private async Task Avanti()
     {
         ultimaAttivita = DateTime.UtcNow;
+        ripresa = false;
         FermaGuidata();
         indice = (indice + 1) % frasi!.Count;
+        await SalvaStato();
         mostraTraduzione = false;
         riconosciuto = null;
         haRegistrazione = false;
@@ -229,6 +272,7 @@ else
                 mostraTraduzione = false;
                 riconosciuto = null;
                 haRegistrazione = false;
+                await SalvaStato();
                 await InvokeAsync(StateHasChanged);
             }
         }

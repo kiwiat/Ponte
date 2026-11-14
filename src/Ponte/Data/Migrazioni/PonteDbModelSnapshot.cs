@@ -63,6 +63,26 @@ namespace Ponte.Data.Migrazioni
                     b.ToTable("Carte");
                 });
 
+            modelBuilder.Entity("Ponte.Data.EsercizioInCorso", b =>
+                {
+                    b.Property<string>("Tipo")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Aggiornato")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Giorno")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Stato")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Tipo");
+
+                    b.ToTable("EserciziInCorso");
+                });
+
             modelBuilder.Entity("Ponte.Data.GiornoStudio", b =>
                 {
                     b.Property<DateOnly>("Data")

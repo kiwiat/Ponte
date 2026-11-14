@@ -9,6 +9,7 @@ public class PonteDb(DbContextOptions<PonteDb> options) : DbContext(options)
     public DbSet<Ripasso> Ripassi => Set<Ripasso>();
     public DbSet<GiornoStudio> Giorni => Set<GiornoStudio>();
     public DbSet<Impostazioni> Impostazioni => Set<Impostazioni>();
+    public DbSet<EsercizioInCorso> EserciziInCorso => Set<EsercizioInCorso>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -30,5 +31,6 @@ public class PonteDb(DbContextOptions<PonteDb> options) : DbContext(options)
 
         b.Entity<Ripasso>().HasIndex(r => r.Giorno);
         b.Entity<GiornoStudio>().HasKey(g => g.Data);
+        b.Entity<EsercizioInCorso>().HasKey(e => e.Tipo);
     }
 }

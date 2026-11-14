@@ -119,6 +119,18 @@ public class GiornoStudio
     public int SecondiConversazione { get; set; }
 }
 
+/// <summary>
+/// Un esercizio iniziato e non ancora finito: dove ero arrivato, per riprenderlo da lì.
+/// Uno per tipo ("sessione", "shadowing", "conversazione"); vale solo per il giorno in cui è iniziato.
+/// </summary>
+public class EsercizioInCorso
+{
+    public required string Tipo { get; set; }
+    public DateOnly Giorno { get; set; }
+    public required string Stato { get; set; }
+    public DateTime Aggiornato { get; set; }
+}
+
 public class Impostazioni
 {
     public int Id { get; set; } = 1;

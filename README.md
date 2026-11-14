@@ -32,12 +32,16 @@ La pagina **Oggi** mostra la routine del giorno (carte, shadowing, conversazione
 | 🗣️ **Produzione** | Dall'italiano alla lingua (lo dici ad alta voce) e frasi da completare scrivendo la parola mancante. |
 | 🎧 **Shadowing** | Ascolta e ripeti come un'eco; modalità guidata, registrazione, confronto con l'originale e riconoscimento vocale (se il browser lo offre). |
 | 💬 **Conversazione** | Dialoghi a turni da situazioni reali: rispondi ad alta voce seguendo il compito in italiano, confronta con la risposta modello e salva le frasi difficili tra le tue carte. |
+| 📏 **Articoli tedeschi** | Tabelle e trucchi su casi, preposizioni e genere, più carte "scegli l'articolo" e "indovina il genere" con la regola dopo ogni risposta. 5 nuove al giorno entrano anche nella sessione del giorno. |
 | 📚 **Risorse** | Podcast, video e serie consigliati, filtrati per il tuo livello stimato. |
+
+**Un esercizio iniziato va finito.** Sessione di carte, shadowing e dialoghi salvano nel database dove sei arrivato (coda delle carte, frase e tempo, battuta). Se esci a metà l'app chiede conferma, la home li mostra come "⏳ in corso" con il pulsante per riprenderli, e risultano fatti solo quando li completi. Se apri un'altra sessione mentre una è a metà, ti propone di finire prima quella. Gli esercizi lasciati a metà valgono per il giorno in cui li hai iniziati.
 
 Altri dettagli:
 
 - **Tre direzioni per carta**: *riconoscimento* (lingua → italiano), *completamento* (solo frasi) e *produzione* (italiano → lingua). Ogni direzione ha i suoi ripassi. Completamento e produzione si sbloccano da soli quando il riconoscimento arriva a 7 giorni di intervallo (valore modificabile): prima si impara a capire, poi a dire.
-- **Tastiera**: `spazio` gira la carta, `1`-`4` danno il voto, `A` riascolta, `Invio` controlla il completamento e poi conferma il voto suggerito.
+- **Tastiera**: `spazio` gira la carta, `1`-`4` danno il voto, `A` riascolta, `Invio` controlla il completamento e poi conferma il voto suggerito. Nelle carte di grammatica `1`-`6` scelgono l'articolo.
+- **Riconoscimento vocale** (facoltativo, spento di default): è quello del browser, quindi in Chrome l'audio va ai server di Google e in Safari alla dettatura Apple. Registrazione e confronto restano invece sul computer.
 - **Ripetizione dilazionata**: **FSRS 4.5** con i parametri standard (predefinito) oppure SM-2, a scelta nelle Impostazioni, con la ritenzione desiderata regolabile. Si può cambiare quando vuoi: le carte studiate con SM-2 passano a FSRS senza ripartire da zero. Vedi `src/Ponte/Services/Srs.cs`.
 - **Statistiche**: livello stimato per lingua, ritenzione degli ultimi 30 giorni, calendario degli ultimi 4 mesi, tempo per attività, ripassi previsti, carte più difficili.
 - **Audio**: usa la sintesi vocale del sistema. Sul Mac conviene scaricare una voce tedesca e una francese "Migliorata" o "Premium" da *Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce → Voce di sistema → Gestisci voci*. Per registrarti il browser chiede il permesso del microfono.
@@ -65,7 +69,7 @@ I mazzi sono file JSON in `src/Ponte/Mazzi/` e si modificano a mano. A ogni avvi
 - Una serie si può dividere in più file numerati (`de-parole-1.json`, `de-parole-2.json`…): l'ordine continua da un file all'altro, e le carte nuove alternano le serie (una frase, una parola…).
 - Per aggiungere un mazzo basta creare un nuovo file `.json` nella cartella.
 
-Oggi ci sono 579 carte di tedesco (201 frasi, 378 parole) e 401 di francese (122 frasi, 279 parole).
+Oggi ci sono 579 carte di vocabolario tedesco (201 frasi, 378 parole), 116 di grammatica tedesca (66 articoli, 50 generi) e 401 di francese (122 frasi, 279 parole). Nelle carte `articolo` il campo `cloze` (l'articolo da scegliere) è obbligatorio e `note` contiene la regola; nelle carte `genere` il testo è il nome con l'articolo ("die Zeitung").
 
 Anche **dialoghi** (`src/Ponte/Dialoghi/*.json`) e **risorse** (`src/Ponte/Risorse/*.json`) sono file JSON da modificare a mano.
 
@@ -106,5 +110,6 @@ L'app gira sul Mac, quindi il Mac dev'essere acceso.
 3. ✅ **Shadowing**: modalità guidata, registrazione, confronto e riconoscimento vocale, 5 minuti nella routine.
 4. ✅ **FSRS** e statistiche più ricche (livello stimato, ritenzione, calendario, tempo per attività).
 5. ✅ **Risorse** per livello e **conversazione simulata** a turni.
+6. ✅ **Grammatica tedesca** (articoli, casi, genere) ed **esercizi che si riprendono** da dove li hai lasciati.
 
 Idee per dopo: altri mazzi tematici, tarare i parametri FSRS sulla tua storia di ripassi, conversazione libera con un modello linguistico.

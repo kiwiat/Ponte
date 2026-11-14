@@ -3,8 +3,11 @@
 @inject StudioService Studio
 @inject Contenuti Contenuti
 @inject IJSRuntime JS
+@inject EserciziInCorso Esercizi
 
 <PageTitle>Conversazione · Ponte</PageTitle>
+
+<NavigationLock OnBeforeInternalNavigation="ConfermaUscita" ConfirmExternalNavigation="@InCorso" />
 
 <h1>💬 Conversazione</h1>
 
@@ -45,6 +48,10 @@ else
         <label class="spunta piccolo"><input type="checkbox" @bind="soloAscolto" /> Solo ascolto (nascondi il testo dell'altra persona)</label>
     </div>
     <h2>@Lingue.Da(dialogo.Lingua).Bandiera @dialogo.Titolo <span class="etichetta">@dialogo.Livello</span></h2>
+    @if (ripresa)
+    {
+        <p class="ripresa">↩︎ Ripreso da dove eri: battuta @passo di @dialogo.Battute.Count.</p>
+    }
 
     <div class="chat">
         @for (var i = 0; i < passo && i < dialogo.Battute.Count; i++)
@@ -161,7 +168,10 @@ else
     private IJSObjectReference? modulo;
     private DotNetObjectReference<Conversazione>? riferimento;
     private DateTime inizio;
-    private bool daLeggere, leggiRisposta;
+    private bool daLeggere, leggiRisposta, ripresa;
+
+    /// <summary>In corso: un dialogo aperto e non ancora finito.</summary>
+    private bool InCorso => dialogo is not null && Attuale is not null;
 
     private Battuta? Attuale => dialogo is not null && passo - 1 < dialogo.Battute.Count && passo > 0 ? dialogo.Battute[passo - 1] : null;
 
@@ -172,6 +182,30 @@ else
             .OrderBy(d => d.Lingua == imp.LinguaAttiva ? 0 : 1)
             .ThenBy(d => d.Livello)
             .ToList();
+
+        // Un dialogo lasciato a metà oggi si riprende dalla stessa battuta.
+        var salvato = await Esercizi.LeggiAsync<StatoConversazione>(EserciziInCorso.Conversazione);
+        if (salvato is not null && dialoghi.FirstOrDefault(d => d.Id == salvato.DialogoId) is { } d
+            && salvato.Passo >= 1 && salvato.Passo <= d.Battute.Count)
+        {
+            dialogo = d;
+            passo = salvato.Passo;
+            foreach (var a in salvato.Aggiunte) aggiunte.Add(a);
+            inizio = DateTime.UtcNow;
+            daLeggere = true;
+            ripresa = true;
+        }
+    }
+
+    private Task SalvaStato() =>
+        Esercizi.SalvaAsync(EserciziInCorso.Conversazione, new StatoConversazione(dialogo!.Id, passo, aggiunte.ToList()));
+
+    private async Task ConfermaUscita(LocationChangingContext contesto)
+    {
+        if (!InCorso) return;
+        var esci = await JS.InvokeAsync<bool>("confirm",
+            $"Sei alla battuta {passo} di {dialogo!.Battute.Count}. Puoi uscire, ma il dialogo resta in corso e lo riprendi da qui. Uscire?");
+        if (!esci) contesto.PreventNavigation();
     }
 
     protected override async Task OnAfterRenderAsync(bool primaVolta)
@@ -203,21 +237,40 @@ else
         passo = 0;
         aggiunte.Clear();
         inizio = DateTime.UtcNow;
-        Avanti();
+        await Avanti();
     }
 
-    private void Avanti()
+    private async Task Avanti()
     {
         passo++;
+        ripresa = false;
         rispostaMostrata = false;
         riconosciuto = null;
         errore = null;
         mostraTesto = false;
         daLeggere = true;
+
+        if (Attuale is null)
+        {
+            // Dialogo finito: non è più in corso.
+            await Esercizi.ChiudiAsync(EserciziInCorso.Conversazione);
+            await SalvaTempo();
+        }
+        else
+        {
+            await SalvaStato();
+        }
     }
 
     private async Task Esci()
     {
+        if (InCorso)
+        {
+            var abbandona = await JS.InvokeAsync<bool>("confirm",
+                "Abbandoni il dialogo a metà? Non risulterà fatto e la prossima volta ripartirà dall'inizio.");
+            if (!abbandona) return;
+            await Esercizi.ChiudiAsync(EserciziInCorso.Conversazione);
+        }
         await SalvaTempo();
         dialogo = null;
     }
@@ -264,6 +317,7 @@ else
         if (!await Studio.EsisteTestoAsync(dialogo.Lingua, b.Risposta!))
             await Studio.AggiungiCartaAsync(new NuovaCartaDati(dialogo.Lingua, b.Risposta!, b.Traduzione ?? b.Compito!, TipoCarta.Frase, null, $"Dal dialogo «{dialogo.Titolo}»"));
         aggiunte.Add(indice);
+        await SalvaStato();
     }
 
     [JSInvokable]
@@ -271,9 +325,8 @@ else
     {
         if (tasto != " " || dialogo is null || registrando || Attuale is not { } b) return;
         if (b.TocaAMe && !rispostaMostrata) MostraRisposta();
-        else Avanti();
+        else await Avanti();
         StateHasChanged();
-        await Task.CompletedTask;
     }
 
     public async ValueTask DisposeAsync()

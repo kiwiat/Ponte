@@ -18,6 +18,7 @@ builder.Services.AddSingleton<ImportMazzi>();
 builder.Services.AddSingleton<StudioService>();
 builder.Services.AddSingleton<BackupService>();
 builder.Services.AddSingleton<Contenuti>();
+builder.Services.AddSingleton<EserciziInCorso>();
 builder.Services.AddHostedService<BackupAutomatico>();
 
 builder.Services.AddRazorComponents()
