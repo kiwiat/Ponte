@@ -1,6 +1,16 @@
 namespace Ponte.Data;
 
-public enum TipoCarta { Parola, Frase }
+public enum TipoCarta
+{
+    Parola,
+    Frase,
+
+    /// <summary>Grammatica: frase con l'articolo da scegliere ("Ich fahre mit ___ Zug").</summary>
+    Articolo,
+
+    /// <summary>Grammatica: nome di cui indovinare il genere (der/die/das).</summary>
+    Genere,
+}
 
 /// <summary>
 /// Come si studia una carta. Ogni direzione ha il suo stato e le sue scadenze.
@@ -15,6 +25,9 @@ public enum Direzione
 
     /// <summary>Frase con una parola nascosta da scrivere.</summary>
     Completamento = 2,
+
+    /// <summary>Carte di grammatica: scegliere l'articolo giusto.</summary>
+    Grammatica = 3,
 }
 
 /// <summary>
@@ -48,6 +61,11 @@ public class Carta
     public List<StatoCarta> Stati { get; set; } = [];
 
     public StatoCarta? StatoDi(Direzione d) => Stati.FirstOrDefault(s => s.Direzione == d);
+
+    public bool DiGrammatica => Tipo is TipoCarta.Articolo or TipoCarta.Genere;
+
+    /// <summary>La direzione con cui la carta si studia per prima.</summary>
+    public Direzione DirezionePrincipale => DiGrammatica ? Direzione.Grammatica : Direzione.Riconoscimento;
 }
 
 /// <summary>
@@ -106,6 +124,9 @@ public class Impostazioni
     public int Id { get; set; } = 1;
     public string LinguaAttiva { get; set; } = "de";
     public int NuovePerGiorno { get; set; } = 10;
+
+    /// <summary>Nuove carte di grammatica (articoli e genere) al giorno.</summary>
+    public int NuoveGrammaticaPerGiorno { get; set; } = 5;
 
     /// <summary>Nuove carte di produzione/completamento al giorno.</summary>
     public int NuoveAttivePerGiorno { get; set; } = 5;

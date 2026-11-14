@@ -111,6 +111,9 @@ namespace Ponte.Data.Migrazioni
                     b.Property<int>("NuoveAttivePerGiorno")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("NuoveGrammaticaPerGiorno")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("NuovePerGiorno")
                         .HasColumnType("INTEGER");
 

@@ -17,7 +17,7 @@ else
     protected override void OnParametersSet()
     {
         articolo = null;
-        if (Carta.Lingua == "de" && Carta.Tipo == TipoCarta.Parola)
+        if (Carta.Lingua == "de" && Carta.Tipo is TipoCarta.Parola or TipoCarta.Genere)
         {
             foreach (var a in new[] { "der", "die", "das" })
             {

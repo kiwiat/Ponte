@@ -42,6 +42,8 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
             {
                 if (string.IsNullOrWhiteSpace(c.Id) || string.IsNullOrWhiteSpace(c.Testo) || string.IsNullOrWhiteSpace(c.Traduzione))
                     throw new InvalidDataException($"{nome}.json: ogni carta deve avere id, testo e traduzione ({c.Id}).");
+                if (c.Tipo?.ToLowerInvariant() == "articolo" && string.IsNullOrWhiteSpace(c.Cloze))
+                    throw new InvalidDataException($"{nome}.json: la carta {c.Id} è di tipo articolo ma non dice quale parola nascondere (\"cloze\").");
                 if (!visti.TryAdd(c.Id, nome))
                     throw new InvalidDataException($"L'id \"{c.Id}\" è sia in {visti[c.Id]}.json sia in {nome}.json.");
             }
@@ -86,10 +88,18 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
                 carta.Lingua = mazzo.Lingua;
                 carta.Testo = c.Testo.Trim();
                 carta.Traduzione = c.Traduzione.Trim();
-                carta.Tipo = c.Tipo?.ToLowerInvariant() == "frase" ? TipoCarta.Frase : TipoCarta.Parola;
+                carta.Tipo = c.Tipo?.ToLowerInvariant() switch
+                {
+                    "frase" => TipoCarta.Frase,
+                    "articolo" => TipoCarta.Articolo,
+                    "genere" => TipoCarta.Genere,
+                    _ => TipoCarta.Parola,
+                };
                 carta.Ponte = string.IsNullOrWhiteSpace(c.Ponte) ? null : c.Ponte.Trim();
                 carta.Note = string.IsNullOrWhiteSpace(c.Note) ? null : c.Note.Trim();
                 carta.Cloze = string.IsNullOrWhiteSpace(c.Cloze) ? null : c.Cloze.Trim();
+                // Nelle carte di genere la parola da indovinare è l'articolo: "die Zeitung" → "die".
+                if (carta.Tipo == TipoCarta.Genere) carta.Cloze ??= carta.Testo.Split(' ')[0];
                 carta.Mazzo = nome;
                 carta.Ordine = inizio + i;
                 conteggio++;

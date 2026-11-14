@@ -29,6 +29,10 @@ else
                 <input type="number" min="0" max="100" @bind="imp.NuovePerGiorno" />
                 <small class="tenue">Ogni carta nuova porta circa 5-8 ripassi nelle settimane successive: 10 al giorno sono sostenibili in 20-30 minuti.</small>
             </label>
+            <label>Nuove carte di grammatica tedesca al giorno (articoli e genere)
+                <input type="number" min="0" max="100" @bind="imp.NuoveGrammaticaPerGiorno" />
+                <small class="tenue">Entrano nella sessione del giorno quando il focus è sul tedesco. Per allenarti di più usa "Articoli tedeschi" dalla home.</small>
+            </label>
             <label>Nuove carte di produzione e completamento al giorno
                 <input type="number" min="0" max="100" @bind="imp.NuoveAttivePerGiorno" />
                 <small class="tenue">Sono le carte "italiano → lingua" e "completa la frase": allenano a parlare e scrivere.</small>

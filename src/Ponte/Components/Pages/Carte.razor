@@ -128,7 +128,7 @@
         await Cerca();
     }
 
-    private string StatoTesto(Carta c) => c.StatoDi(Direzione.Riconoscimento) switch
+    private string StatoTesto(Carta c) => c.StatoDi(c.DirezionePrincipale) switch
     {
         null => "nuova",
         { Intervallo: >= StudioService.GiorniConsolidata } => "consolidata",
@@ -136,7 +136,7 @@
         var s => $"tra {s.Scadenza.DayNumber - Studio.Oggi.DayNumber} g",
     };
 
-    private static string StatoClasse(Carta c) => c.StatoDi(Direzione.Riconoscimento) switch
+    private static string StatoClasse(Carta c) => c.StatoDi(c.DirezionePrincipale) switch
     {
         null => "",
         { Intervallo: >= StudioService.GiorniConsolidata } => "consolidata",

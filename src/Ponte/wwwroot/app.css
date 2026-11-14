@@ -260,3 +260,31 @@ p.esito { margin: .3rem 0; font-weight: 500; }
 .legenda i.t-studio { background: var(--t-studio); }
 .legenda i.t-shadowing { background: var(--t-shadowing); }
 .legenda i.t-conversazione { background: var(--t-conversazione); }
+
+/* ---------- Grammatica ---------- */
+.opzioni { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .5rem; margin: 1.2rem 0 .3rem; }
+.opzione { font-size: 1.1rem; font-weight: 600; flex-direction: column; gap: .1rem; padding: .7rem .4rem; }
+.opzione kbd { margin: 0; }
+.spazio-vuoto { display: inline-block; min-width: 3.5ch; border-bottom: 3px solid var(--primario); color: var(--tenue); }
+.regola { display: grid; gap: .15rem; text-align: left; background: color-mix(in srgb, var(--accento) 14%, var(--scheda)); border-left: 4px solid var(--accento);
+  border-radius: 8px; padding: .6rem .9rem; margin: .4rem 0 .8rem; }
+.regola span { font-size: .75rem; color: var(--tenue); }
+.azioni-grammatica { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+.tabella-casi, .tabella-articoli { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tabella-casi th, .tabella-casi td, .tabella-articoli th, .tabella-articoli td { padding: .4rem .5rem; border-bottom: 1px solid var(--bordo); text-align: left; }
+.tabella-articoli td { font-weight: 600; text-align: center; }
+.tabella-articoli thead th { text-align: center; }
+.tabella-articoli td.cambia { background: color-mix(in srgb, var(--accento) 18%, transparent); }
+.tabella-articoli small { font-weight: 400; color: var(--tenue); }
+.tabelle { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
+.tabelle h3, .prep h3, .genere h3 { font-size: .95rem; margin: 0 0 .5rem; }
+th.g-der { color: var(--der); } th.g-die { color: var(--die); } th.g-das { color: var(--das); }
+.trucchi ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+.preposizioni, .generi { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; margin-bottom: .6rem; }
+.prep, .genere { background: var(--sfondo); border-radius: 10px; padding: .8rem .9rem; border-top: 4px solid var(--bordo); }
+.prep p { margin: .3rem 0; font-size: .9rem; }
+.prep .lista { font-weight: 600; }
+.prep.acc { border-top-color: var(--v1); } .prep.dat { border-top-color: var(--v3); } .prep.due { border-top-color: var(--v2); }
+.genere.g-der { border-top-color: var(--der); } .genere.g-die { border-top-color: var(--die); } .genere.g-das { border-top-color: var(--das); }
+.genere ul { margin: 0; padding-left: 1rem; font-size: .9rem; display: grid; gap: .2rem; }
+.genere h3 .art { font-size: 1.3rem; }

@@ -166,6 +166,31 @@ public class StudioServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Le_carte_di_grammatica_hanno_la_loro_quota_e_non_contano_come_vocabolario()
+    {
+        using (var ctx = db.CreateDbContext())
+        {
+            for (var i = 0; i < 8; i++)
+                ctx.Carte.Add(new Carta { Id = $"g-{i}", Lingua = "de", Testo = $"die Übung{i}", Traduzione = "", Tipo = TipoCarta.Genere, Cloze = "die", Ordine = i });
+            ctx.SaveChanges();
+        }
+
+        var giorno = await studio.CostruisciSessioneAsync();
+        Assert.Equal(10, giorno.Count(e => e.Direzione == Direzione.Riconoscimento));
+        Assert.Equal(5, giorno.Count(e => e.Direzione == Direzione.Grammatica));
+        Assert.All(giorno.Where(e => e.Carta.DiGrammatica), e => Assert.Equal(Direzione.Grammatica, e.Direzione));
+
+        // Anche con il francese in focus la modalità grammatica allena il tedesco.
+        var imp = await studio.ImpostazioniAsync();
+        imp.LinguaAttiva = "fr";
+        await studio.SalvaImpostazioniAsync(imp);
+        Assert.Equal(8, (await studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count);
+
+        var s = await studio.StatisticheAsync();
+        Assert.Equal((30, 8), (s.Lingue[0].Totale, s.Lingue[0].Grammatica));
+    }
+
+    [Fact]
     public async Task Il_tempo_si_somma_per_attivita()
     {
         await studio.AggiungiTempoAsync(StudioService.Attivita.Studio, 100);

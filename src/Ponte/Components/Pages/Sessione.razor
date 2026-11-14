@@ -49,7 +49,7 @@ else
 
     <section class="scheda flash" @key="@($"{carta.Id}-{e.Direzione}-{fatte}")">
         <div class="meta">
-            <span class="etichetta">@lingua.Bandiera @(carta.Tipo == TipoCarta.Frase ? "Frase" : "Parola")</span>
+            <span class="etichetta">@lingua.Bandiera @NomeTipo(carta.Tipo)</span>
             <span class="etichetta direzione-@((int)e.Direzione)">@NomeDirezione(e.Direzione)</span>
             @if (e.Stato is null)
             {
@@ -77,6 +77,40 @@ else
                 else
                 {
                     <div class="soluzione" lang="@carta.Lingua"><TestoCarta Carta="carta" /></div>
+                    <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+                }
+                break;
+
+            case Direzione.Grammatica:
+                <p class="traduzione-indizio">@carta.Traduzione</p>
+                <div class="fronte buca" lang="@carta.Lingua">
+                    <span>@buca!.Prima</span>
+                    @if (!rivelata)
+                    {
+                        <span class="spazio-vuoto">&nbsp;?&nbsp;</span>
+                    }
+                    else
+                    {
+                        <span class="esito-@esito.ToString().ToLower() @(carta.Tipo == TipoCarta.Genere ? $"art art-{buca.Nascosta.ToLowerInvariant()}" : "")">@buca.Nascosta</span>
+                    }
+                    <span>@buca.Dopo</span>
+                </div>
+                @if (!rivelata)
+                {
+                    <div class="opzioni">
+                        @for (var i = 0; i < opzioni.Count; i++)
+                        {
+                            var opzione = opzioni[i];
+                            <button class="pulsante opzione" @onclick="() => Scegli(opzione)">@opzione <kbd>@(i + 1)</kbd></button>
+                        }
+                    </div>
+                    <p class="suggerimento">@(carta.Tipo == TipoCarta.Genere ? "Che genere ha? Guarda la desinenza." : "Quale articolo ci va? Pensa al caso: chi fa, cosa, a chi, di chi.")</p>
+                }
+                else
+                {
+                    <p class="esito esito-@esito.ToString().ToLower()">
+                        @(esito == EsitoRisposta.Esatta ? "✓ Giusto!" : $"Hai scelto «{scelta}», era «{buca.Nascosta}»")
+                    </p>
                     <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
                 }
                 break;
@@ -125,7 +159,7 @@ else
             {
                 <button class="pulsante primario grande" @onclick="Controlla">Controlla <kbd>invio</kbd></button>
             }
-            else
+            else if (e.Direzione != Direzione.Grammatica)
             {
                 <button class="pulsante primario grande" @onclick="Rivela">Mostra risposta <kbd>spazio</kbd></button>
             }
@@ -143,7 +177,14 @@ else
                 }
                 @if (carta.Note is not null)
                 {
-                    <p class="nota">@carta.Note</p>
+                    @if (e.Direzione == Direzione.Grammatica)
+                    {
+                        <p class="regola"><span>📏 La regola</span>@carta.Note</p>
+                    }
+                    else
+                    {
+                        <p class="nota">@carta.Note</p>
+                    }
                 }
             </div>
 
@@ -174,7 +215,8 @@ else
     private int fatte, nuove, serie, secondiTotali;
     private int[] anteprima = [1, 1, 1, 1];
     private FraseBucata? buca;
-    private string? risposta;
+    private string? risposta, scelta;
+    private IReadOnlyList<string> opzioni = [];
     private EsitoRisposta esito;
     private Voto? votoSuggerito;
     private DateTime inizioCarta = DateTime.UtcNow;
@@ -190,11 +232,21 @@ else
         ModoSessione.Ripasso => "Solo ripasso",
         ModoSessione.Nuove => "Carte nuove",
         ModoSessione.Attive => "Produzione",
+        ModoSessione.Grammatica => "Articoli tedeschi",
         _ => "Sessione del giorno",
+    };
+
+    private static string NomeTipo(TipoCarta t) => t switch
+    {
+        TipoCarta.Frase => "Frase",
+        TipoCarta.Articolo => "Articoli e casi",
+        TipoCarta.Genere => "Genere",
+        _ => "Parola",
     };
 
     private static string NomeDirezione(Direzione d) => d switch
     {
+        Direzione.Grammatica => "Grammatica",
         Direzione.Produzione => "Italiano → lingua",
         Direzione.Completamento => "Completa",
         _ => "Lingua → italiano",
@@ -245,7 +297,9 @@ else
         if (Corrente is not { } e) return;
 
         anteprima = Pianificatore.Anteprima(e.Stato, Studio.Oggi, imp!);
-        buca = e.Direzione == Direzione.Completamento ? Completamento.Buca(e.Carta) : null;
+        buca = e.Direzione is Direzione.Completamento or Direzione.Grammatica ? Completamento.Buca(e.Carta) : null;
+        opzioni = e.Direzione == Direzione.Grammatica ? Grammatica.Opzioni(e.Carta.Tipo, buca!.Nascosta) : [];
+        scelta = null;
         // Nel riconoscimento si ascolta subito; in produzione e completamento solo dopo aver risposto.
         daLeggere = e.Direzione == Direzione.Riconoscimento;
         daFocalizzare = e.Direzione == Direzione.Completamento;
@@ -261,6 +315,17 @@ else
     {
         rivelata = true;
         if (Corrente?.Direzione == Direzione.Produzione) daLeggere = true;
+    }
+
+    /// <summary>Carte di grammatica: la scelta di un articolo.</summary>
+    private void Scegli(string opzione)
+    {
+        if (rivelata || buca is null) return;
+        scelta = opzione;
+        esito = string.Equals(opzione, buca.Nascosta, StringComparison.OrdinalIgnoreCase) ? EsitoRisposta.Esatta : EsitoRisposta.Sbagliata;
+        votoSuggerito = esito == EsitoRisposta.Esatta ? Voto.Bene : Voto.DiNuovo;
+        rivelata = true;
+        daLeggere = true;
     }
 
     private void Controlla()
@@ -316,7 +381,11 @@ else
 
         switch (tasto)
         {
-            case " " or "Enter" when !rivelata && Corrente.Direzione != Direzione.Completamento:
+            case var t when !rivelata && Corrente.Direzione == Direzione.Grammatica
+                            && int.TryParse(t, out var n) && n >= 1 && n <= opzioni.Count:
+                Scegli(opzioni[n - 1]);
+                break;
+            case " " or "Enter" when !rivelata && Corrente.Direzione is Direzione.Riconoscimento or Direzione.Produzione:
                 Rivela();
                 break;
             case "Enter" when !rivelata:

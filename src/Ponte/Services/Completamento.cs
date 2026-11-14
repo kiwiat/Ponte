@@ -23,12 +23,15 @@ public static partial class Completamento
     /// </summary>
     public static FraseBucata Buca(Carta carta)
     {
-        var parole = Parole().Matches(carta.Testo).Where(m => m.Value.Length >= 3).ToList();
-        if (parole.Count == 0) return new FraseBucata("", carta.Testo, "");
-
+        var tutte = Parole().Matches(carta.Testo).ToList();
+        // La parola indicata nel mazzo può essere anche corta (articoli, "im", "am"…); se no, la più lunga.
+        // Prima la parola con le stesse maiuscole: in "Der Mann gibt der Frau…" il cloze "der" è il secondo.
         var scelta = carta.Cloze is { Length: > 0 } cloze
-            ? parole.FirstOrDefault(m => string.Equals(m.Value, cloze, StringComparison.OrdinalIgnoreCase))
+            ? tutte.FirstOrDefault(m => m.Value == cloze)
+              ?? tutte.FirstOrDefault(m => string.Equals(m.Value, cloze, StringComparison.OrdinalIgnoreCase))
             : null;
+        var parole = tutte.Where(m => m.Value.Length >= 3).ToList();
+        if (scelta is null && parole.Count == 0) return new FraseBucata("", carta.Testo, "");
         scelta ??= parole.OrderByDescending(m => m.Value.Length).ThenBy(m => m.Index).First();
 
         return new FraseBucata(

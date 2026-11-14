@@ -17,6 +17,9 @@ public enum ModoSessione
 
     /// <summary>Solo produzione e completamento: allenarsi a dire e scrivere.</summary>
     Attive,
+
+    /// <summary>Solo carte di grammatica (articoli e genere): ripassi più un blocco di nuove.</summary>
+    Grammatica,
 }
 
 public record ElementoSessione(Carta Carta, Direzione Direzione)
@@ -29,6 +32,7 @@ public record PianoGiorno(
     int Ripassi,
     int Nuove,
     int NuoveAttive,
+    int NuoveGrammatica,
     int Manutenzione,
     bool Completato,
     int Serie,
@@ -36,10 +40,10 @@ public record PianoGiorno(
     int SecondiShadowing,
     int SecondiConversazione)
 {
-    public int Totale => Ripassi + Nuove + NuoveAttive + Manutenzione;
+    public int Totale => Ripassi + Nuove + NuoveAttive + NuoveGrammatica + Manutenzione;
 
-    /// <summary>Stima: ~10 s per un ripasso, ~30 s per una carta nuova, ~20 s per una attiva.</summary>
-    public int Minuti => (int)Math.Ceiling((Ripassi * 10 + Manutenzione * 10 + Nuove * 30 + NuoveAttive * 20) / 60.0);
+    /// <summary>Stima: ~10 s per un ripasso, ~30 s per una carta nuova, ~20 s per una attiva o di grammatica.</summary>
+    public int Minuti => (int)Math.Ceiling((Ripassi * 10 + Manutenzione * 10 + Nuove * 30 + (NuoveAttive + NuoveGrammatica) * 20) / 60.0);
 }
 
 public record Livello(string Codice, string Descrizione);
@@ -54,7 +58,10 @@ public record StatoLingua(
     int Attive,
     int AttiveConsolidate,
     int? Ritenzione,
-    Livello Livello);
+    Livello Livello,
+    int Grammatica,
+    int GrammaticaIniziate,
+    int GrammaticaConsolidate);
 
 public record GiornoGrafico(DateOnly Data, int Ripassi, bool Completato, int Minuti = 0);
 
@@ -101,6 +108,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         imp.LinguaAttiva = Lingue.Da(nuove.LinguaAttiva).Codice;
         imp.NuovePerGiorno = Math.Clamp(nuove.NuovePerGiorno, 0, 100);
         imp.NuoveAttivePerGiorno = Math.Clamp(nuove.NuoveAttivePerGiorno, 0, 100);
+        imp.NuoveGrammaticaPerGiorno = Math.Clamp(nuove.NuoveGrammaticaPerGiorno, 0, 100);
         imp.GiorniPerProduzione = Math.Clamp(nuove.GiorniPerProduzione, 1, 60);
         imp.RipassiManutenzione = Math.Clamp(nuove.RipassiManutenzione, 0, 200);
         imp.LetturaAutomatica = nuove.LetturaAutomatica;
@@ -121,7 +129,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         var c = await Componi(db, imp, ModoSessione.Giorno);
         var giorno = await db.Giorni.FindAsync(Oggi);
         return new PianoGiorno(
-            imp.LinguaAttiva, c.Ripassi.Count, c.Nuove.Count, c.NuoveAttive.Count, c.Manutenzione.Count,
+            imp.LinguaAttiva, c.Ripassi.Count, c.Nuove.Count, c.NuoveAttive.Count, c.NuoveGrammatica.Count, c.Manutenzione.Count,
             giorno?.Completato ?? false, await SerieAsync(db),
             giorno?.SecondiStudio ?? 0, giorno?.SecondiShadowing ?? 0, giorno?.SecondiConversazione ?? 0);
     }
@@ -141,6 +149,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             if ((i + 1) % 3 == 0 && n < c.Nuove.Count) sessione.Add(c.Nuove[n++]);
         }
         sessione.AddRange(c.Nuove.Skip(n));
+        sessione.AddRange(c.NuoveGrammatica);
         sessione.AddRange(c.NuoveAttive);
         sessione.AddRange(c.Manutenzione);
         return sessione;
@@ -150,12 +159,14 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         List<ElementoSessione> Ripassi,
         List<ElementoSessione> Nuove,
         List<ElementoSessione> NuoveAttive,
+        List<ElementoSessione> NuoveGrammatica,
         List<ElementoSessione> Manutenzione);
 
     private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo)
     {
         var oggi = Oggi;
-        var attiva = imp.LinguaAttiva;
+        // La grammatica esiste solo per il tedesco: si allena anche quando il focus è sul francese.
+        var attiva = modo == ModoSessione.Grammatica ? "de" : imp.LinguaAttiva;
         var altra = Lingue.Altra(attiva);
 
         var carte = await db.Carte.Include(c => c.Stati).AsNoTracking().ToListAsync();
@@ -168,7 +179,8 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             .ToList();
 
         var ripassi = InScadenza(attiva);
-        if (modo == ModoSessione.Attive) ripassi = ripassi.Where(e => e.Direzione != Direzione.Riconoscimento).ToList();
+        if (modo == ModoSessione.Attive) ripassi = ripassi.Where(e => e.Direzione is Direzione.Produzione or Direzione.Completamento).ToList();
+        if (modo == ModoSessione.Grammatica) ripassi = ripassi.Where(e => e.Direzione == Direzione.Grammatica).ToList();
         if (modo == ModoSessione.Nuove) ripassi = [];
 
         var nuove = new List<ElementoSessione>();
@@ -177,7 +189,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione == Direzione.Riconoscimento);
             var quante = modo == ModoSessione.Nuove ? imp.NuovePerGiorno : Math.Max(0, imp.NuovePerGiorno - giaFatte);
             nuove = carte
-                .Where(c => c.Lingua == attiva && c.StatoDi(Direzione.Riconoscimento) is null)
+                .Where(c => c.Lingua == attiva && !c.DiGrammatica && c.StatoDi(Direzione.Riconoscimento) is null)
                 .OrderByDescending(c => c.DaUtente).ThenBy(c => c.Ordine).ThenBy(c => c.Mazzo)
                 .Take(quante)
                 .Select(c => new ElementoSessione(c, Direzione.Riconoscimento))
@@ -187,7 +199,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         var nuoveAttive = new List<ElementoSessione>();
         if (modo is ModoSessione.Giorno or ModoSessione.Attive)
         {
-            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione != Direzione.Riconoscimento);
+            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione is Direzione.Produzione or Direzione.Completamento);
             var quante = modo == ModoSessione.Attive ? imp.NuoveAttivePerGiorno : Math.Max(0, imp.NuoveAttivePerGiorno - giaFatte);
             nuoveAttive = carte
                 .Where(c => c.Lingua == attiva)
@@ -198,6 +210,21 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
                 .ToList();
         }
 
+        var nuoveGrammatica = new List<ElementoSessione>();
+        if (modo is ModoSessione.Giorno or ModoSessione.Grammatica)
+        {
+            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione == Direzione.Grammatica);
+            var quante = modo == ModoSessione.Grammatica
+                ? Math.Max(10, imp.NuoveGrammaticaPerGiorno)
+                : Math.Max(0, imp.NuoveGrammaticaPerGiorno - giaFatte);
+            nuoveGrammatica = carte
+                .Where(c => c.Lingua == attiva && c.DiGrammatica && c.StatoDi(Direzione.Grammatica) is null)
+                .OrderBy(c => c.Ordine).ThenBy(c => c.Mazzo)
+                .Take(quante)
+                .Select(c => new ElementoSessione(c, Direzione.Grammatica))
+                .ToList();
+        }
+
         var manutenzione = new List<ElementoSessione>();
         if (modo is ModoSessione.Giorno or ModoSessione.Ripasso)
         {
@@ -205,7 +232,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             manutenzione = InScadenza(altra).Take(Math.Max(0, imp.RipassiManutenzione - giaFatte)).ToList();
         }
 
-        return new Composizione(ripassi, nuove, nuoveAttive, manutenzione);
+        return new Composizione(ripassi, nuove, nuoveAttive, nuoveGrammatica, manutenzione);
     }
 
     /// <summary>
@@ -214,6 +241,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
     /// </summary>
     public static Direzione? ProssimaDirezioneAttiva(Carta carta, int giorniPerProduzione)
     {
+        if (carta.DiGrammatica) return null;
         var riconoscimento = carta.StatoDi(Direzione.Riconoscimento);
         if (riconoscimento is null || riconoscimento.Intervallo < giorniPerProduzione) return null;
 
@@ -377,7 +405,10 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
 
         var perLingua = Lingue.Tutte.Select(l =>
         {
-            var mie = carte.Where(c => c.Lingua == l.Codice).ToList();
+            var tutte = carte.Where(c => c.Lingua == l.Codice).ToList();
+            var mie = tutte.Where(c => !c.DiGrammatica).ToList();
+            var grammatica = tutte.Where(c => c.DiGrammatica).ToList();
+            var gram = grammatica.Select(c => c.StatoDi(Direzione.Grammatica)).OfType<StatoCarta>().ToList();
             var ric = mie.Select(c => c.StatoDi(Direzione.Riconoscimento)).OfType<StatoCarta>().ToList();
             var attive = mie.SelectMany(c => c.Stati).Where(s => s.Direzione != Direzione.Riconoscimento).ToList();
             var risposte = ripassi30.Where(r => r.Lingua == l.Codice).ToList();
@@ -387,11 +418,14 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
                 mie.Count - ric.Count,
                 ric.Count(s => s.Intervallo < GiorniConsolidata),
                 ric.Count(s => s.Intervallo >= GiorniConsolidata),
-                mie.SelectMany(c => c.Stati).Count(s => s.Scadenza <= oggi),
+                tutte.SelectMany(c => c.Stati).Count(s => s.Scadenza <= oggi),
                 attive.Count,
                 attive.Count(s => s.Intervallo >= GiorniConsolidata),
                 risposte.Count == 0 ? null : (int)Math.Round(100.0 * risposte.Count(r => r.Voto > 0) / risposte.Count),
-                StimaLivello(ric.Count(s => s.Intervallo >= 7)));
+                StimaLivello(ric.Count(s => s.Intervallo >= 7)),
+                grammatica.Count,
+                gram.Count,
+                gram.Count(s => s.Intervallo >= GiorniConsolidata));
         }).ToList();
 
         var dal = oggi.AddDays(-7 * 18 + 1);

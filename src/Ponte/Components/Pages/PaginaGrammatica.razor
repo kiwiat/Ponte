@@ -1,0 +1,149 @@
+@page "/grammatica"
+@inject StudioService Studio
+
+<PageTitle>Grammatica · Ponte</PageTitle>
+
+<h1>📏 Articoli tedeschi</h1>
+<p class="tenue">der, die, das, den, dem, des… sembra un caos, ma bastano tre domande: <strong>che genere ha il nome?</strong>
+    <strong>che funzione ha nella frase?</strong> <strong>c'è una preposizione che decide il caso?</strong></p>
+
+<div class="azioni-grammatica">
+    <a class="pulsante primario" href="sessione?modo=grammatica">🎯 Allenati con le carte@(daRipassare > 0 ? $" · {daRipassare} da ripassare" : "")</a>
+    <span class="tenue piccolo">@nuove carte nuove ancora da vedere · ogni giorno ne entrano @nuovePerGiorno anche nella sessione del giorno</span>
+</div>
+
+<section class="scheda">
+    <h2>1. I quattro casi: la funzione nella frase</h2>
+    <table class="tabella-casi">
+        <thead><tr><th>Caso</th><th>Domanda</th><th>Funzione</th><th>Esempio</th></tr></thead>
+        <tbody>
+            <tr><td><strong>Nominativo</strong></td><td>Chi? Che cosa? (fa)</td><td>soggetto</td><td><em><b>Der</b> Mann</em> trinkt.</td></tr>
+            <tr><td><strong>Accusativo</strong></td><td>Chi? Che cosa? (subisce)</td><td>complemento oggetto</td><td>Ich sehe <em><b>den</b> Mann</em>.</td></tr>
+            <tr><td><strong>Dativo</strong></td><td>A chi?</td><td>complemento di termine</td><td>Ich helfe <em><b>dem</b> Mann</em>.</td></tr>
+            <tr><td><strong>Genitivo</strong></td><td>Di chi?</td><td>possesso</td><td>Das Auto <em><b>des</b> Mannes</em>.</td></tr>
+        </tbody>
+    </table>
+    <p class="tenue piccolo">Nel parlato il genitivo si usa poco: spesso si sostituisce con "von + dativo" (das Auto von dem Mann).</p>
+</section>
+
+<section class="scheda">
+    <h2>2. Le tabelle</h2>
+    <div class="tabelle">
+        <div>
+            <h3>Articolo determinativo</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th class="g-der">Masch.</th><th class="g-die">Femm.</th><th class="g-das">Neutro</th><th>Plurale</th></tr></thead>
+                <tbody>
+                    <tr><th>Nom.</th><td>der</td><td>die</td><td>das</td><td>die</td></tr>
+                    <tr><th>Acc.</th><td class="cambia">den</td><td>die</td><td>das</td><td>die</td></tr>
+                    <tr><th>Dat.</th><td class="cambia">dem</td><td class="cambia">der</td><td class="cambia">dem</td><td class="cambia">den <small>+n</small></td></tr>
+                    <tr><th>Gen.</th><td>des <small>+s</small></td><td>der</td><td>des <small>+s</small></td><td>der</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div>
+            <h3>Articolo indeterminativo</h3>
+            <table class="tabella-articoli">
+                <thead><tr><th></th><th class="g-der">Masch.</th><th class="g-die">Femm.</th><th class="g-das">Neutro</th><th>Plur. <small>(kein)</small></th></tr></thead>
+                <tbody>
+                    <tr><th>Nom.</th><td>ein</td><td>eine</td><td>ein</td><td>keine</td></tr>
+                    <tr><th>Acc.</th><td class="cambia">einen</td><td>eine</td><td>ein</td><td>keine</td></tr>
+                    <tr><th>Dat.</th><td class="cambia">einem</td><td class="cambia">einer</td><td class="cambia">einem</td><td class="cambia">keinen</td></tr>
+                    <tr><th>Gen.</th><td>eines</td><td>einer</td><td>eines</td><td>keiner</td></tr>
+                </tbody>
+            </table>
+            <p class="tenue piccolo"><strong>kein</strong> (nessun/non un) e i possessivi (<em>mein, dein, sein…</em>) seguono le desinenze di <strong>ein</strong>.</p>
+        </div>
+    </div>
+</section>
+
+<section class="scheda trucchi">
+    <h2>3. I trucchi che risolvono il 90% dei casi</h2>
+    <ol>
+        <li><strong>All'accusativo cambia solo il maschile:</strong> der → <b>den</b>, ein → <b>einen</b>. Femminile, neutro e plurale restano uguali al nominativo.</li>
+        <li><strong>Al dativo:</strong> <b>dem</b> per maschile e neutro, <b>der</b> per il femminile, <b>den</b> + <b>-n</b> al plurale (mit den Kinder<b>n</b>).</li>
+        <li><strong>Dopo "sein" (essere) c'è il nominativo:</strong> Das ist <b>der</b> Lehrer. E "es gibt" (c'è) vuole sempre l'accusativo: Es gibt <b>einen</b> Park.</li>
+        <li><strong>Alcuni verbi vogliono il dativo</strong> anche se in italiano non sembra: helfen, danken, gefallen, gehören, schmecken, antworten (Ich helfe <b>dem</b> Kind).</li>
+        <li><strong>Impara sempre il nome con l'articolo</strong> (non "Tisch" ma "der Tisch"): in Ponte i colori ti aiutano, <span class="art art-der">der</span> blu, <span class="art art-die">die</span> rosso, <span class="art art-das">das</span> verde.</li>
+    </ol>
+</section>
+
+<section class="scheda">
+    <h2>4. Le preposizioni decidono il caso</h2>
+    <div class="preposizioni">
+        <div class="prep acc">
+            <h3>Sempre accusativo</h3>
+            <p class="lista">durch · für · gegen · ohne · um</p>
+            <p class="tenue piccolo">Per ricordarle: <em>"FUDGO"</em> (für, um, durch, gegen, ohne).</p>
+            <p>Das ist <b>für den</b> Chef.</p>
+        </div>
+        <div class="prep dat">
+            <h3>Sempre dativo</h3>
+            <p class="lista">aus · bei · mit · nach · seit · von · zu</p>
+            <p class="tenue piccolo">Si canta sull'aria del Danubio blu: <em>"aus, bei, mit, nach, seit, von, zu"</em>.</p>
+            <p>Ich fahre <b>mit dem</b> Zug.</p>
+        </div>
+        <div class="prep due">
+            <h3>A due vie</h3>
+            <p class="lista">an · auf · hinter · in · neben · über · unter · vor · zwischen</p>
+            <p><strong>Wo?</strong> (dove sei, stato) → <b>dativo</b>: Ich bin <b>in der</b> Stadt.<br />
+               <strong>Wohin?</strong> (dove vai, movimento) → <b>accusativo</b>: Ich gehe <b>in die</b> Stadt.</p>
+        </div>
+    </div>
+    <p class="tenue piccolo">Contrazioni frequenti: in + dem = <b>im</b>, in + das = <b>ins</b>, an + dem = <b>am</b>, zu + dem = <b>zum</b>, zu + der = <b>zur</b>, bei + dem = <b>beim</b>, von + dem = <b>vom</b>.</p>
+</section>
+
+<section class="scheda">
+    <h2>5. Indovinare il genere dalla desinenza</h2>
+    <div class="generi">
+        <div class="genere g-die">
+            <h3><span class="art art-die">die</span></h3>
+            <ul>
+                <li><b>-ung</b> die Zeitung</li>
+                <li><b>-heit / -keit</b> die Freiheit, die Möglichkeit</li>
+                <li><b>-schaft</b> die Freundschaft</li>
+                <li><b>-ion</b> die Information</li>
+                <li><b>-tät</b> die Universität</li>
+                <li><b>-ei, -ie, -ur</b> die Bäckerei, die Kultur</li>
+                <li><b>-e</b> (9 volte su 10) die Lampe</li>
+            </ul>
+        </div>
+        <div class="genere g-das">
+            <h3><span class="art art-das">das</span></h3>
+            <ul>
+                <li><b>-chen / -lein</b> das Mädchen (anche le persone!)</li>
+                <li><b>-um</b> das Museum</li>
+                <li><b>-ment</b> das Dokument</li>
+                <li><b>verbi come nomi</b> das Essen, das Lesen</li>
+                <li><b>Ge-…-e</b> das Gebirge, das Gemüse</li>
+                <li><b>molte parole straniere</b> das Hotel, das Taxi</li>
+            </ul>
+        </div>
+        <div class="genere g-der">
+            <h3><span class="art art-der">der</span></h3>
+            <ul>
+                <li><b>-er</b> per chi fa qualcosa: der Lehrer</li>
+                <li><b>-ling</b> der Schmetterling</li>
+                <li><b>-ismus</b> der Tourismus</li>
+                <li><b>-ich, -ig</b> der Teppich, der Honig</li>
+                <li><b>giorni, mesi, stagioni</b> der Montag, der Juli</li>
+                <li><b>tempo atmosferico e punti cardinali</b> der Regen, der Norden</li>
+                <li><b>maschi in -e</b> der Junge, der Kollege</li>
+            </ul>
+        </div>
+    </div>
+    <p class="tenue piccolo">I nomi composti prendono il genere dell'<strong>ultima</strong> parola: das Haus + die Tür = <b>die</b> Haustür.</p>
+</section>
+
+@code {
+    private int daRipassare, nuove, nuovePerGiorno;
+
+    protected override async Task OnInitializedAsync()
+    {
+        nuovePerGiorno = (await Studio.ImpostazioniAsync()).NuoveGrammaticaPerGiorno;
+        var stat = await Studio.StatisticheAsync();
+        var de = stat.Lingue.First(l => l.Lingua.Codice == "de");
+        nuove = de.Grammatica - de.GrammaticaIniziate;
+        daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count(e => e.Stato is not null);
+    }
+}

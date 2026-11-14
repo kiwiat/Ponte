@@ -73,7 +73,7 @@ else
             <a class="scheda attivita-voce" href="sessione">
                 <span class="icona">📅</span>
                 <strong>Sessione del giorno</strong>
-                <span class="tenue">@piano.Ripassi ripassi · @piano.Nuove nuove · @piano.NuoveAttive di produzione · @piano.Manutenzione @altra.Nome.ToLower()</span>
+                <span class="tenue">@piano.Ripassi ripassi · @piano.Nuove nuove · @piano.NuoveAttive di produzione@(piano.NuoveGrammatica > 0 ? $" · {piano.NuoveGrammatica} di grammatica" : "") · @piano.Manutenzione @altra.Nome.ToLower()</span>
             </a>
             <a class="scheda attivita-voce" href="sessione?modo=ripasso">
                 <span class="icona">🔁</span>
@@ -89,6 +89,11 @@ else
                 <span class="icona">🗣️</span>
                 <strong>Produzione</strong>
                 <span class="tenue">@(attive == 0 ? $"Si sblocca quando una carta arriva a {imp.GiorniPerProduzione} giorni di intervallo." : $"{attive} carte: dall'italiano a {attiva.Nome.ToLower()} e frasi da completare.")</span>
+            </a>
+            <a class="scheda attivita-voce" href="grammatica">
+                <span class="icona">📏</span>
+                <strong>Articoli tedeschi</strong>
+                <span class="tenue">der/die/das/den/dem: tabelle, trucchi e carte per allenare casi e genere.@(grammatica > 0 ? $" {grammatica} da ripassare." : "")</span>
             </a>
             <a class="scheda attivita-voce" href="shadowing">
                 <span class="icona">🎧</span>
@@ -118,7 +123,7 @@ else
     private PianoGiorno? piano;
     private Impostazioni? imp;
     private Livello? livello;
-    private int daRipassare, attive;
+    private int daRipassare, attive, grammatica;
     private (string Titolo, string Perche, string Azione, string Link) suggerimento;
 
     protected override async Task OnInitializedAsync() => await Carica();
@@ -130,6 +135,7 @@ else
         livello = await Studio.LivelloAsync(imp.LinguaAttiva);
         daRipassare = (await Studio.CostruisciSessioneAsync(ModoSessione.Ripasso)).Count;
         attive = (await Studio.CostruisciSessioneAsync(ModoSessione.Attive)).Count;
+        grammatica = (await Studio.CostruisciSessioneAsync(ModoSessione.Grammatica)).Count(e => e.Stato is not null);
         suggerimento = Suggerisci();
     }
 

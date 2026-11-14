@@ -37,6 +37,10 @@ else
                 <li><i class="in-corso"></i>@l.InApprendimento in apprendimento</li>
                 <li><i></i>@l.MaiViste mai viste <span class="tenue">· @viste di @l.Totale iniziate</span></li>
                 <li>🗣️ Produzione e completamento: @l.Attive carte attive, @l.AttiveConsolidate consolidate</li>
+                @if (l.Grammatica > 0)
+                {
+                    <li>📏 Articoli e genere: @l.GrammaticaIniziate di @l.Grammatica carte iniziate, @l.GrammaticaConsolidate consolidate</li>
+                }
                 <li>📅 @l.DaRipassare da ripassare oggi</li>
                 <li>🎯 Ritenzione negli ultimi 30 giorni:
                     @if (l.Ritenzione is { } r)
