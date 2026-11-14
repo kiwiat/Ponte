@@ -1,0 +1,19 @@
+{
+  "id": "fr-restaurant",
+  "lingua": "fr",
+  "titolo": "Au restaurant",
+  "livello": "A2",
+  "descrizione": "Chiedi un tavolo, un consiglio, ordina e chiedi il conto.",
+  "battute": [
+    { "partner": "Bonsoir ! Vous avez réservé ?", "traduzione": "Buonasera! Avete prenotato?" },
+    { "compito": "Di' di no e chiedi un tavolo per due.", "risposta": "Non, désolé. Vous avez une table pour deux ?", "traduzione": "No, mi spiace. Avete un tavolo per due?" },
+    { "partner": "Oui, suivez-moi. Voici la carte.", "traduzione": "Sì, mi segua. Ecco il menù." },
+    { "compito": "Chiedi cosa ti consiglia.", "risposta": "Qu'est-ce que vous me conseillez ?", "traduzione": "Cosa mi consiglia?" },
+    { "partner": "Le plat du jour est excellent : un bœuf bourguignon.", "traduzione": "Il piatto del giorno è ottimo: un manzo alla borgognona." },
+    { "compito": "Prendi il piatto del giorno e una caraffa d'acqua.", "risposta": "Je prends le plat du jour et une carafe d'eau, s'il vous plaît.", "traduzione": "Prendo il piatto del giorno e una caraffa d'acqua, per favore." },
+    { "partner": "Ça vous a plu ?", "traduzione": "Le è piaciuto?" },
+    { "compito": "Di' che era delizioso.", "risposta": "Oui, c'était délicieux !", "traduzione": "Sì, era delizioso!" },
+    { "partner": "Vous désirez un dessert ?", "traduzione": "Desidera un dolce?" },
+    { "compito": "No grazie, chiedi il conto.", "risposta": "Non merci. L'addition, s'il vous plaît.", "traduzione": "No grazie. Il conto, per favore." }
+  ]
+}

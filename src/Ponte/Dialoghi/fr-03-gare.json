@@ -1,0 +1,17 @@
+{
+  "id": "fr-gare",
+  "lingua": "fr",
+  "titolo": "À la gare",
+  "livello": "A2",
+  "descrizione": "Compra un biglietto per Lione e chiedi il binario.",
+  "battute": [
+    { "partner": "Bonjour, je peux vous aider ?", "traduzione": "Buongiorno, posso aiutarla?" },
+    { "compito": "Chiedi un biglietto per Lione.", "risposta": "Bonjour, je voudrais un billet pour Lyon, s'il vous plaît.", "traduzione": "Buongiorno, vorrei un biglietto per Lione, per favore." },
+    { "partner": "Un aller simple ou un aller-retour ?", "traduzione": "Solo andata o andata e ritorno?" },
+    { "compito": "Andata e ritorno.", "risposta": "Un aller-retour, s'il vous plaît.", "traduzione": "Andata e ritorno, per favore." },
+    { "partner": "Le prochain train part à dix heures. Ça fait soixante euros.", "traduzione": "Il prossimo treno parte alle dieci. Sono sessanta euro." },
+    { "compito": "Chiedi da quale binario parte.", "risposta": "Il part de quel quai ?", "traduzione": "Da quale binario parte?", "alternative": ["De quel quai part le train ?"] },
+    { "partner": "Du quai numéro trois.", "traduzione": "Dal binario numero tre." },
+    { "compito": "Ringrazia e saluta.", "risposta": "Merci beaucoup, au revoir !", "traduzione": "Grazie mille, arrivederci!" }
+  ]
+}

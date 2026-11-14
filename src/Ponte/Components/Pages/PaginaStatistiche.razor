@@ -11,17 +11,23 @@
 }
 else
 {
+    var minuti7 = stat.Tempo.Sum(g => g.SecondiStudio + g.SecondiShadowing + g.SecondiConversazione) / 60;
+
     <section class="numeri">
         <div class="scheda numero"><strong>🔥 @stat.Serie</strong><span>giorni di fila</span></div>
         <div class="scheda numero"><strong>🏆 @stat.SerieMigliore</strong><span>serie migliore</span></div>
         <div class="scheda numero"><strong>@stat.RipassiTotali</strong><span>risposte date</span></div>
+        <div class="scheda numero"><strong>@minuti7′</strong><span>ultimi 7 giorni</span></div>
     </section>
 
     @foreach (var l in stat.Lingue)
     {
         var viste = l.Totale - l.MaiViste;
         <section class="scheda">
-            <h2>@l.Lingua.Bandiera @l.Lingua.Nome</h2>
+            <div class="titolo-lingua">
+                <h2>@l.Lingua.Bandiera @l.Lingua.Nome</h2>
+                <span class="livello" title="Stima molto indicativa dalle carte che riconosci con sicurezza">Livello stimato <strong>@l.Livello.Codice</strong> · @l.Livello.Descrizione</span>
+            </div>
             <div class="barra-mazzo" title="Consolidate / in apprendimento / mai viste">
                 <div class="consolidata" style="width:@Perc(l.Consolidate, l.Totale)%"></div>
                 <div class="in-corso" style="width:@Perc(l.InApprendimento, l.Totale)%"></div>
@@ -29,14 +35,66 @@ else
             <ul class="legenda">
                 <li><i class="consolidata"></i>@l.Consolidate consolidate <span class="tenue">(intervallo ≥ 3 settimane)</span></li>
                 <li><i class="in-corso"></i>@l.InApprendimento in apprendimento</li>
-                <li><i></i>@l.MaiViste mai viste</li>
-                <li>📅 @l.DaRipassare da ripassare oggi · @viste di @l.Totale iniziate</li>
+                <li><i></i>@l.MaiViste mai viste <span class="tenue">· @viste di @l.Totale iniziate</span></li>
+                <li>🗣️ Produzione e completamento: @l.Attive carte attive, @l.AttiveConsolidate consolidate</li>
+                <li>📅 @l.DaRipassare da ripassare oggi</li>
+                <li>🎯 Ritenzione negli ultimi 30 giorni:
+                    @if (l.Ritenzione is { } r)
+                    {
+                        <strong class="@(r >= 85 ? "ok" : r >= 75 ? "medio" : "avviso")">@r%</strong>
+                        <span class="tenue">(obiettivo ~90%: molto sotto vuol dire troppe carte nuove, molto sopra che puoi aumentarle)</span>
+                    }
+                    else
+                    {
+                        <span class="tenue">ancora nessun ripasso</span>
+                    }
+                </li>
             </ul>
         </section>
     }
 
     <section class="scheda">
-        <h2>Ultimi 14 giorni</h2>
+        <h2>Calendario</h2>
+        <div class="calendario" role="img" aria-label="Attività degli ultimi mesi">
+            @for (var i = 0; i < VuotiIniziali; i++)
+            {
+                <span class="cella vuota"></span>
+            }
+            @foreach (var g in stat.Calendario)
+            {
+                <span class="cella l@(Intensita(g.Ripassi)) @(g.Completato ? "completato" : "")"
+                      title="@g.Data.ToString("ddd d MMM"): @g.Ripassi risposte, @g.Minuti min@(g.Completato ? ", sessione completata" : "")"></span>
+            }
+        </div>
+        <p class="tenue piccolo">Più scuro = più risposte. Bordo = sessione del giorno completata.</p>
+    </section>
+
+    <section class="scheda">
+        <h2>Tempo negli ultimi 7 giorni</h2>
+        <div class="grafico">
+            @foreach (var g in stat.Tempo)
+            {
+                var tot = g.SecondiStudio + g.SecondiShadowing + g.SecondiConversazione;
+                <div class="colonna" title="@g.Data.ToString("ddd d"): carte @(g.SecondiStudio / 60)′, shadowing @(g.SecondiShadowing / 60)′, conversazione @(g.SecondiConversazione / 60)′">
+                    <span class="valore">@(tot >= 60 ? $"{tot / 60}′" : "")</span>
+                    <div class="pila" style="height:@(MassimoTempo == 0 ? 0 : tot * 100 / MassimoTempo)%">
+                        <div class="t-conversazione" style="flex:@g.SecondiConversazione"></div>
+                        <div class="t-shadowing" style="flex:@g.SecondiShadowing"></div>
+                        <div class="t-studio" style="flex:@g.SecondiStudio"></div>
+                    </div>
+                    <span class="giorno">@g.Data.ToString("ddd")[..2]</span>
+                </div>
+            }
+        </div>
+        <ul class="legenda in-riga">
+            <li><i class="t-studio"></i>carte</li>
+            <li><i class="t-shadowing"></i>shadowing</li>
+            <li><i class="t-conversazione"></i>conversazione</li>
+        </ul>
+    </section>
+
+    <section class="scheda">
+        <h2>Risposte negli ultimi 14 giorni</h2>
         <Grafico Giorni="stat.UltimiGiorni" MostraCompletati="true" />
     </section>
 
@@ -44,12 +102,39 @@ else
         <h2>Ripassi previsti nei prossimi 7 giorni</h2>
         <Grafico Giorni="stat.Previsione" />
     </section>
+
+    @if (stat.Difficili.Count > 0)
+    {
+        <section class="scheda">
+            <h2>Le carte più difficili</h2>
+            <p class="tenue piccolo">Per queste aiuta inventarsi un'immagine buffa o una frase personale con la parola: aggiungila nelle Carte.</p>
+            <ul class="elenco-carte">
+                @foreach (var d in stat.Difficili)
+                {
+                    <li>
+                        <div>
+                            <strong lang="@d.Carta.Lingua">@Lingue.Da(d.Carta.Lingua).Bandiera <TestoCarta Carta="d.Carta" /></strong>
+                            <span class="tenue">@d.Carta.Traduzione</span>
+                        </div>
+                        <span class="etichetta errore">@d.Errori @(d.Errori == 1 ? "errore" : "errori")</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 }
 
 @code {
     private Statistiche? stat;
 
     protected override async Task OnInitializedAsync() => stat = await Studio.StatisticheAsync();
+
+    /// <summary>Il calendario parte di lunedì: celle vuote prima del primo giorno.</summary>
+    private int VuotiIniziali => stat is { Calendario.Count: > 0 } ? ((int)stat.Calendario[0].Data.DayOfWeek + 6) % 7 : 0;
+
+    private int MassimoTempo => stat!.Tempo.Max(g => g.SecondiStudio + g.SecondiShadowing + g.SecondiConversazione);
+
+    private static int Intensita(int ripassi) => ripassi switch { 0 => 0, < 10 => 1, < 30 => 2, < 60 => 3, _ => 4 };
 
     private static string Perc(int n, int totale) =>
         (totale == 0 ? 0 : n * 100.0 / totale).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);

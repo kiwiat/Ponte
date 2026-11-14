@@ -5,7 +5,7 @@
         var altezza = massimo == 0 ? 0 : Math.Max(g.Ripassi > 0 ? 4 : 0, g.Ripassi * 100 / massimo);
         <div class="colonna" title="@g.Data.ToString("ddd d MMM"): @g.Ripassi">
             <span class="valore">@(g.Ripassi > 0 ? g.Ripassi : "")</span>
-            <div class="barra @(MostraCompletati && g.Completato ? "completato" : "")" style="height:@(altezza)%"></div>
+            <div class="barra-grafico @(MostraCompletati && g.Completato ? "completato" : "")" style="height:@(altezza)%"></div>
             <span class="giorno">@g.Data.ToString("ddd")[..2]</span>
         </div>
     }

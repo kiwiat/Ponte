@@ -1,0 +1,281 @@
+@page "/shadowing"
+@implements IAsyncDisposable
+@inject StudioService Studio
+@inject IJSRuntime JS
+
+<PageTitle>Shadowing · Ponte</PageTitle>
+
+<h1>🎧 Shadowing</h1>
+
+@if (frasi is null || imp is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else if (frasi.Count == 0)
+{
+    <p>Non ci sono frasi per questa lingua.</p>
+}
+else
+{
+    var frase = frasi[indice];
+    var obiettivo = Math.Max(1, imp.MinutiShadowing) * 60;
+
+    <section class="scheda spiegazione">
+        <p><strong>Come si fa:</strong> ascolta la frase e ripetila <em>subito</em>, quasi sopra l'audio, imitando ritmo, melodia e accento come un'eco.
+            Non serve capire ogni parola: conta il suono. Poi registrati e confronta.</p>
+    </section>
+
+    <div class="timer">
+        <div class="avanzamento"><div style="width:@(Math.Min(100, secondi * 100 / obiettivo))%"></div></div>
+        <span>@Formatta(secondi) / @imp.MinutiShadowing min</span>
+    </div>
+    @if (secondi >= obiettivo)
+    {
+        <p class="ok">✅ Fatto! @imp.MinutiShadowing minuti di shadowing per oggi. Puoi continuare o <a href="">tornare a Oggi</a>.</p>
+    }
+
+    <section class="scheda flash shadowing" @key="frase.Id">
+        <div class="meta">
+            <span class="etichetta">@Lingue.Da(frase.Lingua).Bandiera Frase @(indice + 1) di @frasi.Count</span>
+            @if (frase.StatoDi(Direzione.Riconoscimento) is null)
+            {
+                <span class="etichetta nuova">Nuova</span>
+            }
+        </div>
+        <div class="fronte" lang="@frase.Lingua">@frase.Testo</div>
+        @if (mostraTraduzione)
+        {
+            <p class="traduzione-indizio">@frase.Traduzione</p>
+        }
+        else
+        {
+            <button class="pulsante fantasma piccolo" @onclick="() => mostraTraduzione = true">Mostra traduzione</button>
+        }
+
+        <div class="controlli">
+            <button class="pulsante" @onclick="() => Ascolta(0.7)" disabled="@occupato">🐢 Lento</button>
+            <button class="pulsante" @onclick="() => Ascolta(1.0)" disabled="@occupato">▶ Normale</button>
+            @if (!registrando)
+            {
+                <button class="pulsante" @onclick="Registra" disabled="@occupato">🎙 Registrati</button>
+            }
+            else
+            {
+                <button class="pulsante registrando" @onclick="FermaRegistrazione">⏹ Ferma</button>
+            }
+            @if (haRegistrazione)
+            {
+                <button class="pulsante" @onclick="Confronta" disabled="@occupato">↔ Confronta</button>
+            }
+        </div>
+
+        @if (riconosciuto is not null)
+        {
+            <p class="riconosciuto">
+                Ho capito: «@(riconosciuto.Length == 0 ? "…" : riconosciuto)»
+                @if (riconosciuto.Length > 0)
+                {
+                    <strong class="@(somiglianza >= 80 ? "ok" : somiglianza >= 50 ? "medio" : "avviso")"> · @somiglianza% delle parole</strong>
+                }
+            </p>
+        }
+        @if (errore is not null)
+        {
+            <p class="avviso">@errore</p>
+        }
+
+        <div class="controlli">
+            <button class="pulsante primario" @onclick="Guidata" disabled="@occupato">
+                🔁 Modalità guidata
+            </button>
+            <button class="pulsante" @onclick="Avanti">Avanti →</button>
+        </div>
+        @if (guidata)
+        {
+            <p class="tenue piccolo">@fase <button class="pulsante fantasma piccolo" @onclick="FermaGuidata">Ferma</button></p>
+        }
+        else
+        {
+            <p class="tenue piccolo">Guidata: lento, pausa per ripetere, normale, pausa, due volte; poi passa da sola alla frase dopo.</p>
+        }
+    </section>
+}
+
+@code {
+    private List<Carta>? frasi;
+    private Impostazioni? imp;
+    private int indice, secondi, secondiDaSalvare;
+    private bool mostraTraduzione, registrando, haRegistrazione, guidata;
+    private bool occupato => registrando || guidata;
+    private string? riconosciuto, errore, fase;
+    private int somiglianza;
+    private IJSObjectReference? modulo;
+    private CancellationTokenSource? annullaGuidata;
+    private readonly CancellationTokenSource chiusura = new();
+    private DateTime ultimaAttivita = DateTime.MinValue; // il cronometro parte alla prima azione
+
+    protected override async Task OnInitializedAsync()
+    {
+        imp = await Studio.ImpostazioniAsync();
+        frasi = await Studio.FrasiShadowingAsync(imp.LinguaAttiva);
+        secondi = (await Studio.PianoAsync()).SecondiShadowing;
+        _ = Cronometro();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (primaVolta) modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+    }
+
+    /// <summary>Conta il tempo solo se negli ultimi 2 minuti hai fatto qualcosa (niente minuti regalati a pagina aperta).</summary>
+    private async Task Cronometro()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(chiusura.Token))
+            {
+                if (DateTime.UtcNow - ultimaAttivita > TimeSpan.FromMinutes(2) && !guidata) continue;
+                secondi++;
+                secondiDaSalvare++;
+                if (secondiDaSalvare >= 15) await Salva();
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    private async Task Salva()
+    {
+        var s = secondiDaSalvare;
+        secondiDaSalvare = 0;
+        await Studio.AggiungiTempoAsync(StudioService.Attivita.Shadowing, s);
+    }
+
+    private Carta Frase => frasi![indice];
+
+    private async Task Ascolta(double velocita)
+    {
+        ultimaAttivita = DateTime.UtcNow;
+        if (modulo is not null) await modulo.InvokeVoidAsync("parla", Frase.Testo, Frase.Lingua, velocita);
+    }
+
+    private async Task Registra()
+    {
+        ultimaAttivita = DateTime.UtcNow;
+        errore = null;
+        riconosciuto = null;
+        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", Frase.Lingua);
+        registrando = errore is null;
+    }
+
+    private async Task FermaRegistrazione()
+    {
+        ultimaAttivita = DateTime.UtcNow;
+        var testo = await modulo!.InvokeAsync<string>("fermaRegistrazione");
+        registrando = false;
+        haRegistrazione = await modulo.InvokeAsync<bool>("haRegistrazione");
+        var disponibile = await modulo.InvokeAsync<bool>("riconoscimentoDisponibile");
+        riconosciuto = disponibile ? testo : null;
+        somiglianza = Completamento.Somiglianza(testo, Frase.Testo);
+    }
+
+    private async Task Confronta()
+    {
+        ultimaAttivita = DateTime.UtcNow;
+        await modulo!.InvokeVoidAsync("parla", Frase.Testo, Frase.Lingua, imp!.VelocitaVoce);
+        await Task.Delay(400);
+        await modulo.InvokeVoidAsync("ascoltaRegistrazione");
+    }
+
+    private void Avanti()
+    {
+        ultimaAttivita = DateTime.UtcNow;
+        FermaGuidata();
+        indice = (indice + 1) % frasi!.Count;
+        mostraTraduzione = false;
+        riconosciuto = null;
+        haRegistrazione = false;
+        errore = null;
+    }
+
+    private async Task Guidata()
+    {
+        annullaGuidata = new CancellationTokenSource();
+        var ct = annullaGuidata.Token;
+        guidata = true;
+        try
+        {
+            while (!ct.IsCancellationRequested)
+            {
+                var frase = Frase;
+                // Pausa per ripetere: un po' più lunga della frase stessa.
+                var pausa = TimeSpan.FromMilliseconds(1200 + frase.Testo.Length * 90);
+                for (var giro = 1; giro <= 2 && !ct.IsCancellationRequested; giro++)
+                {
+                    await Passo($"Giro {giro}: ascolta (lento)…", () => Parla(frase, 0.7), ct);
+                    await Passo("Ripeti tu!", () => Task.Delay(pausa * 1.3, ct), ct);
+                    await Passo($"Giro {giro}: ascolta (normale)…", () => Parla(frase, 1.0), ct);
+                    await Passo("Ripeti tu, a ritmo!", () => Task.Delay(pausa, ct), ct);
+                }
+                if (ct.IsCancellationRequested) break;
+                indice = (indice + 1) % frasi!.Count;
+                mostraTraduzione = false;
+                riconosciuto = null;
+                haRegistrazione = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        finally
+        {
+            guidata = false;
+            fase = null;
+        }
+    }
+
+    private async Task Passo(string descrizione, Func<Task> azione, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        fase = descrizione;
+        ultimaAttivita = DateTime.UtcNow;
+        await InvokeAsync(StateHasChanged);
+        await azione();
+    }
+
+    private async Task Parla(Carta frase, double velocita)
+    {
+        if (modulo is not null) await modulo.InvokeVoidAsync("parla", frase.Testo, frase.Lingua, velocita);
+    }
+
+    private void FermaGuidata()
+    {
+        annullaGuidata?.Cancel();
+        _ = modulo?.InvokeVoidAsync("zitto").AsTask();
+    }
+
+    private static string Formatta(int s) => $"{s / 60}:{s % 60:00}";
+
+    public async ValueTask DisposeAsync()
+    {
+        annullaGuidata?.Cancel();
+        await chiusura.CancelAsync();
+        if (secondiDaSalvare > 0) await Salva();
+        if (modulo is not null)
+        {
+            try
+            {
+                if (registrando) await modulo.InvokeAsync<string>("fermaRegistrazione");
+                await modulo.InvokeVoidAsync("zitto");
+                await modulo.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "de-presentarsi",
+  "lingua": "de",
+  "titolo": "Presentarsi",
+  "livello": "A1",
+  "descrizione": "Conosci una persona a una festa: nome, provenienza, lavoro.",
+  "battute": [
+    { "partner": "Hallo! Ich bin Anna. Und wie heißt du?", "traduzione": "Ciao! Sono Anna. E tu come ti chiami?" },
+    { "compito": "Presentati con il tuo nome.", "risposta": "Hallo Anna! Ich heiße Francesco.", "traduzione": "Ciao Anna! Mi chiamo Francesco.", "alternative": ["Ich bin Francesco."] },
+    { "partner": "Freut mich! Woher kommst du?", "traduzione": "Piacere! Da dove vieni?" },
+    { "compito": "Di' che vieni dall'Italia e che abiti a Milano.", "risposta": "Ich komme aus Italien und wohne in Mailand.", "traduzione": "Vengo dall'Italia e abito a Milano." },
+    { "partner": "Toll! Und was machst du beruflich?", "traduzione": "Bello! E che lavoro fai?" },
+    { "compito": "Di' che lavori con i computer, come programmatore.", "risposta": "Ich arbeite als Programmierer.", "traduzione": "Lavoro come programmatore.", "alternative": ["Ich bin Programmierer."] },
+    { "partner": "Interessant! Du sprichst aber gut Deutsch.", "traduzione": "Interessante! Però parli bene tedesco." },
+    { "compito": "Ringrazia e di' che stai imparando, ma che parli solo un po'.", "risposta": "Danke! Ich lerne Deutsch, aber ich spreche nur ein bisschen.", "traduzione": "Grazie! Sto imparando il tedesco, ma lo parlo solo un po'." },
+    { "partner": "Kein Problem, wir können langsam sprechen.", "traduzione": "Nessun problema, possiamo parlare piano." },
+    { "compito": "Ringrazia: è gentile da parte sua.", "risposta": "Danke, das ist sehr nett.", "traduzione": "Grazie, è molto gentile." }
+  ]
+}

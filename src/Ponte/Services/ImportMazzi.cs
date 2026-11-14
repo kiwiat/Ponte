@@ -6,12 +6,16 @@ namespace Ponte.Services;
 
 public record FileMazzo(string Lingua, string Nome, List<CartaMazzo> Carte);
 
-public record CartaMazzo(string Id, string Testo, string Traduzione, string? Tipo, string? Ponte, string? Note);
+public record CartaMazzo(string Id, string Testo, string Traduzione, string? Tipo, string? Ponte, string? Note, string? Cloze);
 
 /// <summary>
 /// Legge i mazzi JSON (Mazzi/*.json) e aggiorna le carte nel database.
 /// I progressi restano: una carta si riconosce dal suo "id", quindi testo e traduzione si possono correggere a mano.
 /// </summary>
+/// <remarks>
+/// Una serie può stare in più file numerati (de-parole-1.json, de-parole-2.json…): l'ordine continua da un file all'altro.
+/// Le carte nuove arrivano per posizione nella serie, alternando le serie (frase 1, parola 1, frase 2…).
+/// </remarks>
 public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazzi> logger)
 {
     private static readonly JsonSerializerOptions Opzioni = new()
@@ -61,8 +65,14 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
         var esistenti = await db.Carte.Where(c => !c.DaUtente).ToDictionaryAsync(c => c.Id, ct);
         var conteggio = 0;
 
-        foreach (var (nome, mazzo) in mazzi)
+        var posizioni = new Dictionary<string, int>();
+
+        foreach (var (nome, mazzo) in mazzi.OrderBy(m => Serie(m.Mazzo)).ThenBy(m => NumeroFile(m.Mazzo)))
         {
+            var serie = Serie(nome);
+            var inizio = posizioni.GetValueOrDefault(serie);
+            posizioni[serie] = inizio + mazzo.Carte.Count;
+
             for (var i = 0; i < mazzo.Carte.Count; i++)
             {
                 var c = mazzo.Carte[i];
@@ -79,8 +89,9 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
                 carta.Tipo = c.Tipo?.ToLowerInvariant() == "frase" ? TipoCarta.Frase : TipoCarta.Parola;
                 carta.Ponte = string.IsNullOrWhiteSpace(c.Ponte) ? null : c.Ponte.Trim();
                 carta.Note = string.IsNullOrWhiteSpace(c.Note) ? null : c.Note.Trim();
+                carta.Cloze = string.IsNullOrWhiteSpace(c.Cloze) ? null : c.Cloze.Trim();
                 carta.Mazzo = nome;
-                carta.Ordine = i;
+                carta.Ordine = inizio + i;
                 conteggio++;
             }
         }
@@ -89,4 +100,10 @@ public class ImportMazzi(IDbContextFactory<PonteDb> fabbrica, ILogger<ImportMazz
         logger.LogInformation("Mazzi caricati: {Carte} carte da {Mazzi} file", conteggio, mazzi.Count);
         return conteggio;
     }
+
+    /// <summary>"de-parole-2" → "de-parole".</summary>
+    public static string Serie(string mazzo) => System.Text.RegularExpressions.Regex.Replace(mazzo, @"-\d+$", "");
+
+    private static int NumeroFile(string mazzo) =>
+        System.Text.RegularExpressions.Regex.Match(mazzo, @"-(\d+)$") is { Success: true } m ? int.Parse(m.Groups[1].Value) : 0;
 }

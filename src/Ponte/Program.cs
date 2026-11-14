@@ -17,6 +17,7 @@ builder.Services.AddDbContextFactory<PonteDb>(o => o.UseSqlite($"Data Source={pe
 builder.Services.AddSingleton<ImportMazzi>();
 builder.Services.AddSingleton<StudioService>();
 builder.Services.AddSingleton<BackupService>();
+builder.Services.AddSingleton<Contenuti>();
 builder.Services.AddHostedService<BackupAutomatico>();
 
 builder.Services.AddRazorComponents()
@@ -25,8 +26,14 @@ builder.Services.AddRazorComponents()
 var app = builder.Build();
 
 // Database aggiornato all'ultima versione e mazzi riletti dai file JSON a ogni avvio.
+// Se la struttura cambia, prima si fa un backup: i progressi non si perdono mai per un aggiornamento.
 await using (var db = await app.Services.GetRequiredService<IDbContextFactory<PonteDb>>().CreateDbContextAsync())
+{
+    var esistente = (await db.Database.GetAppliedMigrationsAsync()).Any();
+    if (esistente && (await db.Database.GetPendingMigrationsAsync()).Any())
+        await app.Services.GetRequiredService<BackupService>().EseguiAsync("prima-aggiornamento");
     await db.Database.MigrateAsync();
+}
 await app.Services.GetRequiredService<ImportMazzi>().EseguiAsync(percorsi.CartellaMazzi);
 
 if (!app.Environment.IsDevelopment())

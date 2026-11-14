@@ -1,0 +1,17 @@
+{
+  "id": "fr-presentarsi",
+  "lingua": "fr",
+  "titolo": "Se présenter",
+  "livello": "A1",
+  "descrizione": "Conosci qualcuno: nome, provenienza, lavoro.",
+  "battute": [
+    { "partner": "Salut ! Moi, c'est Claire. Et toi, tu t'appelles comment ?", "traduzione": "Ciao! Io sono Claire. E tu come ti chiami?" },
+    { "compito": "Presentati.", "risposta": "Salut Claire ! Je m'appelle Francesco.", "traduzione": "Ciao Claire! Mi chiamo Francesco.", "alternative": ["Moi, c'est Francesco."] },
+    { "partner": "Enchantée ! Tu viens d'où ?", "traduzione": "Piacere! Da dove vieni?" },
+    { "compito": "Di' che sei italiano e abiti a Milano.", "risposta": "Je suis italien et j'habite à Milan.", "traduzione": "Sono italiano e abito a Milano." },
+    { "partner": "Et qu'est-ce que tu fais dans la vie ?", "traduzione": "E che lavoro fai?" },
+    { "compito": "Di' che sei programmatore.", "risposta": "Je suis développeur.", "traduzione": "Sono programmatore.", "alternative": ["Je travaille comme programmeur."] },
+    { "partner": "Tu parles bien français !", "traduzione": "Parli bene francese!" },
+    { "compito": "Ringrazia e di' che lo parli solo un po'.", "risposta": "Merci ! Je parle seulement un peu français.", "traduzione": "Grazie! Parlo francese solo un po'.", "alternative": ["Merci, je parle un peu français."] }
+  ]
+}

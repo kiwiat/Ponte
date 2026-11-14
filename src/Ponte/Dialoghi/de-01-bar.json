@@ -1,0 +1,19 @@
+{
+  "id": "de-bar",
+  "lingua": "de",
+  "titolo": "Al bar",
+  "livello": "A1",
+  "descrizione": "Ordina da bere e da mangiare, poi paga.",
+  "battute": [
+    { "partner": "Guten Morgen! Was darf es sein?", "traduzione": "Buongiorno! Cosa le porto?" },
+    { "compito": "Saluta e ordina un cappuccino.", "risposta": "Guten Morgen! Ich hätte gern einen Cappuccino, bitte.", "traduzione": "Buongiorno! Vorrei un cappuccino, per favore.", "alternative": ["Einen Cappuccino, bitte."] },
+    { "partner": "Gern. Möchten Sie auch etwas essen?", "traduzione": "Volentieri. Vuole anche mangiare qualcosa?" },
+    { "compito": "Rispondi di sì: vorresti un cornetto.", "risposta": "Ja, ein Croissant, bitte.", "traduzione": "Sì, un cornetto, per favore.", "alternative": ["Ja, ich hätte gern ein Croissant."] },
+    { "partner": "Zum Mitnehmen oder zum Hiertrinken?", "traduzione": "Da portare via o da consumare qui?" },
+    { "compito": "Di' che lo prendi qui.", "risposta": "Zum Hiertrinken, bitte.", "traduzione": "Qui, per favore.", "alternative": ["Hier, bitte."] },
+    { "partner": "Das macht sechs Euro zwanzig.", "traduzione": "Sono sei euro e venti." },
+    { "compito": "Chiedi se puoi pagare con la carta.", "risposta": "Kann ich mit Karte zahlen?", "traduzione": "Posso pagare con la carta?" },
+    { "partner": "Natürlich. Schönen Tag noch!", "traduzione": "Certo. Buona giornata!" },
+    { "compito": "Ringrazia e ricambia gli auguri.", "risposta": "Danke, Ihnen auch!", "traduzione": "Grazie, anche a lei!" }
+  ]
+}

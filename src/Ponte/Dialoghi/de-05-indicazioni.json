@@ -1,0 +1,18 @@
+{
+  "id": "de-indicazioni",
+  "lingua": "de",
+  "titolo": "Chiedere indicazioni",
+  "livello": "A2",
+  "descrizione": "Ti sei perso: chiedi la strada per il museo.",
+  "battute": [
+    { "compito": "Ferma un passante con cortesia.", "risposta": "Entschuldigung, können Sie mir helfen?", "traduzione": "Mi scusi, può aiutarmi?" },
+    { "partner": "Ja, natürlich. Was suchen Sie?", "traduzione": "Sì, certo. Cosa cerca?" },
+    { "compito": "Chiedi dov'è il museo.", "risposta": "Wo ist das Museum, bitte?", "traduzione": "Dov'è il museo, per favore?", "alternative": ["Ich suche das Museum."] },
+    { "partner": "Gehen Sie hier geradeaus und dann die zweite Straße links.", "traduzione": "Vada dritto qui e poi la seconda strada a sinistra." },
+    { "compito": "Ripeti per conferma: dritto e poi la seconda a sinistra?", "risposta": "Also geradeaus und dann die zweite links?", "traduzione": "Quindi dritto e poi la seconda a sinistra?" },
+    { "partner": "Genau. Das Museum ist dann auf der rechten Seite.", "traduzione": "Esatto. Il museo poi è sulla destra." },
+    { "compito": "Chiedi se è lontano.", "risposta": "Ist es weit von hier?", "traduzione": "È lontano da qui?" },
+    { "partner": "Nein, nur fünf Minuten zu Fuß.", "traduzione": "No, solo cinque minuti a piedi." },
+    { "compito": "Ringrazia molto.", "risposta": "Vielen Dank für Ihre Hilfe!", "traduzione": "Grazie mille per l'aiuto!" }
+  ]
+}

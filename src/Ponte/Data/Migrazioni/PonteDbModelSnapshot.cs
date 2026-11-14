@@ -22,6 +22,9 @@ namespace Ponte.Data.Migrazioni
                     b.Property<string>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Cloze")
+                        .HasColumnType("TEXT");
+
                     b.Property<bool>("DaUtente")
                         .HasColumnType("INTEGER");
 
@@ -68,6 +71,15 @@ namespace Ponte.Data.Migrazioni
                     b.Property<bool>("Completato")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("SecondiConversazione")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SecondiShadowing")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SecondiStudio")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Data");
 
                     b.ToTable("Giorni");
@@ -79,6 +91,13 @@ namespace Ponte.Data.Migrazioni
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Algoritmo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GiorniPerProduzione")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("LetturaAutomatica")
                         .HasColumnType("INTEGER");
 
@@ -86,11 +105,20 @@ namespace Ponte.Data.Migrazioni
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("MinutiShadowing")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("NuoveAttivePerGiorno")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("NuovePerGiorno")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("RipassiManutenzione")
                         .HasColumnType("INTEGER");
+
+                    b.Property<double>("RitenzioneDesiderata")
+                        .HasColumnType("REAL");
 
                     b.Property<double>("VelocitaVoce")
                         .HasColumnType("REAL");
@@ -109,6 +137,9 @@ namespace Ponte.Data.Migrazioni
                     b.Property<string>("CartaId")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Direzione")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateOnly>("Giorno")
                         .HasColumnType("TEXT");
@@ -138,6 +169,12 @@ namespace Ponte.Data.Migrazioni
                     b.Property<string>("CartaId")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Direzione")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Difficolta")
+                        .HasColumnType("REAL");
+
                     b.Property<int>("Errori")
                         .HasColumnType("INTEGER");
 
@@ -156,10 +193,13 @@ namespace Ponte.Data.Migrazioni
                     b.Property<DateOnly>("Scadenza")
                         .HasColumnType("TEXT");
 
+                    b.Property<double>("Stabilita")
+                        .HasColumnType("REAL");
+
                     b.Property<DateOnly>("UltimoRipasso")
                         .HasColumnType("TEXT");
 
-                    b.HasKey("CartaId");
+                    b.HasKey("CartaId", "Direzione");
 
                     b.HasIndex("Scadenza");
 
@@ -169,15 +209,15 @@ namespace Ponte.Data.Migrazioni
             modelBuilder.Entity("Ponte.Data.StatoCarta", b =>
                 {
                     b.HasOne("Ponte.Data.Carta", null)
-                        .WithOne("Stato")
-                        .HasForeignKey("Ponte.Data.StatoCarta", "CartaId")
+                        .WithMany("Stati")
+                        .HasForeignKey("CartaId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
             modelBuilder.Entity("Ponte.Data.Carta", b =>
                 {
-                    b.Navigation("Stato");
+                    b.Navigation("Stati");
                 });
 #pragma warning restore 612, 618
         }

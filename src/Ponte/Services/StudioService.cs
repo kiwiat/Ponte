@@ -3,17 +3,62 @@ using Ponte.Data;
 
 namespace Ponte.Services;
 
-public record PianoGiorno(string LinguaAttiva, int Ripassi, int Nuove, int Manutenzione, bool Completato, int Serie)
+/// <summary>Che tipo di sessione fare.</summary>
+public enum ModoSessione
 {
-    public int Totale => Ripassi + Nuove + Manutenzione;
+    /// <summary>Sessione del giorno: ripassi + nuove + produzione + ripasso leggero dell'altra lingua.</summary>
+    Giorno,
 
-    /// <summary>Stima grossolana: ~10 s per un ripasso, ~30 s per una carta nuova.</summary>
-    public int Minuti => (int)Math.Ceiling((Ripassi * 10 + Manutenzione * 10 + Nuove * 30) / 60.0);
+    /// <summary>Solo le carte in scadenza, niente di nuovo.</summary>
+    Ripasso,
+
+    /// <summary>Un blocco extra di carte nuove, oltre il limite del giorno.</summary>
+    Nuove,
+
+    /// <summary>Solo produzione e completamento: allenarsi a dire e scrivere.</summary>
+    Attive,
 }
 
-public record StatoLingua(Lingua Lingua, int Totale, int MaiViste, int InApprendimento, int Consolidate, int DaRipassare);
+public record ElementoSessione(Carta Carta, Direzione Direzione)
+{
+    public StatoCarta? Stato => Carta.StatoDi(Direzione);
+}
 
-public record GiornoGrafico(DateOnly Data, int Ripassi, bool Completato);
+public record PianoGiorno(
+    string LinguaAttiva,
+    int Ripassi,
+    int Nuove,
+    int NuoveAttive,
+    int Manutenzione,
+    bool Completato,
+    int Serie,
+    int SecondiStudio,
+    int SecondiShadowing,
+    int SecondiConversazione)
+{
+    public int Totale => Ripassi + Nuove + NuoveAttive + Manutenzione;
+
+    /// <summary>Stima: ~10 s per un ripasso, ~30 s per una carta nuova, ~20 s per una attiva.</summary>
+    public int Minuti => (int)Math.Ceiling((Ripassi * 10 + Manutenzione * 10 + Nuove * 30 + NuoveAttive * 20) / 60.0);
+}
+
+public record Livello(string Codice, string Descrizione);
+
+public record StatoLingua(
+    Lingua Lingua,
+    int Totale,
+    int MaiViste,
+    int InApprendimento,
+    int Consolidate,
+    int DaRipassare,
+    int Attive,
+    int AttiveConsolidate,
+    int? Ritenzione,
+    Livello Livello);
+
+public record GiornoGrafico(DateOnly Data, int Ripassi, bool Completato, int Minuti = 0);
+
+public record CartaDifficile(Carta Carta, int Errori);
 
 public record Statistiche(
     int Serie,
@@ -21,19 +66,27 @@ public record Statistiche(
     int RipassiTotali,
     IReadOnlyList<StatoLingua> Lingue,
     IReadOnlyList<GiornoGrafico> UltimiGiorni,
-    IReadOnlyList<GiornoGrafico> Previsione);
+    IReadOnlyList<GiornoGrafico> Previsione,
+    IReadOnlyList<GiornoGrafico> Calendario,
+    IReadOnlyList<GiornoStudio> Tempo,
+    IReadOnlyList<CartaDifficile> Difficili);
 
 public record NuovaCartaDati(string Lingua, string Testo, string Traduzione, TipoCarta Tipo, string? Ponte, string? Note);
 
 /// <summary>
-/// La sessione del giorno e tutto ciò che legge o scrive i progressi.
+/// Le sessioni di studio e tutto ciò che legge o scrive i progressi.
 /// </summary>
 public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider orologio)
 {
     /// <summary>Una carta si considera consolidata quando l'intervallo arriva a 3 settimane.</summary>
     public const int GiorniConsolidata = 21;
 
+    /// <summary>Il completamento di una frase deve arrivare a questo intervallo prima della produzione libera.</summary>
+    public const int GiorniCompletamentoPerProduzione = 3;
+
     public DateOnly Oggi => DateOnly.FromDateTime(orologio.GetLocalNow().DateTime);
+
+    // ---------- Impostazioni ----------
 
     public async Task<Impostazioni> ImpostazioniAsync()
     {
@@ -47,87 +100,154 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         var imp = await LeggiImpostazioni(db);
         imp.LinguaAttiva = Lingue.Da(nuove.LinguaAttiva).Codice;
         imp.NuovePerGiorno = Math.Clamp(nuove.NuovePerGiorno, 0, 100);
+        imp.NuoveAttivePerGiorno = Math.Clamp(nuove.NuoveAttivePerGiorno, 0, 100);
+        imp.GiorniPerProduzione = Math.Clamp(nuove.GiorniPerProduzione, 1, 60);
         imp.RipassiManutenzione = Math.Clamp(nuove.RipassiManutenzione, 0, 200);
         imp.LetturaAutomatica = nuove.LetturaAutomatica;
         imp.VelocitaVoce = Math.Clamp(nuove.VelocitaVoce, 0.5, 1.5);
+        imp.MinutiShadowing = Math.Clamp(nuove.MinutiShadowing, 1, 60);
+        imp.Algoritmo = nuove.Algoritmo == "sm2" ? "sm2" : "fsrs";
+        imp.RitenzioneDesiderata = Math.Clamp(nuove.RitenzioneDesiderata, 0.8, 0.97);
         await db.SaveChangesAsync();
     }
+
+    // ---------- Sessioni ----------
 
     public async Task<PianoGiorno> PianoAsync()
     {
         await using var db = await fabbrica.CreateDbContextAsync();
         var imp = await LeggiImpostazioni(db);
-        var (ripassi, nuove, manutenzione) = await Componi(db, imp);
-        var completato = await db.Giorni.AnyAsync(g => g.Data == Oggi && g.Completato);
-        return new PianoGiorno(imp.LinguaAttiva, ripassi.Count, nuove.Count, manutenzione.Count, completato, await SerieAsync(db));
+        var c = await Componi(db, imp, ModoSessione.Giorno);
+        var giorno = await db.Giorni.FindAsync(Oggi);
+        return new PianoGiorno(
+            imp.LinguaAttiva, c.Ripassi.Count, c.Nuove.Count, c.NuoveAttive.Count, c.Manutenzione.Count,
+            giorno?.Completato ?? false, await SerieAsync(db),
+            giorno?.SecondiStudio ?? 0, giorno?.SecondiShadowing ?? 0, giorno?.SecondiConversazione ?? 0);
     }
 
-    /// <summary>
-    /// Ripassi della lingua attiva con le carte nuove intercalate (una ogni tre ripassi),
-    /// poi il ripasso leggero dell'altra lingua.
-    /// </summary>
-    public async Task<List<Carta>> CostruisciSessioneAsync()
+    public async Task<List<ElementoSessione>> CostruisciSessioneAsync(ModoSessione modo = ModoSessione.Giorno)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
         var imp = await LeggiImpostazioni(db);
-        var (ripassi, nuove, manutenzione) = await Componi(db, imp);
+        var c = await Componi(db, imp, modo);
 
-        var sessione = new List<Carta>(ripassi.Count + nuove.Count + manutenzione.Count);
+        // Le carte nuove in mezzo ai ripassi (una ogni tre), poi produzione, poi l'altra lingua.
+        var sessione = new List<ElementoSessione>();
         var n = 0;
-
-        for (var i = 0; i < ripassi.Count; i++)
+        for (var i = 0; i < c.Ripassi.Count; i++)
         {
-            sessione.Add(ripassi[i]);
-            if ((i + 1) % 3 == 0 && n < nuove.Count) sessione.Add(nuove[n++]);
+            sessione.Add(c.Ripassi[i]);
+            if ((i + 1) % 3 == 0 && n < c.Nuove.Count) sessione.Add(c.Nuove[n++]);
         }
-
-        sessione.AddRange(nuove.Skip(n));
-        sessione.AddRange(manutenzione);
+        sessione.AddRange(c.Nuove.Skip(n));
+        sessione.AddRange(c.NuoveAttive);
+        sessione.AddRange(c.Manutenzione);
         return sessione;
     }
 
-    private async Task<(List<Carta> Ripassi, List<Carta> Nuove, List<Carta> Manutenzione)> Componi(PonteDb db, Impostazioni imp)
+    private record Composizione(
+        List<ElementoSessione> Ripassi,
+        List<ElementoSessione> Nuove,
+        List<ElementoSessione> NuoveAttive,
+        List<ElementoSessione> Manutenzione);
+
+    private async Task<Composizione> Componi(PonteDb db, Impostazioni imp, ModoSessione modo)
     {
         var oggi = Oggi;
         var attiva = imp.LinguaAttiva;
         var altra = Lingue.Altra(attiva);
 
-        var ripassi = await db.Carte.Include(c => c.Stato)
-            .Where(c => c.Lingua == attiva && c.Stato != null && c.Stato.Scadenza <= oggi)
-            .OrderBy(c => c.Stato!.Scadenza).ThenBy(c => c.Ordine)
-            .ToListAsync();
+        var carte = await db.Carte.Include(c => c.Stati).AsNoTracking().ToListAsync();
+        var diOggi = await db.Ripassi.Where(r => r.Giorno == oggi).ToListAsync();
 
-        var nuoveOggi = await db.Ripassi.CountAsync(r => r.Giorno == oggi && r.Nuova && r.Lingua == attiva);
-        var nuove = await db.Carte
-            .Where(c => c.Lingua == attiva && c.Stato == null)
-            .OrderByDescending(c => c.DaUtente).ThenBy(c => c.Ordine).ThenBy(c => c.Mazzo)
-            .Take(Math.Max(0, imp.NuovePerGiorno - nuoveOggi))
-            .ToListAsync();
+        List<ElementoSessione> InScadenza(string lingua) => carte
+            .Where(c => c.Lingua == lingua)
+            .SelectMany(c => c.Stati.Where(s => s.Scadenza <= oggi).Select(s => new ElementoSessione(c, s.Direzione)))
+            .OrderBy(e => e.Stato!.Scadenza).ThenBy(e => e.Carta.Ordine).ThenBy(e => e.Direzione)
+            .ToList();
 
-        var manutenzioneOggi = await db.Ripassi.Where(r => r.Giorno == oggi && r.Lingua == altra)
-            .Select(r => r.CartaId).Distinct().CountAsync();
-        var manutenzione = await db.Carte.Include(c => c.Stato)
-            .Where(c => c.Lingua == altra && c.Stato != null && c.Stato.Scadenza <= oggi)
-            .OrderBy(c => c.Stato!.Scadenza)
-            .Take(Math.Max(0, imp.RipassiManutenzione - manutenzioneOggi))
-            .ToListAsync();
+        var ripassi = InScadenza(attiva);
+        if (modo == ModoSessione.Attive) ripassi = ripassi.Where(e => e.Direzione != Direzione.Riconoscimento).ToList();
+        if (modo == ModoSessione.Nuove) ripassi = [];
 
-        return (ripassi, nuove, manutenzione);
+        var nuove = new List<ElementoSessione>();
+        if (modo is ModoSessione.Giorno or ModoSessione.Nuove)
+        {
+            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione == Direzione.Riconoscimento);
+            var quante = modo == ModoSessione.Nuove ? imp.NuovePerGiorno : Math.Max(0, imp.NuovePerGiorno - giaFatte);
+            nuove = carte
+                .Where(c => c.Lingua == attiva && c.StatoDi(Direzione.Riconoscimento) is null)
+                .OrderByDescending(c => c.DaUtente).ThenBy(c => c.Ordine).ThenBy(c => c.Mazzo)
+                .Take(quante)
+                .Select(c => new ElementoSessione(c, Direzione.Riconoscimento))
+                .ToList();
+        }
+
+        var nuoveAttive = new List<ElementoSessione>();
+        if (modo is ModoSessione.Giorno or ModoSessione.Attive)
+        {
+            var giaFatte = diOggi.Count(r => r.Nuova && r.Lingua == attiva && r.Direzione != Direzione.Riconoscimento);
+            var quante = modo == ModoSessione.Attive ? imp.NuoveAttivePerGiorno : Math.Max(0, imp.NuoveAttivePerGiorno - giaFatte);
+            nuoveAttive = carte
+                .Where(c => c.Lingua == attiva)
+                .Select(c => ProssimaDirezioneAttiva(c, imp.GiorniPerProduzione) is { } d ? new ElementoSessione(c, d) : null)
+                .OfType<ElementoSessione>()
+                .OrderBy(e => e.Carta.Ordine).ThenBy(e => e.Carta.Mazzo)
+                .Take(quante)
+                .ToList();
+        }
+
+        var manutenzione = new List<ElementoSessione>();
+        if (modo is ModoSessione.Giorno or ModoSessione.Ripasso)
+        {
+            var giaFatte = diOggi.Where(r => r.Lingua == altra).Select(r => r.CartaId).Distinct().Count();
+            manutenzione = InScadenza(altra).Take(Math.Max(0, imp.RipassiManutenzione - giaFatte)).ToList();
+        }
+
+        return new Composizione(ripassi, nuove, nuoveAttive, manutenzione);
     }
 
-    public async Task<StatoCarta> ValutaAsync(string cartaId, Voto voto)
+    /// <summary>
+    /// Quale direzione "attiva" sbloccare per una carta già riconosciuta bene, se c'è:
+    /// le frasi passano prima dal completamento (scrivere la parola mancante), poi dalla produzione libera.
+    /// </summary>
+    public static Direzione? ProssimaDirezioneAttiva(Carta carta, int giorniPerProduzione)
+    {
+        var riconoscimento = carta.StatoDi(Direzione.Riconoscimento);
+        if (riconoscimento is null || riconoscimento.Intervallo < giorniPerProduzione) return null;
+
+        if (carta.Tipo == TipoCarta.Frase)
+        {
+            var completamento = carta.StatoDi(Direzione.Completamento);
+            if (completamento is null) return Direzione.Completamento;
+            if (completamento.Intervallo < GiorniCompletamentoPerProduzione) return null;
+        }
+
+        return carta.StatoDi(Direzione.Produzione) is null ? Direzione.Produzione : null;
+    }
+
+    public async Task<StatoCarta> ValutaAsync(string cartaId, Direzione direzione, Voto voto)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
-        var carta = await db.Carte.Include(c => c.Stato).FirstAsync(c => c.Id == cartaId);
+        var imp = await LeggiImpostazioni(db);
+        var carta = await db.Carte.Include(c => c.Stati).FirstAsync(c => c.Id == cartaId);
         var oggi = Oggi;
-        var nuova = carta.Stato is null;
-        var p = Srs.Pianifica(carta.Stato, voto);
+        var stato = carta.StatoDi(direzione);
+        var nuova = stato is null;
+        var p = Pianificatore.Pianifica(stato, voto, oggi, imp);
 
-        var stato = carta.Stato ??= new StatoCarta { CartaId = carta.Id, PrimaVolta = oggi };
+        if (stato is null)
+        {
+            stato = new StatoCarta { CartaId = carta.Id, Direzione = direzione, PrimaVolta = oggi };
+            carta.Stati.Add(stato);
+        }
+
         stato.Ripetizioni = p.Ripetizioni;
         stato.Intervallo = p.Intervallo;
         stato.Facilita = p.Facilita;
         stato.Errori = p.Errori;
+        stato.Stabilita = p.Stabilita;
+        stato.Difficolta = p.Difficolta;
         stato.Scadenza = oggi.AddDays(p.Intervallo);
         stato.UltimoRipasso = oggi;
 
@@ -135,6 +255,7 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         {
             CartaId = carta.Id,
             Lingua = carta.Lingua,
+            Direzione = direzione,
             Giorno = oggi,
             Quando = orologio.GetLocalNow().DateTime,
             Voto = (int)voto,
@@ -148,11 +269,39 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
     public async Task CompletaGiornoAsync()
     {
         await using var db = await fabbrica.CreateDbContextAsync();
-        var giorno = await db.Giorni.FindAsync(Oggi);
-        if (giorno is null) db.Giorni.Add(new GiornoStudio { Data = Oggi, Completato = true });
-        else giorno.Completato = true;
+        (await Giorno(db)).Completato = true;
         await db.SaveChangesAsync();
     }
+
+    public enum Attivita { Studio, Shadowing, Conversazione }
+
+    /// <summary>Somma il tempo passato su un'attività oggi.</summary>
+    public async Task AggiungiTempoAsync(Attivita attivita, int secondi)
+    {
+        if (secondi <= 0) return;
+        await using var db = await fabbrica.CreateDbContextAsync();
+        var g = await Giorno(db);
+        switch (attivita)
+        {
+            case Attivita.Studio: g.SecondiStudio += secondi; break;
+            case Attivita.Shadowing: g.SecondiShadowing += secondi; break;
+            default: g.SecondiConversazione += secondi; break;
+        }
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<GiornoStudio> Giorno(PonteDb db)
+    {
+        var giorno = await db.Giorni.FindAsync(Oggi);
+        if (giorno is null)
+        {
+            giorno = new GiornoStudio { Data = Oggi };
+            db.Giorni.Add(giorno);
+        }
+        return giorno;
+    }
+
+    // ---------- Serie ----------
 
     public async Task<int> SerieAsync()
     {
@@ -192,6 +341,27 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         return migliore;
     }
 
+    // ---------- Livello e statistiche ----------
+
+    /// <summary>
+    /// Stima molto indicativa dal numero di carte riconosciute con sicurezza (intervallo di almeno una settimana).
+    /// </summary>
+    public static Livello StimaLivello(int conosciute) => conosciute switch
+    {
+        < 150 => new("A1", "principiante: frasi di sopravvivenza"),
+        < 400 => new("A2", "elementare: situazioni quotidiane"),
+        < 800 => new("A2", "elementare avanzato: conversazioni semplici"),
+        _ => new("B1", "intermedio: puoi seguire contenuti per stranieri"),
+    };
+
+    public async Task<Livello> LivelloAsync(string lingua)
+    {
+        await using var db = await fabbrica.CreateDbContextAsync();
+        var conosciute = await db.Stati.CountAsync(s =>
+            s.Direzione == Direzione.Riconoscimento && s.Intervallo >= 7 && db.Carte.Any(c => c.Id == s.CartaId && c.Lingua == lingua));
+        return StimaLivello(conosciute);
+    }
+
     public async Task<Statistiche> StatisticheAsync()
     {
         await using var db = await fabbrica.CreateDbContextAsync();
@@ -199,35 +369,58 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
 
         var completati = await db.Giorni.Where(g => g.Completato).Select(g => g.Data).ToListAsync();
         var insieme = completati.ToHashSet();
+        var carte = await db.Carte.Include(c => c.Stati).AsNoTracking().ToListAsync();
+        var dal30 = oggi.AddDays(-29);
+        var ripassi30 = await db.Ripassi.Where(r => r.Giorno >= dal30 && !r.Nuova)
+            .Select(r => new { r.Lingua, r.Voto }).ToListAsync();
 
-        var perLingua = new List<StatoLingua>();
-        foreach (var l in Lingue.Tutte)
+        var perLingua = Lingue.Tutte.Select(l =>
         {
-            var carte = db.Carte.Where(c => c.Lingua == l.Codice);
-            perLingua.Add(new StatoLingua(
+            var mie = carte.Where(c => c.Lingua == l.Codice).ToList();
+            var ric = mie.Select(c => c.StatoDi(Direzione.Riconoscimento)).OfType<StatoCarta>().ToList();
+            var attive = mie.SelectMany(c => c.Stati).Where(s => s.Direzione != Direzione.Riconoscimento).ToList();
+            var risposte = ripassi30.Where(r => r.Lingua == l.Codice).ToList();
+            return new StatoLingua(
                 l,
-                await carte.CountAsync(),
-                await carte.CountAsync(c => c.Stato == null),
-                await carte.CountAsync(c => c.Stato != null && c.Stato.Intervallo < GiorniConsolidata),
-                await carte.CountAsync(c => c.Stato != null && c.Stato.Intervallo >= GiorniConsolidata),
-                await carte.CountAsync(c => c.Stato != null && c.Stato.Scadenza <= oggi)));
-        }
+                mie.Count,
+                mie.Count - ric.Count,
+                ric.Count(s => s.Intervallo < GiorniConsolidata),
+                ric.Count(s => s.Intervallo >= GiorniConsolidata),
+                mie.SelectMany(c => c.Stati).Count(s => s.Scadenza <= oggi),
+                attive.Count,
+                attive.Count(s => s.Intervallo >= GiorniConsolidata),
+                risposte.Count == 0 ? null : (int)Math.Round(100.0 * risposte.Count(r => r.Voto > 0) / risposte.Count),
+                StimaLivello(ric.Count(s => s.Intervallo >= 7)));
+        }).ToList();
 
-        var dal = oggi.AddDays(-13);
+        var dal = oggi.AddDays(-7 * 18 + 1);
         var ripassiPerGiorno = await db.Ripassi.Where(r => r.Giorno >= dal)
             .GroupBy(r => r.Giorno).Select(g => new { g.Key, N = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.N);
-        var ultimi = Enumerable.Range(0, 14).Select(i => dal.AddDays(i))
-            .Select(d => new GiornoGrafico(d, ripassiPerGiorno.GetValueOrDefault(d), insieme.Contains(d)))
+        var giorni = await db.Giorni.Where(g => g.Data >= dal).ToDictionaryAsync(g => g.Data);
+
+        GiornoGrafico Punto(DateOnly d) => new(
+            d,
+            ripassiPerGiorno.GetValueOrDefault(d),
+            insieme.Contains(d),
+            giorni.TryGetValue(d, out var g) ? (g.SecondiStudio + g.SecondiShadowing + g.SecondiConversazione + 59) / 60 : 0);
+
+        var calendario = Enumerable.Range(0, oggi.DayNumber - dal.DayNumber + 1).Select(i => Punto(dal.AddDays(i))).ToList();
+
+        var tempo = Enumerable.Range(0, 7).Select(i => oggi.AddDays(i - 6))
+            .Select(d => giorni.GetValueOrDefault(d) ?? new GiornoStudio { Data = d })
             .ToList();
 
-        var al = oggi.AddDays(6);
-        var scadenze = await db.Stati.Where(s => s.Scadenza <= al)
-            .GroupBy(s => s.Scadenza < oggi ? oggi : s.Scadenza)
-            .Select(g => new { g.Key, N = g.Count() })
-            .ToListAsync();
         var previsione = Enumerable.Range(0, 7).Select(i => oggi.AddDays(i))
-            .Select(d => new GiornoGrafico(d, scadenze.Where(s => s.Key == d).Sum(s => s.N), false))
+            .Select(d => new GiornoGrafico(d, carte.SelectMany(c => c.Stati).Count(s => i0(s.Scadenza) == d), false))
+            .ToList();
+        DateOnly i0(DateOnly scadenza) => scadenza < oggi ? oggi : scadenza;
+
+        var difficili = carte
+            .Select(c => new CartaDifficile(c, c.Stati.Sum(s => s.Errori)))
+            .Where(x => x.Errori > 0)
+            .OrderByDescending(x => x.Errori).ThenBy(x => x.Carta.Ordine)
+            .Take(10)
             .ToList();
 
         return new Statistiche(
@@ -235,14 +428,19 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
             SerieMigliore(completati),
             await db.Ripassi.CountAsync(),
             perLingua,
-            ultimi,
-            previsione);
+            calendario.TakeLast(14).ToList(),
+            previsione,
+            calendario,
+            tempo,
+            difficili);
     }
+
+    // ---------- Carte ----------
 
     public async Task<List<Carta>> CercaCarteAsync(string? lingua, string? testo, bool soloMie, int limite = 200)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
-        var q = db.Carte.Include(c => c.Stato).AsQueryable();
+        var q = db.Carte.Include(c => c.Stati).AsQueryable();
         if (!string.IsNullOrEmpty(lingua)) q = q.Where(c => c.Lingua == lingua);
         if (soloMie) q = q.Where(c => c.DaUtente);
         if (!string.IsNullOrWhiteSpace(testo))
@@ -274,10 +472,31 @@ public class StudioService(IDbContextFactory<PonteDb> fabbrica, TimeProvider oro
         return carta;
     }
 
+    public async Task<bool> EsisteTestoAsync(string lingua, string testo)
+    {
+        await using var db = await fabbrica.CreateDbContextAsync();
+        return await db.Carte.AnyAsync(c => c.Lingua == lingua && c.Testo == testo.Trim());
+    }
+
     public async Task EliminaCartaAsync(string id)
     {
         await using var db = await fabbrica.CreateDbContextAsync();
         await db.Carte.Where(c => c.Id == id && c.DaUtente).ExecuteDeleteAsync();
+    }
+
+    /// <summary>Frasi per lo shadowing: prima quelle che sto imparando, poi le altre, mescolate ogni giorno.</summary>
+    public async Task<List<Carta>> FrasiShadowingAsync(string lingua, int quante = 40)
+    {
+        await using var db = await fabbrica.CreateDbContextAsync();
+        var frasi = await db.Carte.Include(c => c.Stati).AsNoTracking()
+            .Where(c => c.Lingua == lingua && c.Tipo == TipoCarta.Frase)
+            .ToListAsync();
+        var caso = new Random(Oggi.DayNumber);
+        return frasi
+            .OrderBy(c => c.StatoDi(Direzione.Riconoscimento) is null ? 1 : 0)
+            .ThenBy(c => c.StatoDi(Direzione.Riconoscimento) is null ? c.Ordine : caso.Next())
+            .Take(quante)
+            .ToList();
     }
 
     private static async Task<Impostazioni> LeggiImpostazioni(PonteDb db)

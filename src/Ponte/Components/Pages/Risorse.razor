@@ -1,0 +1,103 @@
+@page "/risorse"
+@inject StudioService Studio
+@inject Contenuti Contenuti
+
+<PageTitle>Risorse · Ponte</PageTitle>
+
+<h1>📚 Risorse</h1>
+
+@if (risorse is null || livello is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else
+{
+    <section class="scheda consiglio">
+        <p><strong>Il tuo livello stimato in @Lingue.Da(lingua).Nome.ToLower(): @livello.Codice</strong> (@livello.Descrizione).
+            Scegli contenuti che capisci al 70-80%: se capisci tutto sali di livello, se capisci poco scendi.
+            Ascolta ogni giorno qualcosa, anche 10 minuti mentre cammini: è l'"input comprensibile" che fa crescere la lingua.</p>
+    </section>
+
+    <div class="filtri">
+        <select @bind="lingua" @bind:after="CambiaLingua">
+            @foreach (var l in Lingue.Tutte)
+            {
+                <option value="@l.Codice">@l.Bandiera @l.Nome</option>
+            }
+        </select>
+        <div class="schede-livello">
+            <button class="pulsante piccolo @(filtro == "adatto" ? "primario" : "")" @onclick='() => filtro = "adatto"'>Adatti a me</button>
+            @foreach (var lv in Contenuti.Livelli)
+            {
+                var l = lv;
+                <button class="pulsante piccolo @(filtro == l ? "primario" : "")" @onclick="() => filtro = l">@l</button>
+            }
+            <button class="pulsante piccolo @(filtro == "tutti" ? "primario" : "")" @onclick='() => filtro = "tutti"'>Tutti</button>
+        </div>
+    </div>
+
+    <ul class="elenco-risorse">
+        @foreach (var r in Filtrate)
+        {
+            <li class="scheda">
+                <div class="meta">
+                    <span class="etichetta">@r.Livello</span>
+                    <span class="etichetta">@Icona(r.Tipo) @r.Tipo</span>
+                </div>
+                <h3>
+                    @if (r.Url is not null)
+                    {
+                        <a href="@r.Url" target="_blank" rel="noopener">@r.Nome ↗</a>
+                    }
+                    else
+                    {
+                        @r.Nome
+                    }
+                </h3>
+                <p>@r.Descrizione</p>
+            </li>
+        }
+    </ul>
+    <p class="tenue piccolo">Le risorse stanno in <code>src/Ponte/Risorse/*.json</code>: aggiungi le tue preferite.</p>
+}
+
+@code {
+    private List<Risorsa>? risorse;
+    private Livello? livello;
+    private string lingua = "de";
+    private string filtro = "adatto";
+
+    protected override async Task OnInitializedAsync()
+    {
+        risorse = Contenuti.Risorse();
+        lingua = (await Studio.ImpostazioniAsync()).LinguaAttiva;
+        livello = await Studio.LivelloAsync(lingua);
+    }
+
+    private async Task CambiaLingua() => livello = await Studio.LivelloAsync(lingua);
+
+    /// <summary>"Adatti a me": il mio livello e quello subito sopra.</summary>
+    private IEnumerable<Risorsa> Filtrate
+    {
+        get
+        {
+            var mie = risorse!.Where(r => r.Lingua == lingua);
+            if (filtro == "tutti") return mie.OrderBy(r => r.Livello);
+            if (filtro != "adatto") return mie.Where(r => r.Livello == filtro);
+            var i = Array.IndexOf(Contenuti.Livelli, livello!.Codice);
+            var adatti = Contenuti.Livelli.Skip(Math.Max(0, i)).Take(2).ToHashSet();
+            return mie.Where(r => adatti.Contains(r.Livello)).OrderBy(r => r.Livello);
+        }
+    }
+
+    private static string Icona(string tipo) => tipo switch
+    {
+        "Podcast" => "🎧",
+        "YouTube" => "▶️",
+        "Serie" => "📺",
+        "Notizie" => "📰",
+        "Libro" => "📖",
+        "Corso" => "🎓",
+        _ => "🧰",
+    };
+}

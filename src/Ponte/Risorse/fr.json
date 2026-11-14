@@ -1,0 +1,13 @@
+// Risorse consigliate per il francese. "livello": A1, A2, B1, B2. "url" può mancare (es. serie su piattaforme).
+[
+  { "lingua": "fr", "livello": "A1", "tipo": "Corso", "nome": "TV5Monde Apprendre", "descrizione": "Esercizi gratuiti su video autentici, divisi per livello.", "url": "https://apprendre.tv5monde.com/" },
+  { "lingua": "fr", "livello": "A1", "tipo": "Serie", "nome": "Extr@ en français", "descrizione": "La stessa sitcom per chi impara, in versione francese. Cercala su YouTube.", "url": "https://www.youtube.com/results?search_query=extra+en+fran%C3%A7ais" },
+  { "lingua": "fr", "livello": "A1", "tipo": "Podcast", "nome": "Coffee Break French", "descrizione": "Lezioni audio graduali con spiegazioni in inglese.", "url": "https://coffeebreaklanguages.com/" },
+  { "lingua": "fr", "livello": "A2", "tipo": "YouTube", "nome": "Easy French", "descrizione": "Interviste per strada con doppi sottotitoli: il francese di tutti i giorni.", "url": "https://www.youtube.com/@EasyFrench" },
+  { "lingua": "fr", "livello": "A2", "tipo": "Notizie", "nome": "Journal en français facile (RFI)", "descrizione": "Telegiornale radio di 10 minuti con lingua semplificata e trascrizione.", "url": "https://francaisfacile.rfi.fr/" },
+  { "lingua": "fr", "livello": "B1", "tipo": "Podcast", "nome": "InnerFrench", "descrizione": "Podcast lento e interessante su società e cultura, tutto in francese: ideale per l'ascolto comprensibile.", "url": "https://innerfrench.com/" },
+  { "lingua": "fr", "livello": "B1", "tipo": "Podcast", "nome": "Français Authentique", "descrizione": "Podcast e video sul francese parlato, con molto lessico quotidiano.", "url": "https://www.francaisauthentique.com/" },
+  { "lingua": "fr", "livello": "B1", "tipo": "Serie", "nome": "Lupin", "descrizione": "Serie (Netflix) avvincente con parlato moderno: con sottotitoli in francese.", "url": null },
+  { "lingua": "fr", "livello": "B2", "tipo": "Serie", "nome": "Dix pour cent (Call My Agent!)", "descrizione": "Commedia (Netflix) parigina, veloce e piena di espressioni colloquiali.", "url": null },
+  { "lingua": "fr", "livello": "A2", "tipo": "Libro", "nome": "Le Petit Prince", "descrizione": "Breve, semplice e famoso: leggilo ascoltando l'audiolibro, una pagina al giorno.", "url": null }
+]

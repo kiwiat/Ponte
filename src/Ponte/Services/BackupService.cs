@@ -27,13 +27,14 @@ public class BackupService(
 
     private readonly SemaphoreSlim inCorso = new(1, 1);
 
-    public async Task<EsitoBackup> EseguiAsync(CancellationToken ct = default)
+    /// <param name="nota">Aggiunta al nome del file, es. "prima-aggiornamento".</param>
+    public async Task<EsitoBackup> EseguiAsync(string? nota = null, CancellationToken ct = default)
     {
         await inCorso.WaitAsync(ct);
         try
         {
             Directory.CreateDirectory(percorsi.CartellaBackup);
-            var nome = $"ponte_{orologio.GetLocalNow():yyyy-MM-dd_HHmmss}.db";
+            var nome = $"ponte_{orologio.GetLocalNow():yyyy-MM-dd_HHmmss}{(nota is null ? "" : "_" + nota)}.db";
             var locale = Path.Combine(percorsi.CartellaBackup, nome);
             var parziale = locale + ".partial";
             File.Delete(parziale);
@@ -124,7 +125,7 @@ public class BackupAutomatico(BackupService backup, TimeProvider orologio, ILogg
             {
                 var ultimo = backup.Locali().FirstOrDefault();
                 if (ultimo is null || orologio.GetLocalNow().DateTime - ultimo.Data > TimeSpan.FromHours(24))
-                    await backup.EseguiAsync(ct);
+                    await backup.EseguiAsync(ct: ct);
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {

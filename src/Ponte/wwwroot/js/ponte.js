@@ -1,4 +1,4 @@
-// Sintesi vocale del browser (Web Speech API) e scorciatoie da tastiera.
+// Voce (Web Speech API), microfono e scorciatoie da tastiera. Tutto resta nel browser: niente servizi esterni.
 const LOCALI = { de: 'de-DE', fr: 'fr-FR' };
 let voci = [];
 
@@ -28,15 +28,121 @@ export function vocePresente(lingua) {
   return !!scegliVoce(lingua);
 }
 
+/** Legge il testo; la promessa si chiude quando ha finito di parlare. */
 export function parla(testo, lingua, velocita) {
-  if (!('speechSynthesis' in window)) return;
+  if (!('speechSynthesis' in window)) return Promise.resolve();
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(testo.replace(/\.\.\./g, '…'));
-  u.lang = LOCALI[lingua] || lingua;
-  const voce = scegliVoce(lingua);
-  if (voce) u.voice = voce;
-  u.rate = velocita || 0.9;
-  speechSynthesis.speak(u);
+  return new Promise((fine) => {
+    const u = new SpeechSynthesisUtterance(testo.replace(/\.\.\./g, '…'));
+    u.lang = LOCALI[lingua] || lingua;
+    const voce = scegliVoce(lingua);
+    if (voce) u.voice = voce;
+    u.rate = velocita || 0.9;
+    u.onend = () => fine();
+    u.onerror = () => fine();
+    // Alcune voci non segnalano la fine: dopo un tempo ragionevole si va avanti comunque.
+    setTimeout(fine, 3000 + (testo.length * 160) / (velocita || 0.9));
+    speechSynthesis.speak(u);
+  });
+}
+
+export function zitto() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+
+// ---------- Microfono ----------
+
+let registratore = null;
+let pezzi = [];
+let ultimaRegistrazione = null;
+let riconoscitore = null;
+let testoRiconosciuto = '';
+
+export function riconoscimentoDisponibile() {
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+/** Avvia registrazione e (se c'è) riconoscimento vocale. Restituisce un messaggio d'errore o null. */
+export async function iniziaRegistrazione(lingua) {
+  try {
+    const flusso = await navigator.mediaDevices.getUserMedia({ audio: true });
+    pezzi = [];
+    registratore = new MediaRecorder(flusso);
+    registratore.ondataavailable = (e) => e.data.size && pezzi.push(e.data);
+    registratore.start();
+  } catch (e) {
+    return 'Non riesco ad accedere al microfono: consenti l\'accesso nel browser e nelle Impostazioni di Sistema → Privacy → Microfono.';
+  }
+
+  testoRiconosciuto = '';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    try {
+      riconoscitore = new SR();
+      riconoscitore.lang = LOCALI[lingua] || lingua;
+      riconoscitore.interimResults = false;
+      riconoscitore.continuous = true;
+      riconoscitore.onresult = (e) => {
+        testoRiconosciuto = Array.from(e.results).map((r) => r[0].transcript).join(' ').trim();
+      };
+      riconoscitore.onerror = () => {};
+      riconoscitore.start();
+    } catch {
+      riconoscitore = null;
+    }
+  }
+  return null;
+}
+
+/** Ferma tutto; restituisce il testo riconosciuto (stringa vuota se non disponibile). */
+export async function fermaRegistrazione() {
+  const finito = new Promise((fine) => {
+    if (!registratore || registratore.state === 'inactive') return fine();
+    registratore.onstop = () => fine();
+    registratore.stop();
+  });
+
+  if (riconoscitore) {
+    const chiuso = new Promise((fine) => {
+      riconoscitore.onend = () => fine();
+      setTimeout(fine, 1500);
+    });
+    try { riconoscitore.stop(); } catch { /* già fermo */ }
+    await chiuso;
+    riconoscitore = null;
+  }
+
+  await finito;
+  registratore?.stream.getTracks().forEach((t) => t.stop());
+  registratore = null;
+
+  if (ultimaRegistrazione) URL.revokeObjectURL(ultimaRegistrazione);
+  ultimaRegistrazione = pezzi.length ? URL.createObjectURL(new Blob(pezzi, { type: pezzi[0].type })) : null;
+  return testoRiconosciuto;
+}
+
+export function haRegistrazione() {
+  return !!ultimaRegistrazione;
+}
+
+export function ascoltaRegistrazione() {
+  if (!ultimaRegistrazione) return Promise.resolve();
+  return new Promise((fine) => {
+    const audio = new Audio(ultimaRegistrazione);
+    audio.onended = () => fine();
+    audio.onerror = () => fine();
+    audio.play().catch(() => fine());
+  });
+}
+
+// ---------- Focus e tastiera ----------
+
+export function focalizza(id) {
+  document.getElementById(id)?.focus();
+}
+
+export function sfoca() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 let gestore = null;
@@ -44,8 +150,10 @@ let gestore = null;
 export function attivaScorciatoie(dotnet) {
   disattivaScorciatoie();
   gestore = (e) => {
-    const inCampo = e.target instanceof Element && e.target.closest('input, textarea, select');
-    if (inCampo || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const inCampo = e.target instanceof Element && e.target.closest('input, textarea, select, button');
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    // Nei campi di testo la tastiera serve per scrivere; sui pulsanti spazio e Invio li premono già.
+    if (inCampo && !(e.target.closest('button') && /^[1-4aA]$/.test(e.key))) return;
     if (e.key === ' ') e.preventDefault();
     dotnet.invokeMethodAsync('Tasto', e.key);
   };

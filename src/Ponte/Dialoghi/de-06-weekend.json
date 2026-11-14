@@ -1,0 +1,19 @@
+{
+  "id": "de-weekend",
+  "lingua": "de",
+  "titolo": "Il fine settimana",
+  "livello": "B1",
+  "descrizione": "Chiacchiera con un collega: cosa hai fatto e cosa farai.",
+  "battute": [
+    { "partner": "Na, wie war dein Wochenende?", "traduzione": "Allora, com'è andato il tuo fine settimana?" },
+    { "compito": "Di' che è stato bello e rilassante.", "risposta": "Es war schön und sehr entspannt.", "traduzione": "È stato bello e molto rilassante." },
+    { "partner": "Was hast du gemacht?", "traduzione": "Cosa hai fatto?" },
+    { "compito": "Racconta che sabato sei andato in montagna con gli amici.", "risposta": "Am Samstag bin ich mit Freunden in die Berge gefahren.", "traduzione": "Sabato sono andato in montagna con degli amici.", "alternative": ["Am Samstag war ich mit Freunden in den Bergen."] },
+    { "partner": "Wie schön! Und am Sonntag?", "traduzione": "Che bello! E domenica?" },
+    { "compito": "Di' che domenica sei rimasto a casa e hai letto un libro.", "risposta": "Am Sonntag bin ich zu Hause geblieben und habe ein Buch gelesen.", "traduzione": "Domenica sono rimasto a casa e ho letto un libro." },
+    { "partner": "Klingt gut. Hast du schon Pläne für nächstes Wochenende?", "traduzione": "Suona bene. Hai già programmi per il prossimo fine settimana?" },
+    { "compito": "Di' che non ancora, e chiedigli se ha voglia di andare al cinema.", "risposta": "Noch nicht. Hast du Lust, ins Kino zu gehen?", "traduzione": "Non ancora. Hai voglia di andare al cinema?" },
+    { "partner": "Gern! Welchen Film möchtest du sehen?", "traduzione": "Volentieri! Che film vuoi vedere?" },
+    { "compito": "Di' che non lo sai ancora e che guardi il programma.", "risposta": "Ich weiß es noch nicht, ich schaue mal ins Programm.", "traduzione": "Non lo so ancora, do un'occhiata al programma." }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "de-ristorante",
+  "lingua": "de",
+  "titolo": "Al ristorante",
+  "livello": "A2",
+  "descrizione": "Prenota un tavolo, chiedi un consiglio, ordina e chiedi il conto.",
+  "battute": [
+    { "partner": "Guten Abend! Haben Sie reserviert?", "traduzione": "Buonasera! Avete prenotato?" },
+    { "compito": "Di' di no e chiedi un tavolo per due.", "risposta": "Nein, leider nicht. Haben Sie einen Tisch für zwei?", "traduzione": "No, purtroppo. Avete un tavolo per due?" },
+    { "partner": "Ja, kommen Sie bitte mit. Hier ist die Speisekarte.", "traduzione": "Sì, venite con me. Ecco il menù." },
+    { "compito": "Chiedi cosa ti consiglia.", "risposta": "Was empfehlen Sie?", "traduzione": "Cosa consiglia?", "alternative": ["Was können Sie empfehlen?"] },
+    { "partner": "Das Schnitzel ist heute sehr gut.", "traduzione": "Oggi la cotoletta è molto buona." },
+    { "compito": "Ordina la cotoletta e un'acqua frizzante.", "risposta": "Dann nehme ich das Schnitzel und ein Mineralwasser.", "traduzione": "Allora prendo la cotoletta e un'acqua frizzante.", "alternative": ["Ich nehme das Schnitzel und ein Wasser mit Kohlensäure."] },
+    { "partner": "Hat es Ihnen geschmeckt?", "traduzione": "Le è piaciuto?" },
+    { "compito": "Di' che era buonissimo.", "risposta": "Ja, es war sehr lecker!", "traduzione": "Sì, era buonissimo!" },
+    { "partner": "Möchten Sie noch einen Nachtisch?", "traduzione": "Desidera anche un dolce?" },
+    { "compito": "Di' di no grazie e chiedi il conto.", "risposta": "Nein danke. Die Rechnung, bitte.", "traduzione": "No grazie. Il conto, per favore.", "alternative": ["Nein danke, wir möchten zahlen."] },
+    { "partner": "Zusammen oder getrennt?", "traduzione": "Insieme o separati?" },
+    { "compito": "Rispondi: insieme.", "risposta": "Zusammen, bitte.", "traduzione": "Insieme, per favore." }
+  ]
+}

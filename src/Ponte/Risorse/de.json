@@ -1,0 +1,15 @@
+// Risorse consigliate per il tedesco. "livello": A1, A2, B1, B2. "url" può mancare (es. serie su piattaforme).
+[
+  { "lingua": "de", "livello": "A1", "tipo": "Corso", "nome": "Nicos Weg (Deutsche Welle)", "descrizione": "Corso gratuito a episodi video con esercizi, dalla prima parola al B1. Ottimo per ripartire con struttura.", "url": "https://learngerman.dw.com/" },
+  { "lingua": "de", "livello": "A1", "tipo": "Serie", "nome": "Extr@ auf Deutsch", "descrizione": "Sitcom pensata per chi impara: lento, chiaro, divertente. Cercala su YouTube.", "url": "https://www.youtube.com/results?search_query=extra+auf+deutsch" },
+  { "lingua": "de", "livello": "A1", "tipo": "Podcast", "nome": "Coffee Break German", "descrizione": "Lezioni audio in inglese con un insegnante e uno studente: perfetto per chi parla inglese.", "url": "https://coffeebreaklanguages.com/" },
+  { "lingua": "de", "livello": "A2", "tipo": "YouTube", "nome": "Easy German", "descrizione": "Interviste per strada con sottotitoli in tedesco e inglese: tedesco vero, parlato da gente vera.", "url": "https://www.youtube.com/@EasyGerman" },
+  { "lingua": "de", "livello": "A2", "tipo": "Podcast", "nome": "Slow German", "descrizione": "Episodi brevi su cultura e vita in Germania, letti lentamente; trascrizioni sul sito.", "url": "https://slowgerman.com/" },
+  { "lingua": "de", "livello": "A2", "tipo": "Notizie", "nome": "logo! (ZDF)", "descrizione": "Telegiornale per ragazzi: notizie vere con lingua semplice e spiegazioni.", "url": "https://www.zdf.de/kinder/logo" },
+  { "lingua": "de", "livello": "B1", "tipo": "Notizie", "nome": "Langsam gesprochene Nachrichten (DW)", "descrizione": "Le notizie del giorno lette lentamente, con il testo da seguire.", "url": "https://learngerman.dw.com/" },
+  { "lingua": "de", "livello": "B1", "tipo": "Notizie", "nome": "Tagesschau in 100 Sekunden", "descrizione": "Il telegiornale tedesco in 100 secondi: brevissimo, da riascoltare più volte.", "url": "https://www.tagesschau.de/" },
+  { "lingua": "de", "livello": "B1", "tipo": "Serie", "nome": "How to Sell Drugs Online (Fast)", "descrizione": "Commedia (Netflix) con dialoghi giovani e veloci: con sottotitoli in tedesco.", "url": null },
+  { "lingua": "de", "livello": "B2", "tipo": "Serie", "nome": "Dark", "descrizione": "Thriller (Netflix) dal parlato chiaro ma denso: guardalo con sottotitoli tedeschi.", "url": null },
+  { "lingua": "de", "livello": "B2", "tipo": "Serie", "nome": "Babylon Berlin", "descrizione": "Serie storica ambientata nella Berlino del 1929: ricca di lessico e accenti.", "url": null },
+  { "lingua": "de", "livello": "A2", "tipo": "Strumento", "nome": "Language Reactor", "descrizione": "Estensione per Chrome: doppi sottotitoli su YouTube e Netflix, clic sulle parole, frasi da salvare (da aggiungere poi qui come carte).", "url": "https://www.languagereactor.com/" }
+]

@@ -1,0 +1,21 @@
+{
+  "id": "de-stazione",
+  "lingua": "de",
+  "titolo": "In stazione",
+  "livello": "A2",
+  "descrizione": "Compra un biglietto per Monaco e chiedi il binario.",
+  "battute": [
+    { "partner": "Guten Tag, wie kann ich Ihnen helfen?", "traduzione": "Buongiorno, come posso aiutarla?" },
+    { "compito": "Chiedi un biglietto per Monaco (München).", "risposta": "Guten Tag, ich möchte eine Fahrkarte nach München.", "traduzione": "Buongiorno, vorrei un biglietto per Monaco.", "alternative": ["Eine Fahrkarte nach München, bitte."] },
+    { "partner": "Einfach oder hin und zurück?", "traduzione": "Solo andata o andata e ritorno?" },
+    { "compito": "Andata e ritorno, per favore.", "risposta": "Hin und zurück, bitte.", "traduzione": "Andata e ritorno, per favore." },
+    { "partner": "Wann möchten Sie fahren?", "traduzione": "Quando vuole partire?" },
+    { "compito": "Di' che vuoi partire oggi, verso le dieci.", "risposta": "Heute, gegen zehn Uhr.", "traduzione": "Oggi, verso le dieci." },
+    { "partner": "Der ICE fährt um zehn Uhr fünfzehn. Das kostet neunundachtzig Euro.", "traduzione": "L'ICE parte alle dieci e un quarto. Costa ottantanove euro." },
+    { "compito": "Chiedi da quale binario parte il treno.", "risposta": "Von welchem Gleis fährt der Zug?", "traduzione": "Da quale binario parte il treno?" },
+    { "partner": "Von Gleis sieben.", "traduzione": "Dal binario sette." },
+    { "compito": "Chiedi se devi cambiare treno.", "risposta": "Muss ich umsteigen?", "traduzione": "Devo cambiare treno?" },
+    { "partner": "Nein, der Zug fährt direkt.", "traduzione": "No, il treno è diretto." },
+    { "compito": "Ringrazia e saluta.", "risposta": "Vielen Dank! Auf Wiedersehen.", "traduzione": "Grazie mille! Arrivederci." }
+  ]
+}

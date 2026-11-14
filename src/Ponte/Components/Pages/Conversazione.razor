@@ -1,0 +1,293 @@
+@page "/conversazione"
+@implements IAsyncDisposable
+@inject StudioService Studio
+@inject Contenuti Contenuti
+@inject IJSRuntime JS
+
+<PageTitle>Conversazione · Ponte</PageTitle>
+
+<h1>💬 Conversazione</h1>
+
+@if (imp is null || dialoghi is null)
+{
+    <p class="tenue">Carico…</p>
+}
+else if (dialogo is null)
+{
+    <p class="tenue">Dialoghi a turni: l'altra persona parla, tu rispondi <strong>ad alta voce</strong> seguendo il compito in italiano, poi confronti con una risposta modello.
+        Le frasi che ti mettono in difficoltà puoi aggiungerle alle tue carte con un clic.</p>
+
+    @foreach (var l in Lingue.Tutte)
+    {
+        var suoi = dialoghi.Where(d => d.Lingua == l.Codice).ToList();
+        if (suoi.Count == 0) continue;
+        <section class="scheda">
+            <h2>@l.Bandiera @l.Nome @(l.Codice == imp.LinguaAttiva ? "" : "· ripasso")</h2>
+            <ul class="elenco-dialoghi">
+                @foreach (var d in suoi)
+                {
+                    <li>
+                        <button class="dialogo" @onclick="() => Inizia(d)">
+                            <span class="etichetta">@d.Livello</span>
+                            <strong>@d.Titolo</strong>
+                            <span class="tenue">@d.Descrizione</span>
+                        </button>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}
+else
+{
+    <div class="riga-stato">
+        <button class="pulsante fantasma piccolo" @onclick="Esci">← Tutti i dialoghi</button>
+        <label class="spunta piccolo"><input type="checkbox" @bind="soloAscolto" /> Solo ascolto (nascondi il testo dell'altra persona)</label>
+    </div>
+    <h2>@Lingue.Da(dialogo.Lingua).Bandiera @dialogo.Titolo <span class="etichetta">@dialogo.Livello</span></h2>
+
+    <div class="chat">
+        @for (var i = 0; i < passo && i < dialogo.Battute.Count; i++)
+        {
+            var b = dialogo.Battute[i];
+            var indice = i;
+            if (!b.TocaAMe)
+            {
+                <div class="nuvola partner">
+                    @if (!soloAscolto || indice < passo - 1 || mostraTesto)
+                    {
+                        <p lang="@dialogo.Lingua">@b.Partner</p>
+                        <small class="tenue">@b.Traduzione</small>
+                    }
+                    else
+                    {
+                        <p class="tenue">🎧 Ascolta… <button class="pulsante fantasma piccolo" @onclick="() => mostraTesto = true">mostra testo</button></p>
+                    }
+                    <button class="pulsante fantasma piccolo" @onclick="() => Parla(b.Partner!)">🔊</button>
+                </div>
+            }
+            else
+            {
+                <div class="nuvola mia">
+                    <p class="compito">🗣️ @b.Compito</p>
+                    @if (indice < passo - 1 || rispostaMostrata)
+                    {
+                        <p lang="@dialogo.Lingua"><strong>@b.Risposta</strong></p>
+                        <small class="tenue">@b.Traduzione</small>
+                        @if (b.Alternative is { Count: > 0 })
+                        {
+                            <small class="tenue">Anche: @string.Join(" · ", b.Alternative)</small>
+                        }
+                        <div class="riga">
+                            <button class="pulsante fantasma piccolo" @onclick="() => Parla(b.Risposta!)">🔊</button>
+                            @if (aggiunte.Contains(indice))
+                            {
+                                <span class="ok piccolo">Aggiunta alle carte ✓</span>
+                            }
+                            else
+                            {
+                                <button class="pulsante fantasma piccolo" @onclick="() => AggiungiCarta(indice)">➕ Aggiungi alle mie carte</button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        }
+    </div>
+
+    @if (Attuale is { } attuale)
+    {
+        <section class="scheda turno">
+            @if (!attuale.TocaAMe)
+            {
+                <button class="pulsante primario grande" @onclick="Avanti">Continua <kbd>spazio</kbd></button>
+            }
+            else if (!rispostaMostrata)
+            {
+                <p>Rispondi ad alta voce. Se vuoi, registrati: ti dico quanto della risposta modello ho riconosciuto.</p>
+                <div class="controlli">
+                    @if (!registrando)
+                    {
+                        <button class="pulsante" @onclick="Registra">🎙 Registrati</button>
+                    }
+                    else
+                    {
+                        <button class="pulsante registrando" @onclick="FermaRegistrazione">⏹ Ferma</button>
+                    }
+                    <button class="pulsante primario" @onclick="MostraRisposta" disabled="@registrando">Mostra risposta modello <kbd>spazio</kbd></button>
+                </div>
+                @if (errore is not null)
+                {
+                    <p class="avviso">@errore</p>
+                }
+            }
+            else
+            {
+                @if (riconosciuto is { Length: > 0 })
+                {
+                    <p class="riconosciuto">Ho capito: «@riconosciuto» · <strong class="@(somiglianza >= 70 ? "ok" : somiglianza >= 40 ? "medio" : "avviso")">@somiglianza% delle parole del modello</strong></p>
+                    <p class="tenue piccolo">Va benissimo dire la stessa cosa con parole diverse: il modello è solo un esempio.</p>
+                }
+                <button class="pulsante primario grande" @onclick="Avanti">Continua <kbd>spazio</kbd></button>
+            }
+        </section>
+    }
+    else
+    {
+        <section class="scheda fine">
+            <div class="grande-emoji">👏</div>
+            <h2>Dialogo finito!</h2>
+            <p>Rifallo tra qualche giorno senza guardare le risposte: è così che le frasi diventano tue.</p>
+            <div class="azioni-fine">
+                <button class="pulsante primario" @onclick="() => Inizia(dialogo)">Rifallo</button>
+                <button class="pulsante" @onclick="Esci">Altro dialogo</button>
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private Impostazioni? imp;
+    private List<Dialogo>? dialoghi;
+    private Dialogo? dialogo;
+    private int passo;
+    private bool rispostaMostrata, registrando, soloAscolto, mostraTesto;
+    private string? riconosciuto, errore;
+    private int somiglianza;
+    private readonly HashSet<int> aggiunte = [];
+    private IJSObjectReference? modulo;
+    private DotNetObjectReference<Conversazione>? riferimento;
+    private DateTime inizio;
+    private bool daLeggere, leggiRisposta;
+
+    private Battuta? Attuale => dialogo is not null && passo - 1 < dialogo.Battute.Count && passo > 0 ? dialogo.Battute[passo - 1] : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        imp = await Studio.ImpostazioniAsync();
+        dialoghi = Contenuti.Dialoghi()
+            .OrderBy(d => d.Lingua == imp.LinguaAttiva ? 0 : 1)
+            .ThenBy(d => d.Livello)
+            .ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool primaVolta)
+    {
+        if (primaVolta)
+        {
+            modulo = await JS.InvokeAsync<IJSObjectReference>("import", "./js/ponte.js");
+            riferimento = DotNetObjectReference.Create(this);
+            await modulo.InvokeVoidAsync("attivaScorciatoie", riferimento);
+        }
+
+        if (daLeggere && modulo is not null && Attuale is { TocaAMe: false } b)
+        {
+            daLeggere = false;
+            await Parla(b.Partner!);
+        }
+
+        if (leggiRisposta && modulo is not null && Attuale?.Risposta is { } r)
+        {
+            leggiRisposta = false;
+            await Parla(r);
+        }
+    }
+
+    private async Task Inizia(Dialogo d)
+    {
+        await SalvaTempo();
+        dialogo = d;
+        passo = 0;
+        aggiunte.Clear();
+        inizio = DateTime.UtcNow;
+        Avanti();
+    }
+
+    private void Avanti()
+    {
+        passo++;
+        rispostaMostrata = false;
+        riconosciuto = null;
+        errore = null;
+        mostraTesto = false;
+        daLeggere = true;
+    }
+
+    private async Task Esci()
+    {
+        await SalvaTempo();
+        dialogo = null;
+    }
+
+    private async Task SalvaTempo()
+    {
+        if (dialogo is null || inizio == default) return;
+        var secondi = (int)Math.Min(30 * 60, (DateTime.UtcNow - inizio).TotalSeconds);
+        inizio = default;
+        await Studio.AggiungiTempoAsync(StudioService.Attivita.Conversazione, secondi);
+    }
+
+    private async Task Parla(string testo)
+    {
+        if (modulo is not null) await modulo.InvokeVoidAsync("parla", testo, dialogo!.Lingua, imp!.VelocitaVoce);
+    }
+
+    private async Task Registra()
+    {
+        errore = await modulo!.InvokeAsync<string?>("iniziaRegistrazione", dialogo!.Lingua);
+        registrando = errore is null;
+    }
+
+    private async Task FermaRegistrazione()
+    {
+        var testo = await modulo!.InvokeAsync<string>("fermaRegistrazione");
+        registrando = false;
+        riconosciuto = testo;
+        var b = Attuale!;
+        somiglianza = new[] { b.Risposta! }.Concat(b.Alternative ?? []).Max(r => Completamento.Somiglianza(testo, r));
+        MostraRisposta();
+    }
+
+    /// <summary>Mostra subito la risposta; la lettura parte dopo il rendering (vedi OnAfterRenderAsync).</summary>
+    private void MostraRisposta()
+    {
+        rispostaMostrata = true;
+        leggiRisposta = true;
+    }
+
+    private async Task AggiungiCarta(int indice)
+    {
+        var b = dialogo!.Battute[indice];
+        if (!await Studio.EsisteTestoAsync(dialogo.Lingua, b.Risposta!))
+            await Studio.AggiungiCartaAsync(new NuovaCartaDati(dialogo.Lingua, b.Risposta!, b.Traduzione ?? b.Compito!, TipoCarta.Frase, null, $"Dal dialogo «{dialogo.Titolo}»"));
+        aggiunte.Add(indice);
+    }
+
+    [JSInvokable]
+    public async Task Tasto(string tasto)
+    {
+        if (tasto != " " || dialogo is null || registrando || Attuale is not { } b) return;
+        if (b.TocaAMe && !rispostaMostrata) MostraRisposta();
+        else Avanti();
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await SalvaTempo();
+        if (modulo is not null)
+        {
+            try
+            {
+                if (registrando) await modulo.InvokeAsync<string>("fermaRegistrazione");
+                await modulo.InvokeVoidAsync("disattivaScorciatoie");
+                await modulo.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+        riferimento?.Dispose();
+    }
+}

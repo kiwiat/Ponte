@@ -13,57 +13,133 @@ else if (Corrente is null)
 {
     <section class="scheda fine">
         <div class="grande-emoji">🎉</div>
-        <h1>Sessione completata</h1>
-        <p>@fatte @(fatte == 1 ? "carta ripassata" : "carte ripassate"), di cui @nuove nuove.</p>
-        <p class="serie-fine">🔥 <strong>@serie</strong> @(serie == 1 ? "giorno" : "giorni") di fila</p>
-        <a class="pulsante primario" href="">Torna a Oggi</a>
+        <h1>@(fatte == 0 ? "Niente da fare qui" : "Sessione completata")</h1>
+        @if (fatte > 0)
+        {
+            <p>@fatte @(fatte == 1 ? "carta" : "carte") in @Minuti(secondiTotali), di cui @nuove nuove.</p>
+        }
+        @if (giornoCompletato)
+        {
+            <p class="serie-fine">🔥 <strong>@serie</strong> @(serie == 1 ? "giorno" : "giorni") di fila</p>
+        }
+        <div class="azioni-fine">
+            @if (modo == ModoSessione.Giorno)
+            {
+                <a class="pulsante primario" href="shadowing">🎧 Ora 5 minuti di shadowing</a>
+            }
+            <a class="pulsante" href="">Torna a Oggi</a>
+        </div>
     </section>
 }
 else
 {
-    var carta = Corrente;
+    var e = Corrente;
+    var carta = e.Carta;
     var leggero = carta.Lingua != imp.LinguaAttiva;
+    var lingua = Lingue.Da(carta.Lingua);
 
     <div class="avanzamento" aria-label="Avanzamento"><div style="width:@(Percentuale)%"></div></div>
     <p class="tenue piccolo riga-stato">
-        <span>@coda.Count da fare</span>
+        <span>@Titolo · @coda.Count da fare</span>
         @if (leggero)
         {
-            <span class="etichetta leggero">ripasso leggero · @Lingue.Da(carta.Lingua).Nome</span>
+            <span class="etichetta leggero">ripasso leggero · @lingua.Nome</span>
         }
     </p>
 
-    <section class="scheda flash" @key="carta.Id">
+    <section class="scheda flash" @key="@($"{carta.Id}-{e.Direzione}-{fatte}")">
         <div class="meta">
-            <span class="etichetta">@Lingue.Da(carta.Lingua).Bandiera @(carta.Tipo == TipoCarta.Frase ? "Frase" : "Parola")</span>
-            @if (carta.Stato is null)
+            <span class="etichetta">@lingua.Bandiera @(carta.Tipo == TipoCarta.Frase ? "Frase" : "Parola")</span>
+            <span class="etichetta direzione-@((int)e.Direzione)">@NomeDirezione(e.Direzione)</span>
+            @if (e.Stato is null)
             {
                 <span class="etichetta nuova">Nuova</span>
             }
-            else if (carta.Stato.Ripetizioni == 0)
+            else if (e.Stato.Ripetizioni == 0)
             {
                 <span class="etichetta errore">Da riprendere</span>
             }
         </div>
 
-        <div class="fronte" lang="@carta.Lingua">
-            <TestoCarta Carta="carta" />
-        </div>
+        @switch (e.Direzione)
+        {
+            case Direzione.Riconoscimento:
+                <div class="fronte" lang="@carta.Lingua"><TestoCarta Carta="carta" /></div>
+                <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+                break;
 
-        <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+            case Direzione.Produzione:
+                <div class="fronte italiano">@carta.Traduzione</div>
+                @if (!rivelata)
+                {
+                    <p class="suggerimento">Dillo ad alta voce in @lingua.Nome.ToLower()@(carta.Lingua == "de" && carta.Tipo == TipoCarta.Parola && carta.Testo.Contains(' ') ? ", con l'articolo" : "").</p>
+                }
+                else
+                {
+                    <div class="soluzione" lang="@carta.Lingua"><TestoCarta Carta="carta" /></div>
+                    <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+                }
+                break;
+
+            case Direzione.Completamento:
+                <p class="traduzione-indizio">@carta.Traduzione</p>
+                <form class="fronte buca" lang="@carta.Lingua" @onsubmit="Controlla">
+                    <span>@buca!.Prima</span>
+                    @if (!rivelata)
+                    {
+                        <input id="risposta" class="campo-buca" @bind="risposta" @bind:event="oninput" autocomplete="off" autocapitalize="off" spellcheck="false"
+                               style="width:@(Math.Max(4, buca.Nascosta.Length + 1))ch" aria-label="Parola mancante" />
+                    }
+                    else
+                    {
+                        <span class="esito-@esito.ToString().ToLower()">@buca.Nascosta</span>
+                    }
+                    <span>@buca.Dopo</span>
+                </form>
+                @if (!rivelata)
+                {
+                    <p class="suggerimento">Scrivi la parola mancante e premi Invio.</p>
+                }
+                else
+                {
+                    <p class="esito esito-@esito.ToString().ToLower()">
+                        @(esito switch
+                        {
+                            EsitoRisposta.Esatta => "✓ Esatto!",
+                            EsitoRisposta.Quasi => $"Quasi: hai scritto «{risposta}» (controlla accenti, umlaut o una lettera)",
+                            _ => string.IsNullOrWhiteSpace(risposta) ? "Nessuna risposta" : $"Hai scritto «{risposta}»",
+                        })
+                    </p>
+                    <button class="pulsante fantasma" @onclick="Ascolta" title="Ascolta (tasto A)">🔊 Ascolta</button>
+                }
+                break;
+        }
 
         @if (!rivelata)
         {
-            <p class="suggerimento">Leggila ad alta voce, prova a tradurla, poi gira la carta.</p>
-            <button class="pulsante primario grande" @onclick="Rivela">Mostra risposta <kbd>spazio</kbd></button>
+            @if (e.Direzione == Direzione.Riconoscimento)
+            {
+                <p class="suggerimento">Leggila ad alta voce, prova a tradurla, poi gira la carta.</p>
+            }
+            @if (e.Direzione == Direzione.Completamento)
+            {
+                <button class="pulsante primario grande" @onclick="Controlla">Controlla <kbd>invio</kbd></button>
+            }
+            else
+            {
+                <button class="pulsante primario grande" @onclick="Rivela">Mostra risposta <kbd>spazio</kbd></button>
+            }
         }
         else
         {
             <div class="retro">
-                <p class="traduzione">@carta.Traduzione</p>
+                @if (e.Direzione == Direzione.Riconoscimento)
+                {
+                    <p class="traduzione">@carta.Traduzione</p>
+                }
                 @if (carta.Ponte is not null)
                 {
-                    <p class="ponte"><span>🌉 Ponte con l'@Lingue.Da(carta.Lingua).LinguaPonte</span>@carta.Ponte</p>
+                    <p class="ponte"><span>🌉 Ponte con l'@lingua.LinguaPonte</span>@carta.Ponte</p>
                 }
                 @if (carta.Note is not null)
                 {
@@ -76,9 +152,9 @@ else
                 @foreach (var v in Enum.GetValues<Voto>())
                 {
                     var voto = v;
-                    <button class="pulsante voto voto-@((int)voto)" @onclick="() => Valuta(voto)">
-                        <strong>@Srs.Etichetta(voto)</strong>
-                        <small>@(voto == Voto.DiNuovo ? "tra poco" : Srs.FormattaIntervallo(Srs.Pianifica(carta.Stato, voto).Intervallo))</small>
+                    <button class="pulsante voto voto-@((int)voto) @(votoSuggerito == voto ? "suggerito" : "")" @onclick="() => Valuta(voto)">
+                        <strong>@Pianificatore.Etichetta(voto)</strong>
+                        <small>@(voto == Voto.DiNuovo ? "tra poco" : Pianificatore.FormattaIntervallo(anteprima[(int)voto]))</small>
                         <kbd>@((int)voto + 1)</kbd>
                     </button>
                 }
@@ -88,22 +164,50 @@ else
 }
 
 @code {
-    private List<Carta>? coda;
+    [SupplyParameterFromQuery(Name = "modo")] public string? ModoTesto { get; set; }
+
+    private ModoSessione modo;
+    private List<ElementoSessione>? coda;
     private Impostazioni? imp;
-    private bool rivelata;
-    private bool daLeggere = true;
-    private int fatte, nuove, serie;
+    private bool rivelata, giornoCompletato;
+    private bool daLeggere = true, daFocalizzare;
+    private int fatte, nuove, serie, secondiTotali;
+    private int[] anteprima = [1, 1, 1, 1];
+    private FraseBucata? buca;
+    private string? risposta;
+    private EsitoRisposta esito;
+    private Voto? votoSuggerito;
+    private DateTime inizioCarta = DateTime.UtcNow;
     private IJSObjectReference? modulo;
     private DotNetObjectReference<Sessione>? riferimento;
 
-    private Carta? Corrente => coda is { Count: > 0 } ? coda[0] : null;
+    private ElementoSessione? Corrente => coda is { Count: > 0 } ? coda[0] : null;
 
     private int Percentuale => fatte + (coda?.Count ?? 0) == 0 ? 100 : fatte * 100 / (fatte + coda!.Count);
 
+    private string Titolo => modo switch
+    {
+        ModoSessione.Ripasso => "Solo ripasso",
+        ModoSessione.Nuove => "Carte nuove",
+        ModoSessione.Attive => "Produzione",
+        _ => "Sessione del giorno",
+    };
+
+    private static string NomeDirezione(Direzione d) => d switch
+    {
+        Direzione.Produzione => "Italiano → lingua",
+        Direzione.Completamento => "Completa",
+        _ => "Lingua → italiano",
+    };
+
+    private static string Minuti(int secondi) => secondi < 60 ? $"{secondi} secondi" : $"{(secondi + 30) / 60} minuti";
+
     protected override async Task OnInitializedAsync()
     {
+        modo = Enum.TryParse<ModoSessione>(ModoTesto, ignoreCase: true, out var m) ? m : ModoSessione.Giorno;
         imp = await Studio.ImpostazioniAsync();
-        coda = await Studio.CostruisciSessioneAsync();
+        coda = await Studio.CostruisciSessioneAsync(modo);
+        PreparaCarta();
         if (coda.Count == 0) await Finisci();
     }
 
@@ -116,44 +220,92 @@ else
             await modulo.InvokeVoidAsync("attivaScorciatoie", riferimento);
         }
 
-        if (daLeggere && modulo is not null && Corrente is not null && imp is not null)
+        if (modulo is null || Corrente is null || imp is null) return;
+
+        if (daFocalizzare)
+        {
+            daFocalizzare = false;
+            await modulo.InvokeVoidAsync(rivelata ? "sfoca" : "focalizza", "risposta");
+        }
+
+        if (daLeggere)
         {
             daLeggere = false;
             if (imp.LetturaAutomatica) await Ascolta();
         }
     }
 
+    /// <summary>Prepara la carta in cima alla coda.</summary>
+    private void PreparaCarta()
+    {
+        rivelata = false;
+        risposta = null;
+        votoSuggerito = null;
+        inizioCarta = DateTime.UtcNow;
+        if (Corrente is not { } e) return;
+
+        anteprima = Pianificatore.Anteprima(e.Stato, Studio.Oggi, imp!);
+        buca = e.Direzione == Direzione.Completamento ? Completamento.Buca(e.Carta) : null;
+        // Nel riconoscimento si ascolta subito; in produzione e completamento solo dopo aver risposto.
+        daLeggere = e.Direzione == Direzione.Riconoscimento;
+        daFocalizzare = e.Direzione == Direzione.Completamento;
+    }
+
     private async Task Ascolta()
     {
         if (modulo is not null && Corrente is not null)
-            await modulo.InvokeVoidAsync("parla", Corrente.Testo, Corrente.Lingua, imp!.VelocitaVoce);
+            await modulo.InvokeVoidAsync("parla", Corrente.Carta.Testo, Corrente.Carta.Lingua, imp!.VelocitaVoce);
     }
 
-    private void Rivela() => rivelata = true;
+    private void Rivela()
+    {
+        rivelata = true;
+        if (Corrente?.Direzione == Direzione.Produzione) daLeggere = true;
+    }
+
+    private void Controlla()
+    {
+        if (rivelata || buca is null) return;
+        esito = Completamento.Confronta(risposta, buca.Nascosta);
+        votoSuggerito = esito switch { EsitoRisposta.Esatta => Voto.Bene, EsitoRisposta.Quasi => Voto.Difficile, _ => Voto.DiNuovo };
+        rivelata = true;
+        daLeggere = true;
+        daFocalizzare = true;
+    }
 
     private async Task Valuta(Voto voto)
     {
-        var carta = Corrente!;
-        var eraNuova = carta.Stato is null;
+        var e = Corrente!;
+        var eraNuova = e.Stato is null;
 
-        carta.Stato = await Studio.ValutaAsync(carta.Id, voto);
+        var secondi = (int)Math.Min(90, (DateTime.UtcNow - inizioCarta).TotalSeconds);
+        secondiTotali += secondi;
+        await Studio.AggiungiTempoAsync(StudioService.Attivita.Studio, secondi);
+
+        var stato = await Studio.ValutaAsync(e.Carta.Id, e.Direzione, voto);
+        e.Carta.Stati.RemoveAll(s => s.Direzione == e.Direzione);
+        e.Carta.Stati.Add(stato);
         coda!.RemoveAt(0);
 
         if (voto == Voto.DiNuovo)
-            coda.Insert(Math.Min(coda.Count, 3), carta); // torna tra qualche carta
+            coda.Insert(Math.Min(coda.Count, 3), e); // torna tra qualche carta
         else
             fatte++;
 
         if (eraNuova) nuove++;
-        rivelata = false;
-        daLeggere = true;
+        PreparaCarta();
 
         if (coda.Count == 0) await Finisci();
     }
 
     private async Task Finisci()
     {
-        await Studio.CompletaGiornoAsync();
+        // La serie conta la sessione del giorno, o qualsiasi sessione che lasci a zero il piano di oggi.
+        if (modo == ModoSessione.Giorno || (await Studio.PianoAsync()).Totale == 0)
+        {
+            await Studio.CompletaGiornoAsync();
+            giornoCompletato = true;
+        }
         serie = await Studio.SerieAsync();
     }
 
@@ -164,8 +316,14 @@ else
 
         switch (tasto)
         {
-            case " " or "Enter" when !rivelata:
+            case " " or "Enter" when !rivelata && Corrente.Direzione != Direzione.Completamento:
                 Rivela();
+                break;
+            case "Enter" when !rivelata:
+                Controlla();
+                break;
+            case "Enter" when rivelata && votoSuggerito is { } suggerito:
+                await Valuta(suggerito);
                 break;
             case "1" or "2" or "3" or "4" when rivelata:
                 await Valuta((Voto)(tasto[0] - '1'));

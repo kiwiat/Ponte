@@ -1,0 +1,19 @@
+{
+  "id": "fr-cafe",
+  "lingua": "fr",
+  "titolo": "Au café",
+  "livello": "A1",
+  "descrizione": "Ordina al bar e paga.",
+  "battute": [
+    { "partner": "Bonjour ! Qu'est-ce que je vous sers ?", "traduzione": "Buongiorno! Cosa le servo?" },
+    { "compito": "Saluta e ordina un caffè.", "risposta": "Bonjour ! Je voudrais un café, s'il vous plaît.", "traduzione": "Buongiorno! Vorrei un caffè, per favore.", "alternative": ["Un café, s'il vous plaît."] },
+    { "partner": "Avec ceci ?", "traduzione": "Desidera altro?" },
+    { "compito": "Chiedi anche un croissant.", "risposta": "Un croissant aussi, s'il vous plaît.", "traduzione": "Anche un cornetto, per favore." },
+    { "partner": "Sur place ou à emporter ?", "traduzione": "Qui o da portare via?" },
+    { "compito": "Rispondi: qui.", "risposta": "Sur place.", "traduzione": "Qui." },
+    { "partner": "Ça fait quatre euros cinquante.", "traduzione": "Sono quattro euro e cinquanta." },
+    { "compito": "Chiedi se puoi pagare con la carta.", "risposta": "Je peux payer par carte ?", "traduzione": "Posso pagare con la carta?", "alternative": ["Est-ce que je peux payer par carte ?"] },
+    { "partner": "Bien sûr. Bonne journée !", "traduzione": "Certo. Buona giornata!" },
+    { "compito": "Ringrazia e ricambia.", "risposta": "Merci, vous aussi !", "traduzione": "Grazie, anche a lei!" }
+  ]
+}

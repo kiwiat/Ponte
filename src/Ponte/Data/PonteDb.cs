@@ -17,14 +17,14 @@ public class PonteDb(DbContextOptions<PonteDb> options) : DbContext(options)
             e.HasKey(c => c.Id);
             e.HasIndex(c => c.Lingua);
             e.Property(c => c.Tipo).HasConversion<string>();
-            e.HasOne(c => c.Stato).WithOne()
-                .HasForeignKey<StatoCarta>(s => s.CartaId)
+            e.HasMany(c => c.Stati).WithOne()
+                .HasForeignKey(s => s.CartaId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
         b.Entity<StatoCarta>(e =>
         {
-            e.HasKey(s => s.CartaId);
+            e.HasKey(s => new { s.CartaId, s.Direzione });
             e.HasIndex(s => s.Scadenza);
         });
 

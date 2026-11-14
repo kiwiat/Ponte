@@ -3,6 +3,21 @@ namespace Ponte.Data;
 public enum TipoCarta { Parola, Frase }
 
 /// <summary>
+/// Come si studia una carta. Ogni direzione ha il suo stato e le sue scadenze.
+/// </summary>
+public enum Direzione
+{
+    /// <summary>Vedo il testo straniero, ricordo il significato.</summary>
+    Riconoscimento = 0,
+
+    /// <summary>Vedo l'italiano, lo dico nella lingua straniera.</summary>
+    Produzione = 1,
+
+    /// <summary>Frase con una parola nascosta da scrivere.</summary>
+    Completamento = 2,
+}
+
+/// <summary>
 /// Una flashcard: testo nella lingua che studio, traduzione in italiano.
 /// Le carte dei mazzi arrivano dai file in Mazzi/ (DaUtente = false), le altre le aggiungo io.
 /// </summary>
@@ -18,30 +33,45 @@ public class Carta
     public string? Ponte { get; set; }
 
     public string? Note { get; set; }
+
+    /// <summary>Parola da nascondere nel completamento; se manca la sceglie l'app.</summary>
+    public string? Cloze { get; set; }
+
     public bool DaUtente { get; set; }
 
     /// <summary>Nome del file del mazzo, senza estensione.</summary>
     public string? Mazzo { get; set; }
 
-    /// <summary>Posizione nel mazzo: le carte nuove arrivano in quest'ordine (più frequenti prima).</summary>
+    /// <summary>Posizione per frequenza: le carte nuove arrivano in quest'ordine.</summary>
     public int Ordine { get; set; }
 
-    public StatoCarta? Stato { get; set; }
+    public List<StatoCarta> Stati { get; set; } = [];
+
+    public StatoCarta? StatoDi(Direzione d) => Stati.FirstOrDefault(s => s.Direzione == d);
 }
 
 /// <summary>
-/// Dove sono arrivato con una carta. Esiste solo dopo il primo ripasso.
+/// Dove sono arrivato con una carta in una direzione. Esiste solo dopo il primo ripasso.
 /// </summary>
 public class StatoCarta
 {
     public required string CartaId { get; set; }
+    public Direzione Direzione { get; set; }
     public int Ripetizioni { get; set; }
     public int Intervallo { get; set; }
-    public double Facilita { get; set; } = 2.5;
     public int Errori { get; set; }
     public DateOnly Scadenza { get; set; }
     public DateOnly UltimoRipasso { get; set; }
     public DateOnly PrimaVolta { get; set; }
+
+    /// <summary>SM-2: fattore di facilità.</summary>
+    public double Facilita { get; set; } = 2.5;
+
+    /// <summary>FSRS: giorni dopo cui la probabilità di ricordare scende al 90%. 0 = mai calcolata.</summary>
+    public double Stabilita { get; set; }
+
+    /// <summary>FSRS: difficoltà da 1 a 10.</summary>
+    public double Difficolta { get; set; }
 }
 
 /// <summary>
@@ -52,6 +82,7 @@ public class Ripasso
     public int Id { get; set; }
     public required string CartaId { get; set; }
     public required string Lingua { get; set; }
+    public Direzione Direzione { get; set; }
     public DateOnly Giorno { get; set; }
     public DateTime Quando { get; set; }
     public int Voto { get; set; }
@@ -59,12 +90,15 @@ public class Ripasso
 }
 
 /// <summary>
-/// Un giorno in cui ho finito la sessione: serve per la serie di giorni consecutivi.
+/// Un giorno di studio: sessione completata (per la serie) e tempo speso.
 /// </summary>
 public class GiornoStudio
 {
     public DateOnly Data { get; set; }
     public bool Completato { get; set; }
+    public int SecondiStudio { get; set; }
+    public int SecondiShadowing { get; set; }
+    public int SecondiConversazione { get; set; }
 }
 
 public class Impostazioni
@@ -72,7 +106,21 @@ public class Impostazioni
     public int Id { get; set; } = 1;
     public string LinguaAttiva { get; set; } = "de";
     public int NuovePerGiorno { get; set; } = 10;
+
+    /// <summary>Nuove carte di produzione/completamento al giorno.</summary>
+    public int NuoveAttivePerGiorno { get; set; } = 5;
+
+    /// <summary>Una carta passa anche in produzione quando il riconoscimento arriva a questo intervallo.</summary>
+    public int GiorniPerProduzione { get; set; } = 7;
+
     public int RipassiManutenzione { get; set; } = 10;
     public bool LetturaAutomatica { get; set; } = true;
     public double VelocitaVoce { get; set; } = 0.9;
+    public int MinutiShadowing { get; set; } = 5;
+
+    /// <summary>"fsrs" (consigliato) oppure "sm2".</summary>
+    public string Algoritmo { get; set; } = "fsrs";
+
+    /// <summary>FSRS: probabilità di ricordare a cui fissare i ripassi (0,80-0,97).</summary>
+    public double RitenzioneDesiderata { get; set; } = 0.9;
 }

@@ -29,8 +29,19 @@ else
                 <input type="number" min="0" max="100" @bind="imp.NuovePerGiorno" />
                 <small class="tenue">Ogni carta nuova porta circa 5-8 ripassi nelle settimane successive: 10 al giorno sono sostenibili in 20-30 minuti.</small>
             </label>
+            <label>Nuove carte di produzione e completamento al giorno
+                <input type="number" min="0" max="100" @bind="imp.NuoveAttivePerGiorno" />
+                <small class="tenue">Sono le carte "italiano → lingua" e "completa la frase": allenano a parlare e scrivere.</small>
+            </label>
+            <label>Sblocca la produzione quando il riconoscimento arriva a (giorni)
+                <input type="number" min="1" max="60" @bind="imp.GiorniPerProduzione" />
+                <small class="tenue">Prima si impara a riconoscere, poi a produrre: con 7 una carta passa in produzione dopo 2-3 ripassi giusti.</small>
+            </label>
             <label>Ripassi massimi al giorno per l'altra lingua
                 <input type="number" min="0" max="200" @bind="imp.RipassiManutenzione" />
+            </label>
+            <label>Minuti di shadowing al giorno
+                <input type="number" min="1" max="60" @bind="imp.MinutiShadowing" />
             </label>
             <label class="spunta"><input type="checkbox" @bind="imp.LetturaAutomatica" /> Leggi la frase ad alta voce quando appare</label>
             <label>Velocità della voce: @imp.VelocitaVoce.ToString("0.00")
@@ -48,6 +59,33 @@ else
             {
                 <p class="avviso">Non trovo una voce @voceMancante nel sistema. Sul Mac: Impostazioni di Sistema → Accessibilità → Contenuto letto ad alta voce → Voce di sistema → Gestisci voci (scegli una voce "Migliorata" o "Premium").</p>
             }
+        </div>
+    </section>
+
+    <section class="scheda">
+        <h2>Algoritmo di ripasso</h2>
+        <div class="modulo">
+            <label>Algoritmo
+                <select @bind="imp.Algoritmo">
+                    <option value="fsrs">FSRS (consigliato, quello di Anki moderno)</option>
+                    <option value="sm2">SM-2 (classico)</option>
+                </select>
+                <small class="tenue">FSRS stima per ogni carta quanto in fretta la dimentichi e la ripropone quando la probabilità di ricordarla scende alla soglia qui sotto: a parità di memoria fa circa il 20-30% di ripassi in meno. Si può cambiare quando vuoi senza perdere i progressi.</small>
+            </label>
+            @if (imp.Algoritmo == "fsrs")
+            {
+                <label>Ritenzione desiderata: @((imp.RitenzioneDesiderata * 100).ToString("0"))%
+                    <input type="range" min="0.8" max="0.97" step="0.01" @bind="imp.RitenzioneDesiderata" @bind:event="oninput" />
+                    <small class="tenue">90% è il punto di equilibrio. Più alta = ricordi di più ma con molti più ripassi; più bassa = meno ripassi, più errori.</small>
+                </label>
+            }
+            <div class="riga">
+                <button class="pulsante primario" @onclick="Salva">Salva</button>
+                @if (salvato)
+                {
+                    <span class="ok">Salvato ✓</span>
+                }
+            </div>
         </div>
     </section>
 
