@@ -109,7 +109,7 @@ Un array per file:
 
 | | Tedesco | Francese |
 |---|---|---|
-| Frasi | 201 | 217 (di cui 45 «famiglia») |
+| Frasi | 201 | 251 (di cui 45 «famiglia» e 34 «in casa») |
 | Parole | 378 | 457 (di cui 32 «famiglia») |
 | Grammatica | 66 articoli, 50 generi, 54 verbi | 41 articoli, 50 generi, 44 verbi |
 | Dialoghi | 6 | 8 (con una telefonata e un pranzo di famiglia) |
