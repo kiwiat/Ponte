@@ -1,5 +1,7 @@
 # 🌉 Ponte
 
+**🇬🇧 [English summary below](#english)**
+
 App personale per riattivare **tedesco** (lingua principale) e **francese** (in manutenzione) con 20-30 minuti al giorno, usando i metodi dei poliglotti: ripetizione dilazionata, frasi intere, parole più frequenti per prime, ascolto e ponti con inglese e italiano.
 
 Stack: **.NET 10 · Blazor Server · EF Core + SQLite**. I dati stanno in un unico file, con backup automatici su Google Drive (stesso schema di LifeCore).
@@ -164,3 +166,32 @@ L'app gira sul Mac, quindi il Mac dev'essere acceso.
 9. ✅ **Lettura**: testi per livello con domande di comprensione, lettura a voce alta, classici e testi tuoi con il quiz dell'IA.
 
 Idee per dopo: altri mazzi tematici, tarare i parametri FSRS sulla tua storia di ripassi.
+
+## English
+
+**Ponte** ("bridge") is a personal app I built to bring my **German** and **French** back to life in 20–30 minutes
+a day, using the methods polyglots swear by: spaced repetition, whole sentences, most frequent words first,
+listening and "bridges" through English and Italian. The code and docs are in Italian.
+
+**Stack:** .NET 10 · Blazor Web App (Interactive Server) · EF Core + SQLite · a small JavaScript module for
+speech, microphone and keyboard.
+
+**Highlights**
+
+- Spaced repetition with **FSRS 4.5** (and SM-2), a daily session that mixes reviews and new cards, streaks
+  and statistics (estimated level, retention, calendar, time per activity).
+- Production, **shadowing** with recording and speech recognition, turn-based conversations from real
+  situations, German and French grammar drills, graded reading with comprehension questions
+  (including public-domain classics by La Fontaine and the Brothers Grimm).
+- Sessions with an external AI through copy-and-paste prompts: no API keys, nothing leaves the computer
+  unless you paste it.
+- Local-first: one SQLite file with automatic backups to Google Drive, rclone or any folder.
+- **xUnit tests** for the algorithms, sessions, content and backups.
+
+**How it is built:** developed with **Claude Code**, with me owning the design, the decisions and the review.
+
+**Run it:** `dotnet run --project src/Ponte --launch-profile http`, then open <http://localhost:5089>.
+
+## License
+
+[MIT](LICENSE)
